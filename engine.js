@@ -98,7 +98,7 @@ const CORE = {
   ios17: { green: ['#5fef80', '#27c04c'], photo: ['#ffffff', '#f2f2f5'] },
   ios26: { green: ['#8ff7a4', '#2fcf58'], photo: ['#fbfbfd', '#e9eaf0'] },
 };
-const coreLook = a => { const g = CORE[genOf(S.year)]; return a.id === '사진' ? { ...a, c: g.photo } : { ...a, c: g.green, fg: '#fff' }; };
+const coreLook = a => { const g = CORE[genOf(S.year)]; return a.id === '사진' ? { ...a, c: g.photo, fg: '#222' } : { ...a, c: g.green, fg: '#fff' }; };
 const appIcon = (a, s = 60) => {
   if (a.core) a = coreLook(a);
   const g = `linear-gradient(${genOf(S.year) === 'ios9' ? 180 : 160}deg,${a.c[0]},${a.c[1]})`;
@@ -475,7 +475,7 @@ async function endCall() {
 
 /* ───────── 앱 화면 카드 ───────── */
 async function showCard(step) {
-  const a = APP[step.app] || APP['메모'];
+  const a0 = APP[step.app] || APP['메모'], a = a0.core ? coreLook(a0) : a0;
   await slideHome(step.app);
   const n = el('div', `app card card-${a.ic}`);
   const lines = (step.body || '').split(' ; ');
@@ -956,7 +956,7 @@ function openApp(id) {
 function xApp(name, inner, cls, opt = {}) {
   const a = APP[name] || {};
   const n = el('div', 'app xapp ' + (cls || ''));
-  n.style.setProperty('--tint', (a.c && a.c[1]) || '#2f7fe8');
+  n.style.setProperty('--tint', a.core ? (a.id === '사진' ? '#2f7fe8' : '#27c04c') : (a.c && a.c[1]) || '#2f7fe8');
   n.innerHTML = `<header class="ah"><span class="ab" data-x="home">${ico('back', 20)}<span>${esc(opt.backLabel || '홈')}</span></span><span class="at"><b>${esc(opt.title || name)}</b></span><span class="ar">${opt.right || ''}</span></header><div class="ab-body">${inner}</div>`;
   swap(n, 'up'); S.mode = 'xapp';
   n.addEventListener('click', e => {
