@@ -674,10 +674,22 @@ function chapterList() {
 const AIKEY = 'ansikcheo.ai.v1';
 const aiCfg = () => { try { return JSON.parse(localStorage.getItem(AIKEY)) || {}; } catch { return {}; } };
 const aiSet = c => localStorage.setItem(AIKEY, JSON.stringify(c));
-const DEF_MODEL = 'gemini-2.5-flash-lite';
+const DEF_MODEL = 'gemini-3.5-flash-lite';
+// 키로 쓸 수 있는 모델 목록에서 가장 새 flash-lite(없으면 flash)를 고른다
+async function pickModel(key) {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+  const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => m.name.replace(/^models\//, '')).filter(n => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|embed/.test(n));
+  const ver = n => parseFloat(n.match(/^gemini-([\d.]+)/)[1]);
+  const score = n => ver(n) * 100 + (/flash-lite/.test(n) ? 20 : 0) - (/preview|exp/.test(n) ? 10 : 0) - (/\d{2,}$/.test(n) ? 1 : 0);
+  ids.sort((a, b) => score(b) - score(a));
+  return ids[0] || DEF_MODEL;
+}
 async function gemini(system, contents, maxTok = 160) {
   const c = aiCfg(); if (!c.key) throw new Error('API 키가 없어요');
-  const model = (c.model || DEF_MODEL).trim();
+  const model = (c.model || c.auto || DEF_MODEL).trim();
   const call = async think => {
     const gc = { maxOutputTokens: maxTok, temperature: 0.9 };
     if (think) gc.thinkingConfig = { thinkingBudget: 0 };
@@ -693,7 +705,11 @@ async function gemini(system, contents, maxTok = 160) {
     return txt;
   };
   try { return await call(true); }
-  catch (e) { if (e.status === 400 && /think/i.test(e.message)) return call(false); throw e; }
+  catch (e) {
+    if (e.status === 400 && /think/i.test(e.message)) return call(false);
+    if (e.status === 404 && !c.model) { const m = await pickModel(c.key); if (m !== model) { aiSet({ ...c, auto: m }); return gemini(system, contents, maxTok); } }
+    throw e;
+  }
 }
 const aiErr = e => /API key|API_KEY|permission|403|401/i.test(e.message) ? '키가 올바르지 않아요' : /quota|429|exhaust/i.test(e.message) ? '무료 사용량을 다 썼어요. 잠시 뒤에 다시' : e.message;
 
@@ -708,11 +724,11 @@ function aiSettings() {
       <div class="set-hero">${appIcon(APP['도우미'], 64)}<h2>등장인물과 톡하기</h2><p>Google AI Studio의 무료 API 키를 넣으면 인물들과 톡을 하고, SNS 게시물에 댓글이 달려요. 키는 이 기기 브라우저에만 저장돼요.</p></div>
       <div class="set-group">
         <label>API 키<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(c.key || '')}"></label>
-        <label>모델<input id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="${DEF_MODEL}" value="${esc(c.model || '')}"></label>
+        <label>모델<input id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="${c.auto ? '자동: ' + esc(c.auto) : '비워두면 자동 선택'}" value="${esc(c.model || '')}"></label>
       </div>
       <div class="set-btns"><button class="pill" data-go="save">저장하고 확인</button><button class="pill light" data-go="del">키 지우기</button></div>
       <p class="set-msg" id="aiMsg">${c.key ? '저장된 키가 있어요.' : '키가 없으면 AI 기능 없이 이야기만 진행돼요.'}</p>
-      <div class="set-help"><b>무료 키 받는 법</b><ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 접속</li><li>구글 로그인 → Create API key</li><li>복사해서 위 칸에 붙여넣기</li></ol><p>답장은 짧게, 대화는 최근 10개만 보내서 무료 한도를 아껴 써요.</p></div>
+      <div class="set-help"><b>무료 키 받는 법</b><ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 접속</li><li>구글 로그인 → Create API key</li><li>복사해서 위 칸에 붙여넣기</li></ol><p>모델 칸을 비워두면 키로 쓸 수 있는 가장 새 Flash-Lite를 알아서 골라요. 답장은 짧게, 대화는 최근 10개만 보내서 무료 한도를 아껴 써요.</p></div>
     </div>`;
   swap(n, 'up'); S.mode = 'settings';
   const msg = $('#aiMsg', n);
@@ -724,7 +740,8 @@ function aiSettings() {
     const key = $('#aiKey', n).value.trim(), model = $('#aiModel', n).value.trim();
     if (!key) { msg.textContent = '키를 넣어 주세요.'; return; }
     aiSet({ key, model }); msg.textContent = '확인 중…'; b.disabled = true;
-    try { await gemini('짧게 대답한다.', [{ role: 'user', parts: [{ text: '"연결됨" 이라고만 말해.' }] }], 20); msg.textContent = '연결됐어요. 이제 톡과 댓글을 쓸 수 있어요.'; }
+    try {
+      if (!model) { const auto = await pickModel(key); aiSet({ key, model, auto }); $('#aiModel', n).placeholder = '자동: ' + auto; } await gemini('짧게 대답한다.', [{ role: 'user', parts: [{ text: '"연결됨" 이라고만 말해.' }] }], 20); msg.textContent = '연결됐어요. 이제 톡과 댓글을 쓸 수 있어요.'; }
     catch (err) { msg.textContent = '실패: ' + aiErr(err); }
     b.disabled = false;
   });
