@@ -32,30 +32,36 @@
   h1 { font-size: 40px; font-weight: 700; margin-top: 10px; line-height: 1.15; }
   .lead { font-size: 16px; color: var(--sub); margin-top: 12px; line-height: 1.6; }
   .count { font-size: 13px; color: var(--sub); margin-bottom: 14px; font-weight: 500; }
-  ul { list-style: none; display: grid; gap: 12px; }
+  ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
   a.game {
-    display: flex; align-items: center; gap: 18px;
-    padding: 20px 22px;
-    background: var(--card);
+    position: relative;
+    display: flex; flex-direction: column; justify-content: space-between;
+    aspect-ratio: 1 / 1.08;
+    padding: 22px;
+    background: linear-gradient(160deg, #1b1b21 0%, var(--card) 60%);
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 22px;
     color: inherit; text-decoration: none;
-    transition: background .2s, border-color .2s, transform .2s;
+    overflow: hidden;
+    transition: background .2s, border-color .2s, transform .2s, box-shadow .2s;
   }
-  a.game:hover { background: var(--card-hover); border-color: #34343d; transform: translateY(-2px); }
+  a.game:hover { border-color: #3a3a44; transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(0,0,0,.8); }
   a.game:active { transform: translateY(0); }
   a.game:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .num { font-size: 13px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; width: 22px; flex: none; }
-  .info { flex: 1; min-width: 0; }
-  .title { font-size: 19px; font-weight: 650; }
-  .desc { font-size: 14px; color: var(--sub); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .arrow { flex: none; color: var(--sub); transition: transform .2s, color .2s; }
-  a.game:hover .arrow { transform: translateX(3px); color: var(--text); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .num { font-size: 13px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .arrow { color: var(--sub); transition: transform .2s, color .2s; }
+  a.game:hover .arrow { transform: translate(2px, -2px); color: var(--text); }
+  .title { font-size: 20px; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+  .desc { font-size: 13px; color: var(--sub); margin-top: 8px; }
   footer { margin-top: 56px; font-size: 12px; color: #55555e; }
   @media (max-width: 480px) {
     .wrap { padding: 48px 18px 48px; }
     h1 { font-size: 32px; }
-    a.game { padding: 18px; gap: 14px; }
+    ul { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    a.game { padding: 16px; border-radius: 18px; }
+    .title { font-size: 16px; }
+    .desc { font-size: 12px; }
   }
 </style>
 </head>
@@ -73,7 +79,7 @@
 <script>
   // 게임을 추가하려면 폴더를 만들고 아래 목록에 한 줄 추가하세요.
   const GAMES = [
-    { folder: "ansikcheo", title: "안식처", desc: "정윤호의 휴대폰" },
+    { folder: "ansikcheo", title: "나를 죽이지 못하는 것은 나를 더 강하게 만든다", desc: "정윤호의 휴대폰" },
   ];
 
   const list = document.getElementById("list");
@@ -82,12 +88,14 @@
     const li = document.createElement("li");
     li.innerHTML = `
       <a class="game" href="${g.folder}/">
-        <span class="num">${String(i + 1).padStart(2, "0")}</span>
-        <span class="info">
+        <span class="top">
+          <span class="num">${String(i + 1).padStart(2, "0")}</span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </span>
+        <span>
           <div class="title"></div>
           <div class="desc"></div>
         </span>
-        <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </a>`;
     li.querySelector(".title").textContent = g.title;
     li.querySelector(".desc").textContent = g.desc;
