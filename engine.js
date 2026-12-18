@@ -41,6 +41,13 @@ const P = {
   flower: [ '#f9a830', '#f6dc3a', '#9bd24a', '#36c4a0', '#3a98e0', '#8a68d6', '#e25aa6', '#f0584a' ].map((c, k) => `<ellipse cx="12" cy="7.3" rx="2.5" ry="4.5" fill="${c}" opacity=".82" transform="rotate(${k * 45} 12 12)"/>`).join(''),
   fb: '<path d="M13.6 21v-7.2h2.4l.4-2.8h-2.8V9.3c0-.8.2-1.4 1.4-1.4h1.5V5.4c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2h-2.4v2.8h2.4V21z" fill="currentColor"/>',
   kstory: '<circle cx="8.4" cy="10" r="3.1" fill="currentColor"/><path d="M5.4 10.6c.1 3.2 1.7 5.6 4.6 7l.7-1.2c-1.8-1-2.8-2.6-2.9-4.6z" fill="currentColor"/><circle cx="15.6" cy="10" r="3.1" fill="currentColor"/><path d="M12.6 10.6c.1 3.2 1.7 5.6 4.6 7l.7-1.2c-1.8-1-2.8-2.6-2.9-4.6z" fill="currentColor"/>',
+  web: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2" stroke="currentColor" stroke-width="1.2"/><path d="M16 8l-2.6 5.4L8 16l2.6-5.4z" fill="currentColor"/>',
+  school: '<path d="M12 4L2 9l10 5 10-5z" fill="currentColor"/><path d="M6 11.6v4c0 1.5 2.7 3 6 3s6-1.5 6-3v-4l-6 3z" fill="currentColor" opacity=".85"/><path d="M21 9v5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  flame: '<path d="M12 21.5c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.5 3.6-8.3.4 1.6 1.3 2.6 2.4 3.2-.2-2.9 1-5.6 3.4-7.2-.3 3 1.2 4.6 2.5 6.3 1 1.4 1.6 2.8 1.6 4.4 0 4.6-3.1 7.8-7 7.8z" fill="currentColor"/>',
+  house: '<path d="M3.5 11L12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 10v9.5h5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15.5" cy="15" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.7 17.2l2.6 2.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  bird: '<path d="M21 6.6c-.7.3-1.4.5-2.1.6.8-.5 1.3-1.2 1.6-2-.7.4-1.5.7-2.3.9a3.6 3.6 0 00-6.2 3.3C9 9.2 6.3 7.8 4.5 5.6c-1 1.7-.5 3.8 1.1 4.9-.6 0-1.1-.2-1.6-.4 0 1.8 1.2 3.3 2.9 3.6-.5.1-1.1.2-1.6.1.5 1.5 1.9 2.5 3.4 2.5A7.3 7.3 0 013 17.8a10.3 10.3 0 005.6 1.6c6.7 0 10.4-5.6 10.4-10.4v-.5c.8-.5 1.4-1.2 2-1.9z" fill="currentColor"/>',
+  xlogo: '<path d="M4.5 4h4.2l10.8 16h-4.2z" fill="currentColor"/><path d="M18.6 4L5.4 20" stroke="currentColor" stroke-width="2.2"/>',
+  plane: '<path d="M21 15.5v-2L13.5 9V4.5a1.5 1.5 0 00-3 0V9L3 13.5v2l7.5-2.3V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.8z" fill="currentColor"/>',
   back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   play: '<path d="M7 4.5l13 7.5-13 7.5z" fill="currentColor"/>',
@@ -64,33 +71,39 @@ const APPS = [
   { id: '전화',   ic: 'handset', core: 1, from: 2015, to: 2026, dock: 1 },
   { id: '메시지', ic: 'imsg',    core: 1, from: 2015, to: 2026, dock: 1 },
   { id: '사진',   ic: 'flower',  core: 1, from: 2015, to: 2026, dock: 1 },
-  { id: '톡',     ic: 'talk',   c: ['#ffd84a', '#f5b800'], fg: '#3b2a00', from: 2015, to: 2026, dock: 1 },
-  { id: '메모',   ic: 'memo',   c: ['#fff6cf', '#ffe48a'], fg: '#8a6a00', from: 2015, to: 2026 },
+  { id: '카카오톡', ic: 'talk',  c: ['#ffe14d', '#fbc800'], fg: '#3b1e1e', from: 2015, to: 2026, dock: 1 },
+  { id: '캘린더', ic: 'cal',    c: ['#ffffff', '#ffffff'], from: 2015, to: 2026 },
   { id: '카메라', ic: 'camera', c: ['#9aa1ab', '#5c636d'], from: 2015, to: 2026 },
   { id: '날씨',   ic: 'weather',c: ['#6fb4ff', '#2f74e0'], from: 2015, to: 2026 },
   { id: '시계',   ic: 'clock',  c: ['#2b2b2f', '#111114'], from: 2015, to: 2026 },
+  { id: '메모',   ic: 'memo',   c: ['#fff6cf', '#ffe48a'], fg: '#8a6a00', from: 2015, to: 2026 },
+  { id: '지도',   ic: 'map',    c: ['#7ee0b0', '#25a874'], from: 2015, to: 2026 },
+  { id: '인터넷', ic: 'web',    c: ['#ffffff', '#e9f0fb'], fg: '#1f7aea', from: 2015, to: 2026 },
+  { id: '메일',   ic: 'mail',   c: ['#6cb6ff', '#2f7fe8'], from: 2015, to: 2026 },
+  { id: '학교',   ic: 'school', c: ['#5b8def', '#2d5fc4'], from: 2015, to: 2016, quit: 1 },
   { id: '카카오스토리', ic: 'kstory', c: ['#ffd23f', '#ffa400'], fg: '#5b3a14', from: 2015, to: 2018, quit: 1 },
   { id: '페이스북', ic: 'fb',   c: ['#4a67ad', '#3b5998'], from: 2015, to: 2017, quit: 1 },
-  { id: '뮤직박스', ic: 'music', c: ['#7bd36b', '#3fa52f'], from: 2015, to: 2020 },
-  { id: '알바콜', ic: 'job',    c: ['#ff6b8a', '#e03e62'], from: 2016, to: 2021 },
+  { id: '멜론',   ic: 'music',  c: ['#2be05f', '#00b23c'], from: 2015, to: 2026 },
+  { id: '게임',   ic: 'game',   c: ['#8a7cff', '#5a46e0'], from: 2015, to: 2017 },
   { id: '은행',   ic: 'bank',   c: ['#4a8cff', '#1f5fd6'], from: 2016, to: 2026 },
-  { id: '블루',   ic: 'blue',   c: ['#4fc3ff', '#1580e0'], from: 2018, to: 2018 },
-  { id: '스냅',   ic: 'snap',   c: ['#ff7a59', '#c2338f'], from: 2018, to: 2026 },
-  { id: '지도',   ic: 'map',    c: ['#7ee0b0', '#25a874'], from: 2015, to: 2026 },
+  { id: '알바몬', ic: 'job',    c: ['#ff8a3d', '#f2561d'], from: 2016, to: 2021, quit: 1 },
+  { id: '스파크', ic: 'flame',  c: ['#ff7854', '#fd267d'], from: 2018, to: 2018, quit: 1 },
+  { id: '인스타', ic: 'snap',   c: ['#fbb03b', '#c13584'], from: 2018, to: 2026 },
   { id: '배달',   ic: 'food',   c: ['#45d6c8', '#17a596'], from: 2019, to: 2026 },
   { id: '페이',   ic: 'pay',    c: ['#3a3a40', '#1a1a1e'], from: 2020, to: 2026 },
-  { id: '스트림', ic: 'stream', c: ['#ff5a6e', '#d81f45'], from: 2021, to: 2026 },
+  { id: '부동산', ic: 'house',  c: ['#4bc0ff', '#1a73e8'], from: 2021, to: 2026 },
+  { id: '트위터', ic: 'bird',   c: ['#5cc0ff', '#1d9bf0'], from: 2022, to: 2026, alt: y => (y >= 2023 ? { ic: 'xlogo', c: ['#2a2a2e', '#000000'], label: 'X' } : null) },
   { id: '티켓팡', ic: 'ticket', c: ['#b07cff', '#7a3ee6'], from: 2022, to: 2023 },
   { id: '팬플',   ic: 'fan',    c: ['#ff8fd0', '#e04aa6'], from: 2022, to: 2023 },
+  { id: '항공',   ic: 'plane',  c: ['#33a6ff', '#0b5fd0'], from: 2022, to: 2026 },
   { id: '번역',   ic: 'trans',  c: ['#5aa0ff', '#2b62e0'], from: 2022, to: 2026 },
-  { id: '메일',   ic: 'mail',   c: ['#6cb6ff', '#2f7fe8'], from: 2015, to: 2026 },
   { id: '명상',   ic: 'calm',   c: ['#c3b4ff', '#8c74ec'], from: 2023, to: 2024 },
   { id: '영상',   ic: 'video',  c: ['#ff4a4a', '#cc1d1d'], from: 2015, to: 2026 },
-  { id: '게임',   ic: 'game',   c: ['#8a7cff', '#5a46e0'], from: 2015, to: 2017 },
   { id: '도우미', ic: 'ai',     c: ['#2c2c30', '#000000'], fg: '#ffd27a', from: 2025, to: 2026 },
   { id: '설정',   ic: 'gear',   c: ['#a8adb6', '#767c86'], from: 2015, to: 2026 },
 ];
 const APP = Object.fromEntries(APPS.map(a => [a.id, a]));
+const appName = id => { const a = APP[id]; const v = a && a.alt && a.alt(S.year); return (v && v.label) || id; };
 const genOf = y => (y <= 2017 ? 'ios9' : y <= 2021 ? 'ios13' : y <= 2024 ? 'ios17' : 'ios26');
 const CORE = {
   ios9:  { green: ['#86fc6f', '#0cd419'], photo: ['#ffffff', '#ffffff'] },
@@ -101,6 +114,9 @@ const CORE = {
 const coreLook = a => { const g = CORE[genOf(S.year)]; return a.id === '사진' ? { ...a, c: g.photo, fg: '#222' } : { ...a, c: g.green, fg: '#fff' }; };
 const appIcon = (a, s = 60) => {
   if (a.core) a = coreLook(a);
+  if (a.alt) a = { ...a, ...(a.alt(S.year) || {}) };
+  if (a.ic === 'cal') { const d = (X.on && X.date) || S.date || { y: 2026, mo: 12, day: 18 }; const wd = WD[new Date(d.y, d.mo - 1, d.day).getDay()];
+    return `<span class="ic cal" style="--s:${s}px"><small>${wd}요일</small><b>${d.day}</b></span>`; }
   const g = `linear-gradient(${genOf(S.year) === 'ios9' ? 180 : 160}deg,${a.c[0]},${a.c[1]})`;
   return `<span class="ic" style="--s:${s}px;background:${g};color:${a.fg || '#fff'}">${ico(a.ic, Math.round(s * .55))}</span>`;
 };
@@ -143,7 +159,7 @@ function parseLine(L) {
   if (L === '@dry') return { t: 'rain', on: false };
   if (L === '---') return { t: 'fade' };
   if (L.startsWith('~ ')) return { t: 'think', text: L.slice(2) };
-  if ((m = L.match(/^\[폰(?::([^\]]+))?\]\s*([^:]+):\s*(.+)$/))) { const [who, to] = m[2].split('>').map(x => x.trim()); return { t: 'msg', app: m[1] || '톡', who, to, text: m[3] }; }
+  if ((m = L.match(/^\[폰(?::([^\]]+))?\]\s*([^:]+):\s*(.+)$/))) { const [who, to] = m[2].split('>').map(x => x.trim()); return { t: 'msg', app: m[1] || '카카오톡', who, to, text: m[3] }; }
   if ((m = L.match(/^\[전화\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: false };
   if ((m = L.match(/^\[걸기\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: true };
   if (L === '[끊기]') return { t: 'hang' };
@@ -185,7 +201,7 @@ const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
 const S = {
   ch: null, steps: [], i: 0, queue: [], year: 2026, era: 'island',
-  date: null, mode: 'none', note: null, chats: {}, chatWho: null, chatApp: '톡', call: null,
+  date: null, mode: 'none', note: null, chats: {}, chatWho: null, chatApp: '카카오톡', call: null,
   busy: false, waiting: false, typing: null, auto: false, removed: new Set(), sceneNo: 0, sceneCount: 1,
 };
 
@@ -290,7 +306,7 @@ function homeScreen(focus) {
   const n = el('div', 'home'); n.style.background = WALL[S.era];
   const list = appsFor(S.year);
   const dock = list.filter(a => a.dock), rest = list.filter(a => !a.dock);
-  const cell = a => `<div class="app-cell${a.dead ? ' dead' : ''}${a.id === focus ? ' focus' : ''}" data-app="${esc(a.id)}">${appIcon(a, S.era === 'classic' ? 56 : 60)}${a.dead ? '<em>종료</em>' : ''}<span class="al">${esc(a.id)}</span></div>`;
+  const cell = a => `<div class="app-cell${a.dead ? ' dead' : ''}${a.id === focus ? ' focus' : ''}" data-app="${esc(a.id)}">${appIcon(a, S.era === 'classic' ? 56 : 60)}${a.dead ? '<em>종료</em>' : ''}<span class="al">${esc(appName(a.id))}</span></div>`;
   n.innerHTML = `<div class="grid">${rest.map(cell).join('')}</div>
     <div class="dots"><i class="on"></i><i></i></div>
     <div class="dock">${dock.map(a => cell({ ...a, label: '' })).join('')}</div>`;
@@ -369,7 +385,7 @@ const initial = w => {
 
 /* ───────── 메신저 ───────── */
 function chatScreen(app, who) {
-  const a = APP[app] || APP['톡'];
+  const a = APP[app] || APP['카카오톡'];
   const n = el('div', `app chat chat-${a.ic}`);
   n.innerHTML = `
     <header class="ah"><span class="ab">${ico('back', 20)}</span><span class="at"><b>${esc(who)}</b><small>${esc(app)}</small></span><span class="ar">${ico('list', 20)}</span></header>
@@ -843,7 +859,7 @@ function talkRoom(p, back, pre) {
 }
 
 /* SNS 댓글 (게시물마다 한 번만 만들고 저장) */
-const SNS = { '스냅': '사진 SNS', '팬플': '팬 커뮤니티', '카카오스토리': '카카오스토리(엄마·이모 또래 어른들 말투, 친척·지인)', '페이스북': '페이스북(고등학생들 말투, 친구 태그)' };
+const SNS = { '인스타': '인스타그램', '트위터': '트위터(팬들 말투, 짧게)', '팬플': '팬 커뮤니티', '카카오스토리': '카카오스토리(엄마·이모 또래 어른들 말투, 친척·지인)', '페이스북': '페이스북(고등학생들 말투, 친구 태그)' };
 async function snsComments(card, step) {
   const box = el('div', 'cmts', `<div class="cm-h">댓글</div><div class="cm-l"><div class="cm load"><i></i><i></i><i></i></div></div>`);
   card.appendChild(box);
@@ -929,7 +945,8 @@ function phoneData() {
     }
   }
   if (inStory) D.year = S.year;
-  return D;
+  D.lastCh = last; D.cut = inStory ? S.date : null;
+  return mergeExtras(D);
 }
 
 function xHome() {
@@ -997,26 +1014,26 @@ function personaFor(name) {
 }
 function xChats(D, app) {
   const rows = Object.values(D.chats).filter(c => c.app === app).reverse();
-  if (app === '톡') (window.PERSONAS || []).forEach(p => {
+  if (app === '카카오톡') (window.PERSONAS || []).forEach(p => {
     const ok = personaFor(p.id); if (!ok || rows.some(r => (PERSONA_OF[r.who] || r.who) === p.id)) return;
     rows.push({ key: 'p|' + p.id, app, who: p.id, list: [], persona: p });
   });
   const html = rows.length ? rows.map((r, i) => {
-    const last = r.list[r.list.length - 1], p = r.persona || (app === '톡' && personaFor(r.who));
+    const last = r.list[r.list.length - 1], p = r.persona || (app === '카카오톡' && personaFor(r.who));
     return `<button class="row-it" data-x="o" data-i="${i}"><span class="av" style="--c:${colorOf(r.who)}">${esc(initial(r.who))}</span>
       <span class="rt"><b>${esc(r.who)}</b><small>${esc(last ? last.text : (p ? p.status : ''))}</small></span>
       <span class="rr">${last ? `${last.d.mo}월 ${last.d.day}일` : ''}${p ? `<em>대화 가능</em>` : ''}</span></button>`;
   }).join('') : empty('아직 대화가 없어요');
-  xApp(app, html, 'chats', { title: app === '톡' ? '채팅' : '메시지', on: (x, b) => {
+  xApp(app, html, 'chats', { title: app === '카카오톡' ? '채팅' : app === '메시지' ? '메시지' : app, on: (x, b) => {
     const r = rows[+b.dataset.i]; if (!r) return;
     const back = () => xChats(phoneData(), app);
-    const p = r.persona || (app === '톡' && personaFor(r.who));
+    const p = r.persona || (app === '카카오톡' && personaFor(r.who));
     if (p) return talkRoom(p, back, r.list.map(m => ({ me: m.me, text: m.text })));
     xThread(r, back);
   } });
 }
 function xThread(r, back) {
-  const a = APP[r.app] || APP['톡'];
+  const a = APP[r.app] || APP['카카오톡'];
   const n = el('div', `app chat chat-${a.ic}`);
   n.innerHTML = `<header class="ah"><span class="ab" data-x="b">${ico('back', 20)}</span><span class="at"><b>${esc(r.who)}</b><small>${esc(r.app)}</small></span><span class="ar"></span></header>
     <div class="ab-body"><div class="bubbles"></div></div><div class="ib"><div class="ib-in ro">이 대화에는 답장할 수 없어요</div></div>`;
@@ -1034,7 +1051,7 @@ function xPhone(D, tab = 'recent') {
   xApp('전화', `<div class="seg2"><button data-x="t" data-t="recent" class="${tab === 'recent' ? 'on' : ''}">최근 기록</button><button data-x="t" data-t="contacts" class="${tab === 'contacts' ? 'on' : ''}">연락처</button></div>${tab === 'recent' ? recent : contacts}`, 'phoneapp', { title: tab === 'recent' ? '최근 기록' : '연락처', on: (x, b) => {
     if (x === 't') return xPhone(phoneData(), b.dataset.t);
     const n = b.dataset.n, c = Object.values(D.chats).find(r => r.who === n);
-    if (c) { const back = () => xPhone(phoneData(), 'contacts'); const p = c.app === '톡' && personaFor(n); return p ? talkRoom(p, back, c.list) : xThread(c, back); }
+    if (c) { const back = () => xPhone(phoneData(), 'contacts'); const p = c.app === '카카오톡' && personaFor(n); return p ? talkRoom(p, back, c.list) : xThread(c, back); }
     toast(`${n} — 주고받은 메시지가 없어요`);
   } });
 }
@@ -1058,23 +1075,24 @@ function xNotes(D) {
 /* SNS 피드: 좋아요, 댓글, 직접 글쓰기 */
 function xFeed(D, app) {
   const mine = lsGet('ansikcheo.myposts', {})[app] || [];
-  const posts = [...(D.posts[app] || []), ...mine.map(p => ({ ...p, mine: 1 }))].sort((a, b) => (b.d.y - a.d.y) || (b.d.mo - a.d.mo));
+  const posts = [...(D.posts[app] || []), ...mine.map(p => ({ ...p, mine: 1 }))].sort((a, b) => dnum(b.d) - dnum(a.d));
   const likes = lsGet('ansikcheo.likes', {});
   const pk = p => app + '|' + p.title + '|' + p.body;
-  const html = `<form class="compose"><span class="av" style="--c:${COLORS['윤호']}">윤호</span><input name="t" maxlength="120" placeholder="${app === '페이스북' ? '무슨 생각을 하고 계신가요?' : app === '카카오스토리' ? '오늘의 이야기를 남겨보세요' : '새 게시물'}" autocomplete="off"><button>${ico('send', 16)}</button></form>` +
+  const html = `<form class="compose"><span class="av" style="--c:${COLORS['윤호']}">윤호</span><input name="t" maxlength="120" placeholder="${app === '페이스북' ? '무슨 생각을 하고 계신가요?' : app === '카카오스토리' ? '오늘의 이야기를 남겨보세요' : app === '트위터' ? '무슨 일이 일어나고 있나요?' : '문구를 입력하세요…'}" autocomplete="off"><button>${ico('send', 16)}</button></form>` +
     (posts.length ? posts.map((p, i) => {
-      const lines = (p.body || '').split(' ; '), stat = /좋아요/.test(lines[lines.length - 1]) ? lines.pop() : '';
+      const lines = (p.body || '').split(' ; '), stat = /좋아요|마음|공감/.test(lines[lines.length - 1]) ? lines.pop() : '';
       return `<article class="post"><header><span class="av" style="--c:${colorOf(p.title)}">${esc(initial(p.title.split(/[\s—]/)[0]))}</span><span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
         <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>${stat ? `<div class="ps">${esc(stat)}</div>` : ''}
-        <footer><button data-x="like" data-i="${i}" class="${likes[pk(p)] ? 'on' : ''}">${ico('blue', 18)}<span>좋아요</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot"></div></article>`;
+        <footer><button data-x="like" data-i="${i}" class="${likes[pk(p)] ? 'on' : ''}">${ico('blue', 18)}<span>${app === '트위터' ? '마음' : '좋아요'}</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot">${p.c ? `<div class="cmts pre">${p.c.map(([a, t]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0])}</span><p><b>${esc(a)}</b>${esc(t)}</p></div>`).join('')}</div>` : ''}</div></article>`;
     }).join('') : empty('아직 게시물이 없어요'));
   const n = xApp(app, html, 'feed feed-' + (APP[app] || {}).ic, { on: (x, b) => {
     const p = posts[+b.dataset.i]; if (!p) return;
     if (x === 'like') { const L = lsGet('ansikcheo.likes', {}); L[pk(p)] = !L[pk(p)]; lsSet('ansikcheo.likes', L); b.classList.toggle('on', !!L[pk(p)]); return; }
     if (x === 'cm') {
       const slot = $('.cm-slot', b.closest('.post'));
-      if (slot.childElementCount) return;
-      if (!aiCfg().key) return toast('AI 설정에서 키를 넣으면 댓글이 달려요');
+      if (slot.dataset.ai) return;
+      if (!aiCfg().key) return toast(p.c ? '댓글을 다 봤어요. AI 키를 넣으면 새 댓글이 더 달려요' : 'AI 설정에서 키를 넣으면 댓글이 달려요');
+      slot.dataset.ai = 1;
       snsComments(slot, { app, title: p.title, body: p.body });
     }
   }, submit: f => {
@@ -1205,11 +1223,216 @@ function xDelivery() {
 
 const ASSIST = () => ({ id: '도우미', ch: 1, year: X.year, color: '#2c2c30', status: '무엇을 도와드릴까요?', who: '윤호의 휴대폰에 들어 있는 AI 비서.', talk: '존댓말. 짧고 친절하게 답한다.', inside: '윤호의 날씨, 일정, 생활을 돕는다. 윤호의 과거 일은 모른다.' });
 const APPX = {
-  '사진': xPhotos, '메시지': D => xChats(D, '메시지'), '톡': D => xChats(D, '톡'), '전화': xPhone, '메모': xNotes,
+  '사진': xPhotos, '메시지': D => xChats(D, '메시지'), '카카오톡': D => xChats(D, '카카오톡'), '전화': xPhone, '메모': xNotes,
   '카카오스토리': D => xFeed(D, '카카오스토리'), '페이스북': D => xFeed(D, '페이스북'), '스냅': D => xFeed(D, '스냅'), '팬플': D => xFeed(D, '팬플'),
   '지도': xMap, '뮤직박스': D => xMusic(D, '뮤직박스'), '스트림': D => xMusic(D, '스트림'), '게임': xGame, '카메라': xCamera,
   '날씨': xWeather, '시계': xClock, '배달': xDelivery, '설정': () => aiSettings(xHome), '도우미': () => talkRoom(ASSIST(), xHome),
 };
+
+/* ───────── 장마다 열리는 앱 내용 ───────── */
+const AD = window.APPDATA || {};
+const pd = t => { const [y, mo, day] = t.split('.').map(Number); return { y, mo, day, h: 12, m: 0 }; };
+const dnum = d => d.y * 10000 + d.mo * 100 + (d.day || 1);
+// 지금 시점까지 열린 것만 (이야기 중이면 현재 날짜까지)
+function upTo(D, list) {
+  return (list || []).filter(x => x.ch <= D.lastCh).map(x => ({ ...x, d: x.d ? pd(x.d) : null }))
+    .filter(x => !x.d || !D.cut || x.ch < D.lastCh || dnum(x.d) <= dnum(D.cut));
+}
+function mergeExtras(D) {
+  upTo(D, AD.posts).forEach(p => (D.posts[p.app] = D.posts[p.app] || []).push(p));
+  return D;
+}
+
+/* 학교: 시간표 · 모바일 학생증 · 급식 */
+function xSchool(D, tab = 'time') {
+  const sc = AD.school[X.year] || AD.school[2016], wd = X.date ? new Date(X.date.y, X.date.mo - 1, X.date.day).getDay() : 1;
+  const days = ['월', '화', '수', '목', '금'], today = wd >= 1 && wd <= 5 ? wd - 1 : -1;
+  let body = '';
+  if (tab === 'time') body = `<table class="tt-t"><tr><th></th>${days.map((d, i) => `<th class="${i === today ? 'on' : ''}">${d}</th>`).join('')}</tr>${[...Array(7)].map((_, p) => `<tr><td class="pn">${p + 1}</td>${days.map((_, d) => `<td class="${d === today ? 'on' : ''}">${AD.timetable[d][p]}</td>`).join('')}</tr>`).join('')}</table>`;
+  else if (tab === 'id') {
+    const bars = [...Array(46)].map((_, i) => `<i style="width:${1 + ((i * 7) % 3)}px"></i>`).join('');
+    body = `<div class="sid"><div class="sid-h">${ico('school', 18)}<b>${sc.name}</b><small>모바일 학생증</small></div>
+      <div class="sid-b"><span class="sid-ph">${ico('feed', 40)}</span><div><small>이름</small><b>정윤호</b><small>학년 반 번호</small><b>${sc.grade}</b><small>생년월일</small><b>1999. 04. 07.</b></div></div>
+      <div class="bar">${bars}</div><p class="sid-n">${X.year}학년도 · 위 학생은 본교 재학생임을 증명함</p></div>`;
+  } else {
+    const k = today < 0 ? 0 : today;
+    body = `<div class="cd"><small class="cd-d">${X.date ? `${X.date.mo}월 ${X.date.day}일` : ''} 중식</small>${AD.lunch[k].map(m => `<p>${m}</p>`).join('')}</div><div class="cd"><small class="cd-d">내일 중식</small>${AD.lunch[(k + 1) % 5].map(m => `<p>${m}</p>`).join('')}</div>`;
+  }
+  xApp('학교', `<div class="seg2">${[['time', '시간표'], ['id', '학생증'], ['meal', '급식']].map(([k, l]) => `<button data-x="t" data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}`, 'school', { title: sc.name, on: (x, b) => x === 't' && xSchool(D, b.dataset.t) });
+}
+
+/* 인터넷: 검색 기록, 1장엔 종호 폰 탭이 동기화 */
+function xBrowser(D) {
+  const hist = AD.history.filter(h => h.ch <= D.lastCh).slice().reverse();
+  const sync = AD.synced && D.lastCh >= AD.synced.ch && X.year === 2015;
+  const html = `<form class="url"><input name="q" placeholder="검색 또는 웹사이트 주소" autocomplete="off" enterkeyhint="search"></form>
+    ${sync ? `<h3 class="ph-y">다른 기기의 탭</h3><p class="br-dev">${ico('phone', 14)} ${AD.synced.device} · 같은 계정으로 동기화됨</p>${AD.synced.tabs.map(t => `<button class="row-it" data-x="q" data-q="${esc(t)}"><span class="ci web">${ico('web', 16)}</span><span class="rt"><b>${esc(t)}</b><small>열려 있는 탭</small></span></button>`).join('')}` : ''}
+    <h3 class="ph-y">방문 기록</h3>${hist.map(h => h.q.slice().reverse().map(q => `<button class="row-it" data-x="q" data-q="${esc(q)}"><span class="ci">${ico('clock', 16)}</span><span class="rt"><b>${esc(q)}</b><small>${h.who === '윤호' ? '이 iPhone' : `${esc(h.who)}의 iPhone에서 동기화`}</small></span></button>`).join('')).join('') || empty('기록이 없어요')}`;
+  xApp('인터넷', html, 'browser', { title: '', on: (x, b) => x === 'q' && xResults(D, b.dataset.q), submit: f => { const q = f.q.value.trim(); q && xResults(D, q); } });
+}
+function xResults(D, q) {
+  const n = (q.length * 97131) % 900000 + 12000;
+  const res = [['지식iN', `${q} 알려주세요`, '답변 3개 · 질문자 채택'], ['블로그', `${q} 총정리 (직접 겪어 봄)`, '저도 처음엔 막막했는데요…'], ['카페', `${q} 후기 모음`, '댓글 128 · 조회 2.1만'], ['뉴스', `"${q}" 관련 기사`, '최근 1주']];
+  xApp('인터넷', `<form class="url"><input name="q" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></form><p class="br-n">검색결과 약 ${n.toLocaleString()}개</p>${res.map(r => `<div class="res"><small>${r[0]}</small><b>${esc(r[1])}</b><p>${r[2]}</p></div>`).join('')}`, 'browser', { backLabel: '기록', title: '', back: () => xBrowser(phoneData()), submit: f => { const v = f.q.value.trim(); v && xResults(D, v); } });
+}
+
+/* 은행 */
+function xBank(D) {
+  const tx = upTo(D, AD.bank);
+  const bal = tx.reduce((a, t) => a + t.a, 0);
+  xApp('은행', `<div class="acct"><small>입출금 통장 · 정윤호</small><b>${bal.toLocaleString()}원</b><div class="acct-b"><span>이체</span><span>내역</span></div></div>
+    <h3 class="ph-y">거래내역</h3>${tx.slice().reverse().map(t => `<div class="row-it"><span class="rt"><b>${esc(t.t)}</b><small>${t.d.y}.${String(t.d.mo).padStart(2, '0')}.${String(t.d.day).padStart(2, '0')}</small></span><span class="amt ${t.a >= 0 ? 'p' : 'm'}">${t.a >= 0 ? '+' : ''}${t.a.toLocaleString()}</span></div>`).join('') || empty('거래내역이 없어요')}`, 'bankapp', { title: '은행' });
+}
+
+/* 알바몬 */
+function xJobs(D) {
+  const list = AD.jobs.filter(j => j.ch <= D.lastCh);
+  xApp('알바몬', list.slice().reverse().map((j, i) => `<button class="job" data-x="j" data-i="${list.length - 1 - i}"><b>${esc(j.t)}</b><span>${esc(j.p)}</span><small>${esc(j.note)}</small>${j.story ? '<em>지원 완료</em>' : ''}</button>`).join('') || empty('공고가 없어요'), 'jobs', { title: '알바몬', on: (x, b) => {
+    const j = list[+b.dataset.i]; if (!j) return;
+    toast(j.story ? '이미 지원한 공고예요' : /성인|19세/.test(j.note) && X.year <= 2016 ? '아직 미성년자라 지원할 수 없어요' : '지원했어요. 연락이 오지 않았다.');
+  } });
+}
+
+/* 캘린더 */
+function xCalendar(D, ym) {
+  const ev = upTo(D, AD.events);
+  const base = ym || { y: (X.date || { y: X.year }).y, mo: (X.date || { mo: 3 }).mo };
+  const first = new Date(base.y, base.mo - 1, 1).getDay(), days = new Date(base.y, base.mo, 0).getDate();
+  const mine = ev.filter(e => e.d.y === base.y && e.d.mo === base.mo);
+  const cells = [...Array(first)].map(() => '<i></i>').join('') + [...Array(days)].map((_, k) => {
+    const d = k + 1, has = mine.some(e => e.d.day === d), tod = X.date && X.date.y === base.y && X.date.mo === base.mo && X.date.day === d;
+    return `<i class="${tod ? 'tod' : ''}${has ? ' ev' : ''}">${d}</i>`; }).join('');
+  const up = ev.filter(e => e.d.y === base.y).sort((a, b) => dnum(a.d) - dnum(b.d));
+  xApp('캘린더', `<div class="calh"><button data-x="p">${ico('back', 20)}</button><b>${base.y}년 ${base.mo}월</b><button data-x="n" class="nx">${ico('back', 20)}</button></div>
+    <div class="calg">${['일', '월', '화', '수', '목', '금', '토'].map(w => `<b>${w}</b>`).join('')}${cells}</div>
+    <h3 class="ph-y">${base.y}년 일정</h3>${up.map(e => `<div class="row-it"><span class="cal-d"><small>${e.d.mo}월</small><b>${e.d.day}</b></span><span class="rt"><b>${esc(e.t)}</b></span></div>`).join('') || empty('일정이 없어요')}`, 'calapp', { title: '캘린더', on: x => {
+    let { y, mo } = base; mo += x === 'n' ? 1 : -1; if (mo < 1) { mo = 12; y--; } if (mo > 12) { mo = 1; y++; }
+    if (y < 2015 || y > 2026) return; xCalendar(D, { y, mo });
+  } });
+}
+
+/* 스파크 (데이팅) : 넘기기 */
+function xDating(D, idx = 0) {
+  const P = AD.dating;
+  if (idx >= P.length) return xApp('스파크', `<div class="x-empty">${appIcon(APP['스파크'], 72)}<p>근처에 새로운 사람이 없어요</p><button class="pill light" data-x="re">처음부터 다시 보기</button></div>`, 'dating', { on: x => x === 're' && xDating(D, 0) });
+  const p = P[idx], b = BG[p.bg] || BG.room;
+  const n = xApp('스파크', `<div class="sw-wrap"><div class="sw" style="--a:${b[0]};--b:${b[1]}">${art(p.bg)}<span class="sw-l like">LIKE</span><span class="sw-l nope">NOPE</span><div class="sw-i"><b>${esc(p.n)}${p.a ? ` <span>${p.a}</span>` : ''}</b><small>${ico('map', 12)} ${p.km}km</small><p>${esc(p.bio)}</p></div></div></div>
+    <div class="sw-btn"><button data-x="no" class="no">${ico('plus', 30)}</button><button data-x="yes" class="yes">${ico('blue', 30)}</button></div>`, 'dating', { title: '', on: x => (x === 'no' || x === 'yes') && decide(x === 'yes') });
+  const card = $('.sw', n);
+  let sx = 0, dx = 0, drag = false;
+  card.addEventListener('pointerdown', e => { drag = true; sx = e.clientX; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+  card.addEventListener('pointermove', e => { if (!drag) return; dx = (e.clientX - sx) / (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1); card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; card.classList.toggle('l', dx > 40); card.classList.toggle('r', dx < -40); });
+  card.addEventListener('pointerup', () => { drag = false; card.style.transition = ''; if (Math.abs(dx) > 90) decide(dx > 0); else { card.style.transform = ''; card.classList.remove('l', 'r'); } dx = 0; });
+  function decide(yes) {
+    card.style.transform = `translateX(${yes ? 500 : -500}px) rotate(${yes ? 25 : -25}deg)`; card.classList.add(yes ? 'l' : 'r');
+    setTimeout(() => {
+      if (yes && p.match) {
+        const m = el('div', 'match', `<b>매치!</b><p>${esc(p.n)} 님도 좋아요를 눌렀어요</p><button class="pill" data-x="msg">메시지 보내기</button><button class="pill ghost" data-x="go">계속 보기</button>`);
+        n.appendChild(m);
+        m.addEventListener('click', e => { const x = (e.target.closest('[data-x]') || {}).dataset?.x; if (x === 'msg') { e.stopPropagation(); xChats(phoneData(), '스파크'); } if (x === 'go') { e.stopPropagation(); xDating(D, idx + 1); } });
+      } else { if (yes) toast(`${p.n} 님이 아직 좋아요를 누르지 않았어요`); xDating(D, idx + 1); }
+    }, 280);
+  }
+}
+
+/* 부동산 */
+function xRooms(D, kind = '전체') {
+  const R = AD.rooms.filter(r => kind === '전체' || r.k === kind), saved = lsGet('ansikcheo.rooms', {});
+  const bgs = ['room2', 'loft', 'door', 'loft2'];
+  xApp('부동산', `<div class="chips">${['전체', '원룸', '투룸', '오피스텔'].map(k => `<button data-x="k" data-k="${k}" class="${k === kind ? 'on' : ''}">${k}</button>`).join('')}</div>
+    ${R.map(r => { const i = AD.rooms.indexOf(r); return `<button class="room" data-x="r" data-i="${i}">${thumb(bgs[i % 4])}<span class="rt"><b>보증금 ${r.dep.toLocaleString()} / 월세 ${r.rent}</b><small>${r.k} · ${r.size} · ${r.fl}</small><small>${esc(r.t)}</small></span>${saved[i] ? `<span class="heart">${ico('blue', 16)}</span>` : ''}</button>`; }).join('')}`, 'rooms', { title: '방 찾기', on: (x, b) => {
+    if (x === 'k') return xRooms(D, b.dataset.k);
+    const i = +b.dataset.i, r = AD.rooms[i];
+    xApp('부동산', `<div class="th big">${thumb(bgs[i % 4])}</div><div class="cd"><small class="cd-d">${r.k} · ${r.size} · ${r.fl}</small><h3>보증금 ${r.dep.toLocaleString()}만 / 월세 ${r.rent}만</h3><p>${esc(r.t)}</p><p class="memo-n">${esc(r.note)}</p></div>
+      <div class="set-btns"><button class="pill" data-x="ask">문의하기</button><button class="pill light" data-x="save">${lsGet('ansikcheo.rooms', {})[i] ? '찜 해제' : '찜하기'}</button></div>`, 'rooms', { backLabel: '목록', title: '', back: () => xRooms(D, kind), on: x => {
+      if (x === 'ask') return toast(r.story ? '이미 계약한 방이에요' : '중개사에게 문의를 남겼어요');
+      const sv = lsGet('ansikcheo.rooms', {}); sv[i] = !sv[i]; lsSet('ansikcheo.rooms', sv); toast(sv[i] ? '찜했어요' : '찜을 해제했어요'); xRooms(D, kind);
+    } });
+  } });
+}
+
+/* 티켓팡: 티켓팅 미니게임 */
+function xTicket(D) {
+  const best = lsGet('ansikcheo.ticket', null);
+  const n = xApp('티켓팡', `<div class="tk"><div class="tk-p" style="--a:#160c2e;--b:#8a3fd6">${art('stage')}<b>럭키 단독 공연</b><small>2차 추가 오픈 · 20:00</small></div>
+    <div class="tk-s"><p>${best ? `지난 기록: ${best}` : '광클 준비 됐나요?'}</p><button class="pill" data-x="go">예매하기</button></div></div>`, 'ticket', { on: x => x === 'go' && start() });
+  function start() {
+    const s = $('.tk-s', n); let q = 2000 + Math.floor(Math.random() * 3000);
+    s.innerHTML = `<p class="tk-q">대기 순번 <b>${q.toLocaleString()}</b>번</p><div class="pbar"><i></i></div><small>새로고침하면 순번이 뒤로 밀려요</small>`;
+    const bar = $('.pbar i', s), q0 = q;
+    const t = setInterval(() => { if (!n.isConnected) return clearInterval(t); q = Math.max(0, q - 150 - Math.floor(Math.random() * 250)); $('.tk-q b', s).textContent = q.toLocaleString(); bar.style.width = (100 - q / q0 * 100) + '%'; if (!q) { clearInterval(t); seats(); } }, 160);
+  }
+  function seats() {
+    const s = $('.tk-s', n), N = 80;
+    const taken = new Set([...Array(N)].map((_, i) => i).filter(() => Math.random() < .55));
+    s.innerHTML = `<p>남은 좌석을 빨리 고르세요</p><div class="seats">${[...Array(N)].map((_, i) => `<button data-x="seat" data-i="${i}" class="${taken.has(i) ? 'x' : ''}"></button>`).join('')}</div><small class="tk-t">10</small>`;
+    let left = 10;
+    const timer = setInterval(() => {
+      if (!n.isConnected) return clearInterval(timer);
+      for (let k = 0; k < 3; k++) { const i = Math.floor(Math.random() * N); taken.add(i); const b = $(`.seats [data-i="${i}"]`, s); b && b.classList.add('x'); }
+      left -= .25; $('.tk-t', s).textContent = Math.ceil(left);
+      if (left <= 0 || taken.size >= N) { clearInterval(timer); fail('시간이 다 됐어요'); }
+    }, 250);
+    s.onclick = e => {
+      const b = e.target.closest('[data-x=seat]'); if (!b) return;
+      e.stopPropagation();
+      if (b.classList.contains('x')) return toast('이미 선택된 좌석입니다');
+      clearInterval(timer); const i = +b.dataset.i;
+      const seat = `1층 ${'ABCD'[i % 10 < 5 ? 0 : 1]}구역 ${Math.floor(i / 10) + 1}열 ${i % 10 + 1}번`;
+      lsSet('ansikcheo.ticket', seat);
+      s.innerHTML = `<div class="tk-ok">${ico('ticket', 30)}<b>예매 성공!</b><p>${seat}</p></div><button class="pill" data-x="go">다시 하기</button>`;
+      s.onclick = null;
+    };
+    function fail(t) { s.onclick = null; s.innerHTML = `<div class="tk-ok no"><b>예매 실패</b><p>${t}</p></div><button class="pill" data-x="go">다시 하기</button>`; }
+  }
+}
+
+/* 항공 */
+function xFlight(D) {
+  const f = AD.flight, ok = D.lastCh > f.ch || (D.lastCh === f.ch && (!D.cut || dnum(D.cut) >= dnum(pd(f.date)) - 40));
+  if (!ok) return xApp('항공', `<div class="x-empty">${appIcon(APP['항공'], 72)}<p>예정된 여정이 없어요</p><small>여권부터 만들어야 할지도</small></div>`, 'flight');
+  const d = pd(f.date);
+  xApp('항공', f.pax.map(([nm, seat]) => `<div class="bp"><div class="bp-h"><b>하늘항공</b><small>모바일 탑승권</small></div>
+    <div class="bp-r"><span><small>${f.fromN}</small><b>${f.from}</b></span>${ico('plane', 26)}<span><small>${f.toN}</small><b>${f.to}</b></span></div>
+    <div class="bp-g"><span><small>승객</small><b>${nm}</b></span><span><small>편명</small><b>${f.flight}</b></span><span><small>날짜</small><b>${d.mo}월 ${d.day}일</b></span><span><small>탑승</small><b>${f.time}</b></span><span><small>좌석</small><b>${seat}</b></span><span><small>게이트</small><b>23</b></span></div>
+    <div class="bar">${[...Array(40)].map((_, i) => `<i style="width:${1 + ((i * 5 + nm.length) % 3)}px"></i>`).join('')}</div></div>`).join('') + `<p class="clk-n">홍중이 형이 우겨서 트윈룸</p>`, 'flight', { title: '내 여정' });
+}
+
+/* 메일 */
+function xMail(D) {
+  const ms = upTo(D, AD.mails).slice().reverse(), read = lsGet('ansikcheo.read', {});
+  xApp('메일', ms.map((m, i) => `<button class="mail${read[m.s] ? '' : ' new'}" data-x="m" data-i="${i}"><span class="rt"><b>${esc(m.f)}</b><span>${esc(m.s)}</span><small>${esc(m.b)}</small></span><span class="rr">${m.d.y}.${m.d.mo}.${m.d.day}</span></button>`).join('') || empty('받은 메일이 없어요'), 'mailapp', { title: '받은편지함', on: (x, b) => {
+    const m = ms[+b.dataset.i]; if (!m) return;
+    const r = lsGet('ansikcheo.read', {}); r[m.s] = 1; lsSet('ansikcheo.read', r);
+    xApp('메일', `<div class="mread"><h2>${esc(m.s)}</h2><div class="mfrom"><span class="av" style="--c:${colorOf(m.f)}">${esc([...m.f][0])}</span><span class="rt"><b>${esc(m.f)}</b><small>받는 사람: 정윤호 · ${fmtD(m.d)}</small></span></div>${m.b.split(' ; ').map(l => `<p>${esc(l)}</p>`).join('')}</div>`, 'mailapp', { backLabel: '받은편지함', title: '', back: () => xMail(phoneData()) });
+  } });
+}
+
+/* 멜론: 그해 차트 + 재생 */
+function chartFor(D) {
+  const base = AD.chart.base.map(([t, a]) => ({ t, a }));
+  let lk = []; for (let c = D.lastCh; c >= 1; c--) if (AD.chart.lucky[c]) { lk = AD.chart.lucky[c]; break; }
+  const out = base.slice(); lk.forEach(([t, r]) => { if (r <= out.length) out.splice(r - 1, 0, { t, a: '럭키', lucky: 1 }); else out.push({ t, a: '럭키', lucky: 1, r }); });
+  return out.map((x, i) => ({ ...x, r: x.r || i + 1 }));
+}
+function xMelon(D, sel) {
+  const ch = chartFor(D), cur = sel ?? (nowPlaying && nowPlaying.app === '멜론' ? nowPlaying.i : -1);
+  const playing = cur >= 0 && nowPlaying && nowPlaying.app === '멜론' && nowPlaying.i === cur, song = ch[cur];
+  const top = song ? `<div class="player${playing ? ' on' : ''}">${thumb(['night', 'stage', 'osaka', 'park', 'room'][cur % 5], 'th cover')}<h3>${esc(song.t)}</h3><p>${esc(song.a)}</p><div class="pbar"><i></i></div>
+      <div class="pctl"><button data-x="prev">${ico('back', 26)}</button><button data-x="play" class="pp">${ico(playing ? 'pause' : 'play', 30)}</button><button data-x="next" class="nx">${ico('back', 26)}</button></div></div>` : '';
+  xApp('멜론', top + `<h3 class="ph-y">${X.year} TOP 100</h3>${ch.map((s, i) => `<button class="row-it song${i === cur ? ' cur' : ''}" data-x="pick" data-i="${i}"><span class="rk">${s.r}</span><span class="rt"><b>${esc(s.t)}${s.lucky ? ' <em>럭키</em>' : ''}</b><small>${esc(s.a)}</small></span>${i === cur && playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ico('play', 16)}</button>`).join('')}`, 'melon', { title: '멜론', on: (x, b) => {
+    let i = cur;
+    if (x === 'pick') i = +b.dataset.i; if (x === 'prev') i = (cur + ch.length - 1) % ch.length; if (x === 'next') i = (cur + 1) % ch.length;
+    if (x === 'play' && playing) { stopMusic(); return xMelon(D, cur); }
+    playTune(i * 7 + (ch[i].lucky ? 3 : 0)); nowPlaying = { app: '멜론', i }; xMelon(D, i);
+  } });
+}
+
+Object.assign(APPX, {
+  '학교': xSchool, '인터넷': xBrowser, '은행': xBank, '알바몬': xJobs, '캘린더': xCalendar, '스파크': xDating,
+  '부동산': xRooms, '티켓팡': xTicket, '항공': xFlight, '메일': xMail, '멜론': xMelon,
+  '인스타': D => xFeed(D, '인스타'), '트위터': D => xFeed(D, '트위터'), '스파크채팅': D => xChats(D, '스파크'),
+});
 
 /* ───────── 바깥 버튼 ───────── */
 function syncAuto() { const b = $('#bAuto'); b.classList.toggle('on', S.auto); b.innerHTML = ico(S.auto ? 'pause' : 'auto', 18) + `<span>${S.auto ? '멈춤' : '자동'}</span>`; }
@@ -1227,6 +1450,11 @@ function fit() {
   document.documentElement.style.setProperty('--k', s.toFixed(4));
 }
 addEventListener('resize', fit); fit();
+// 두 번 탭 / 핀치 확대 막기
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let lastTouch = 0;
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 300 && !e.target.closest('input, textarea')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } lastTouch = now; }, { passive: false });
 buildRain();
 syncAuto();
 
