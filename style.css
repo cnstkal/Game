@@ -316,3 +316,50 @@ svg{display:block}
 #phone[data-era=notch] #sbTime{min-width:54px}
 #phone:not([data-era=classic]) .sb-l{display:none}
 #phone:not([data-era=classic]) #sbTime{text-align:center}
+
+/* ───────── AI: 설정 / 톡 / 댓글 ───────── */
+.tb-row{display:flex;gap:10px}
+.tb-row .pill{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
+.pill.light{background:#eef0f4;color:#333;box-shadow:none}
+.settings,.talklist{background:#f2f2f6}
+.settings .ab,.talklist .ab{color:#2f7fe8}
+.set-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 26px 8px}
+.set-hero h2{font-size:22px;font-weight:800;margin:12px 0 6px}
+.set-hero p{font-size:14px;line-height:1.55;color:#666;word-break:keep-all}
+.set-group{margin:14px 16px;background:#fff;border-radius:16px;overflow:hidden}
+.set-group label{display:flex;align-items:center;gap:10px;padding:0 16px;height:54px;font-size:15px;font-weight:600}
+.set-group label+label{border-top:1px solid #eee}
+.set-group input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:inherit;font-size:16px;font-weight:400;letter-spacing:-.02em;text-align:right;color:#333;-webkit-user-select:text;user-select:text}
+.set-btns{display:flex;flex-direction:column;gap:8px;padding:0 16px}
+.set-msg{text-align:center;font-size:13.5px;color:#555;margin:12px 20px;min-height:20px;word-break:keep-all}
+.set-help{margin:6px 16px 40px;background:#fff;border-radius:16px;padding:16px 18px;font-size:14px;line-height:1.6;color:#444}
+.set-help b{display:block;margin-bottom:6px}
+.set-help ol{padding-left:18px}
+.set-help a{color:#2f7fe8;font-weight:600}
+.set-help p{margin-top:8px;color:#888;font-size:13px}
+.tl-warn{display:flex;align-items:center;gap:8px;margin:8px 16px 4px;width:calc(100% - 32px);padding:12px 14px;border-radius:14px;background:#fff6d6;color:#7a5a00;font-size:14px;font-weight:600;text-align:left}
+.tl-it{display:flex;align-items:center;gap:12px;width:100%;padding:10px 18px;text-align:left;background:#fff}
+.tl-it+.tl-it{border-top:1px solid #f0f0f0}
+.tl-it:first-of-type{margin-top:10px}
+.tl-it:active{background:#f6f6f8}
+.tl-it .av{width:48px;height:48px;border-radius:18px;font-size:15px}
+.tl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tl-tx b{font-size:16px}
+.tl-tx small{font-size:13px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-y{font-size:12px;color:#aaa;font-feature-settings:'tnum'}
+.tl-it.locked{opacity:.55;cursor:default}
+.freechat form.ib{margin:0}
+.ib-field{flex:1;min-width:0;height:38px;border-radius:19px;border:0;outline:0;background:#f2f2f4;padding:0 14px;font:inherit;font-size:16px;letter-spacing:-.02em;color:#111;-webkit-user-select:text;user-select:text}
+.ib-send{border:0}
+.sys{align-self:center;font-size:12.5px;color:#4d5e70;background:rgba(255,255,255,.55);padding:6px 12px;border-radius:12px;text-align:center;max-width:90%;word-break:keep-all}
+.cmts{margin:0 16px 30px;background:#fff;border-radius:20px;padding:14px 16px;animation:lnIn .3s ease both}
+[data-era=classic] .cmts{border-radius:6px}
+.cm-h{font-size:13px;font-weight:700;color:#888;margin-bottom:8px}
+.cm{display:flex;gap:10px;align-items:flex-start;padding:6px 0;animation:lnIn .3s ease both}
+.cm p{font-size:14.5px;line-height:1.45;word-break:keep-all}
+.cm p b{font-weight:700;margin-right:6px}
+.av.sm{width:28px;height:28px;border-radius:50%;font-size:11px}
+.cm.load{gap:5px;padding:10px 0}
+.cm.load i{width:6px;height:6px;border-radius:50%;background:#bbb;animation:dot 1s infinite}
+.cm.load i:nth-child(2){animation-delay:.15s}.cm.load i:nth-child(3){animation-delay:.3s}
+.cm.err{font-size:13px;color:#c0392b}

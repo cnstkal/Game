@@ -467,6 +467,7 @@ async function showCard(step) {
     <div class="ab-body"><div class="cd"><h3>${esc(step.title || '')}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`;
   swap(n, 'up'); S.mode = 'card';
   await wait(250);
+  if (SNS[step.app] && aiCfg().key) snsComments(n, step);
   await pause(step.body);
 }
 async function removeApp(step) {
@@ -632,6 +633,7 @@ function title() {
       ${s.cur ? `<button class="pill" data-go="cont">이어하기 · ${s.cur.ch}장 ${esc(CHAPTERS[s.cur.ch - 1].title)}</button>` : ''}
       <button class="pill ${s.cur ? 'ghost' : ''}" data-go="new">처음부터</button>
       <button class="pill ghost" data-go="list">챕터</button>
+      <div class="tb-row"><button class="pill ghost" data-go="talk">${ico('talk', 18)}톡</button><button class="pill ghost" data-go="ai">${ico('ai', 18)}AI 설정</button></div>
     </div>
     <div class="t-note">화면을 탭하면 이야기가 넘어갑니다</div>`;
   swap(n, 'fade'); S.mode = 'title';
@@ -640,6 +642,8 @@ function title() {
     const g = b.dataset.go;
     if (g === 'cont') { const c = load().cur; run(CHAPTERS[c.ch - 1], c.i); }
     else if (g === 'new') run(CHAPTERS[0]);
+    else if (g === 'talk') talkList();
+    else if (g === 'ai') aiSettings();
     else chapterList();
   });
 }
@@ -664,6 +668,162 @@ function chapterList() {
     const b = e.target.closest('[data-ch]'); if (!b || b.disabled) return;
     run(CHAPTERS[+b.dataset.ch - 1]);
   });
+}
+
+/* ───────── AI (선택: 구글 Gemini 무료 키) ───────── */
+const AIKEY = 'ansikcheo.ai.v1';
+const aiCfg = () => { try { return JSON.parse(localStorage.getItem(AIKEY)) || {}; } catch { return {}; } };
+const aiSet = c => localStorage.setItem(AIKEY, JSON.stringify(c));
+const DEF_MODEL = 'gemini-2.5-flash-lite';
+async function gemini(system, contents, maxTok = 160) {
+  const c = aiCfg(); if (!c.key) throw new Error('API 키가 없어요');
+  const model = (c.model || DEF_MODEL).trim();
+  const call = async think => {
+    const gc = { maxOutputTokens: maxTok, temperature: 0.9 };
+    if (think) gc.thinkingConfig = { thinkingBudget: 0 };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gc }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+    const t = (((j.candidates || [])[0] || {}).content || {}).parts;
+    const txt = (t || []).map(p => p.text || '').join('').trim();
+    if (!txt) throw new Error('답이 비어 있어요 (차단되었거나 길이 제한)');
+    return txt;
+  };
+  try { return await call(true); }
+  catch (e) { if (e.status === 400 && /think/i.test(e.message)) return call(false); throw e; }
+}
+const aiErr = e => /API key|API_KEY|permission|403|401/i.test(e.message) ? '키가 올바르지 않아요' : /quota|429|exhaust/i.test(e.message) ? '무료 사용량을 다 썼어요. 잠시 뒤에 다시' : e.message;
+
+/* AI 설정 화면 */
+function aiSettings() {
+  runId++; $('#ctrl').hidden = true; setEra(2026); setRain(false);
+  const c = aiCfg();
+  const n = el('div', 'app settings');
+  n.innerHTML = `
+    <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}<span>뒤로</span></span><span class="at"><b>AI 설정</b></span><span class="ar"></span></header>
+    <div class="ab-body">
+      <div class="set-hero">${appIcon(APP['도우미'], 64)}<h2>등장인물과 톡하기</h2><p>Google AI Studio의 무료 API 키를 넣으면 인물들과 톡을 하고, SNS 게시물에 댓글이 달려요. 키는 이 기기 브라우저에만 저장돼요.</p></div>
+      <div class="set-group">
+        <label>API 키<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(c.key || '')}"></label>
+        <label>모델<input id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="${DEF_MODEL}" value="${esc(c.model || '')}"></label>
+      </div>
+      <div class="set-btns"><button class="pill" data-go="save">저장하고 확인</button><button class="pill light" data-go="del">키 지우기</button></div>
+      <p class="set-msg" id="aiMsg">${c.key ? '저장된 키가 있어요.' : '키가 없으면 AI 기능 없이 이야기만 진행돼요.'}</p>
+      <div class="set-help"><b>무료 키 받는 법</b><ol><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 접속</li><li>구글 로그인 → Create API key</li><li>복사해서 위 칸에 붙여넣기</li></ol><p>답장은 짧게, 대화는 최근 10개만 보내서 무료 한도를 아껴 써요.</p></div>
+    </div>`;
+  swap(n, 'up'); S.mode = 'settings';
+  const msg = $('#aiMsg', n);
+  n.addEventListener('click', async e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const g = b.dataset.go;
+    if (g === 'back') return title();
+    if (g === 'del') { aiSet({}); $('#aiKey', n).value = ''; msg.textContent = '키를 지웠어요.'; return; }
+    const key = $('#aiKey', n).value.trim(), model = $('#aiModel', n).value.trim();
+    if (!key) { msg.textContent = '키를 넣어 주세요.'; return; }
+    aiSet({ key, model }); msg.textContent = '확인 중…'; b.disabled = true;
+    try { await gemini('짧게 대답한다.', [{ role: 'user', parts: [{ text: '"연결됨" 이라고만 말해.' }] }], 20); msg.textContent = '연결됐어요. 이제 톡과 댓글을 쓸 수 있어요.'; }
+    catch (err) { msg.textContent = '실패: ' + aiErr(err); }
+    b.disabled = false;
+  });
+}
+
+/* 톡: 인물 목록 */
+const TALKKEY = 'ansikcheo.talk.v1';
+const talkLoad = () => { try { return JSON.parse(localStorage.getItem(TALKKEY)) || {}; } catch { return {}; } };
+const talkSave = d => { try { localStorage.setItem(TALKKEY, JSON.stringify(d)); } catch {} };
+const opened = p => { const s = load(); return s.done || (s.unlocked || 1) > p.ch; };
+function talkList() {
+  runId++; $('#ctrl').hidden = true; setEra(2026); setRain(false);
+  const hist = talkLoad(), hasKey = !!aiCfg().key;
+  const n = el('div', 'app talklist');
+  n.innerHTML = `
+    <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}<span>뒤로</span></span><span class="at"><b>톡</b></span><span class="ar"></span></header>
+    <div class="ab-body">
+      ${hasKey ? '' : `<button class="tl-warn" data-go="ai">${ico('ai', 18)}<span>AI 키를 넣어야 대화할 수 있어요</span></button>`}
+      ${PERSONAS.map(p => {
+        const ok = opened(p), h = hist[p.id] || [], last = h[h.length - 1];
+        return `<button class="tl-it${ok ? '' : ' locked'}" data-p="${esc(p.id)}" ${ok ? '' : 'disabled'}>
+          <span class="av" style="--c:${ok ? p.color : '#bbb'}">${ok ? esc(initial(p.id)) : ico('lock', 16)}</span>
+          <span class="tl-tx"><b>${esc(p.id)}</b><small>${ok ? esc(last ? last.text : p.status) : `${p.ch}장을 끝내면 열려요`}</small></span>
+          <span class="tl-y">${p.year}</span></button>`;
+      }).join('')}
+    </div>`;
+  swap(n, 'up'); S.mode = 'talklist';
+  n.addEventListener('click', e => {
+    const b = e.target.closest('[data-go],[data-p]'); if (!b || b.disabled) return;
+    if (b.dataset.go === 'back') return title();
+    if (b.dataset.go === 'ai') return aiSettings();
+    const p = PERSONAS.find(x => x.id === b.dataset.p); if (p) talkRoom(p);
+  });
+}
+
+/* 톡: 대화방 */
+function talkRoom(p) {
+  setEra(p.year);
+  const d = { y: p.year, mo: 6, day: 12, h: 22, m: 10, wd: '' }; setClock(d);
+  const n = el('div', 'app chat freechat');
+  n.innerHTML = `
+    <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}</span><span class="at"><b>${esc(p.id)}</b><small>${p.year}년</small></span><span class="ar" data-go="clear" title="대화 지우기">${ico('list', 20)}</span></header>
+    <div class="ab-body"><div class="day">${p.year}년의 ${esc(p.id)}</div><div class="bubbles"></div></div>
+    <form class="ib"><span class="ib-plus">${ico('plus', 18)}</span><input class="ib-field" maxlength="200" placeholder="메시지 보내기" enterkeyhint="send" autocomplete="off"><button class="ib-send" type="submit">${ico('send', 16)}</button></form>`;
+  swap(n, 'up'); S.mode = 'talk';
+  const list = $('.bubbles', n), body = $('.ab-body', n), inp = $('.ib-field', n), form = $('.ib', n);
+  const all = talkLoad(); let h = all[p.id] || [];
+  const put = (who, text) => { const b = bubble(who, text, '', true); list.appendChild(b); scrollEnd(body); };
+  h.forEach(m => put(m.me ? '윤호' : p.id, m.text));
+  if (!h.length) list.appendChild(el('div', 'sys', aiCfg().key ? `${esc(p.id)}에게 먼저 말을 걸어 보세요.` : 'AI 설정에서 키를 넣어야 답장이 와요.'));
+  let busy = false;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = inp.value.trim(); if (!text || busy) return;
+    inp.value = ''; busy = true;
+    const sys = $('.sys', list); sys && sys.remove();
+    put('윤호', text); h.push({ me: 1, text });
+    const dots = el('div', 'bb typing', `<span class="av" style="--c:${p.color}">${esc(initial(p.id))}</span><div class="bw"><div class="row"><div class="bt"><i></i><i></i><i></i></div></div></div>`);
+    list.appendChild(dots); scrollEnd(body);
+    try {
+      const ctx = h.slice(-10).map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] }));
+      const out = await gemini(personaPrompt(p), ctx, 160);
+      dots.remove();
+      const parts = out.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 3);
+      for (const t of parts) { put(p.id, t); h.push({ text: t }); await wait(380); }
+    } catch (err) {
+      dots.remove(); h.pop();
+      list.appendChild(el('div', 'sys', esc('답장이 안 와요: ' + aiErr(err))));
+      scrollEnd(body);
+    }
+    all[p.id] = h.slice(-40); talkSave(all); busy = false;
+  });
+  n.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    if (b.dataset.go === 'back') return talkList();
+    if (b.dataset.go === 'clear' && confirm(`${p.id}와의 대화를 지울까요?`)) { h = []; all[p.id] = []; talkSave(all); list.innerHTML = ''; }
+  });
+}
+
+/* SNS 댓글 (게시물마다 한 번만 만들고 저장) */
+const SNS = { '스냅': '사진 SNS', '팬플': '팬 커뮤니티', '미니홈': '2000년대식 미니홈피 방명록' };
+async function snsComments(card, step) {
+  const box = el('div', 'cmts', `<div class="cm-h">댓글</div><div class="cm-l"><div class="cm load"><i></i><i></i><i></i></div></div>`);
+  $('.ab-body', card).appendChild(box);
+  const key = 'ansikcheo.cm.' + step.app + '|' + step.title + '|' + step.body;
+  let lines = null;
+  try { lines = JSON.parse(localStorage.getItem(key)); } catch {}
+  if (!lines) {
+    try {
+      const out = await gemini(
+        `너는 ${S.year}년 한국 ${SNS[step.app]}에 달리는 댓글을 쓴다. 그 시절 말투로, 한 줄에 하나씩 "닉네임: 댓글" 형식으로 3개만. 짧게. 이모지 없이. 성적이거나 혐오스러운 말은 쓰지 않는다.`,
+        [{ role: 'user', parts: [{ text: `게시물 작성자: ${step.title}\n내용: ${(step.body || '').replace(/ ; /g, ' / ')}` }] }], 140);
+      lines = out.split('\n').map(l => l.replace(/^[-*\d.\s]+/, '').trim()).filter(l => l.includes(':')).slice(0, 3)
+        .map(l => { const i = l.indexOf(':'); return [l.slice(0, i).trim().slice(0, 14), l.slice(i + 1).trim()]; });
+      if (lines.length) localStorage.setItem(key, JSON.stringify(lines));
+    } catch (e) { lines = []; $('.cm-l', box).innerHTML = `<div class="cm err">${esc('댓글을 못 불러왔어요: ' + aiErr(e))}</div>`; return; }
+  }
+  if (!box.isConnected) return;
+  $('.cm-l', box).innerHTML = lines.map(([a, b]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0] || '?')}</span><p><b>${esc(a)}</b>${esc(b)}</p></div>`).join('');
 }
 
 /* ───────── 바깥 버튼 ───────── */
