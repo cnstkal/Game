@@ -642,3 +642,23 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .cmts.pre{margin:4px 0 8px;padding:8px 4px 0;border-top:1px solid #f0f0f2;border-radius:0;box-shadow:none;animation:none}
 .feed-bird{background:#fff}.feed-bird .post{border-bottom:1px solid #eff3f4;margin:0}.feed-bird .ah{border-bottom:1px solid #eff3f4}
 [data-gen=ios17] .feed-bird .ab,[data-gen=ios26] .feed-bird .ab{color:#111}
+/* 사진: 좌우로 넘겨 보기 */
+.th{display:block}
+.pvx .ab-body{display:flex;flex-direction:column;background:#000}
+.pv-strip{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pv-strip::-webkit-scrollbar{display:none}
+.pv-one{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;margin:0}
+.pv-one .th.big{height:auto;aspect-ratio:4/3}
+.pv-one figcaption{padding:16px 20px 24px;color:#eee;font-size:14.5px;line-height:1.55;word-break:keep-all;min-height:110px}
+.pv-one figcaption b{display:block;font-size:12.5px;color:#999;font-weight:600;margin-bottom:4px}
+.pv-n{text-align:center;color:#888;font-size:12.5px;padding:8px 0 14px;background:#000}
+.gn{font-style:normal;font-size:13px;color:#9a9a9f;font-weight:500}
+/* 차분한 전환 */
+.in-up{animation:inFade .42s ease both}
+.in-down{animation:inFade .42s ease both}
+.in-right{animation:inFade .38s ease both}
+.in-fade{animation:inFade .5s ease both}
+.scr.out{animation:out .42s ease forwards}
+.ic.full{background:none!important;padding:0}
+.ic.full svg{display:block;width:100%;height:100%}
+[data-gen=ios26] .ic.full svg{filter:none}

@@ -81,7 +81,7 @@ const APPS = [
   { id: '인터넷', ic: 'web',    c: ['#ffffff', '#e9f0fb'], fg: '#1f7aea', from: 2015, to: 2026 },
   { id: '메일',   ic: 'mail',   c: ['#6cb6ff', '#2f7fe8'], from: 2015, to: 2026 },
   { id: '학교',   ic: 'school', c: ['#5b8def', '#2d5fc4'], from: 2015, to: 2016, quit: 1 },
-  { id: '카카오스토리', ic: 'kstory', c: ['#ffd23f', '#ffa400'], fg: '#5b3a14', from: 2015, to: 2018, quit: 1 },
+  { id: '카카오스토리', ic: 'kstory', c: ['#ffd23f', '#ffa400'], fg: '#5b3a14', from: 2015, to: 2015, quit: 1 },
   { id: '페이스북', ic: 'fb',   c: ['#4a67ad', '#3b5998'], from: 2015, to: 2017, quit: 1 },
   { id: '멜론',   ic: 'music',  c: ['#2be05f', '#00b23c'], from: 2015, to: 2026 },
   { id: '게임',   ic: 'game',   c: ['#8a7cff', '#5a46e0'], from: 2015, to: 2017 },
@@ -112,11 +112,43 @@ const CORE = {
   ios26: { green: ['#8ff7a4', '#2fcf58'], photo: ['#fbfbfd', '#e9eaf0'] },
 };
 const coreLook = a => { const g = CORE[genOf(S.year)]; return a.id === '사진' ? { ...a, c: g.photo, fg: '#222' } : { ...a, c: g.green, fg: '#fff' }; };
+
+/* 실제 아이폰 기본 앱처럼 그린 아이콘 (해마다 조금씩 다름) */
+const svgI = (body, defs = '') => `<svg viewBox="0 0 60 60" width="100%" height="100%"><defs>${defs}</defs>${body}</svg>`;
+const lg = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+let ICUID = 0;
+const ICONART = {
+  clock: g => svgI(`<rect width="60" height="60" fill="${g === 'ios9' ? '#000' : '#0b0b0d'}"/><circle cx="30" cy="30" r="23" fill="#fff"/>` +
+    [...Array(12)].map((_, i) => `<rect x="29.4" y="9" width="1.2" height="${i % 3 ? 2.5 : 4}" fill="#222" transform="rotate(${i * 30} 30 30)"/>`).join('') +
+    `<rect x="29" y="15" width="2" height="16" rx="1" fill="#111" transform="rotate(-50 30 30)"/><rect x="29" y="11" width="2" height="20" rx="1" fill="#111" transform="rotate(62 30 30)"/><rect x="29.5" y="10" width="1" height="26" fill="#ff3b30" transform="rotate(150 30 30)"/><circle cx="30" cy="30" r="2" fill="#ff3b30"/>`),
+  memo: g => svgI(`<rect width="60" height="60" fill="#fff"/><rect width="60" height="${g === 'ios9' ? 15 : 17}" fill="url(#mt)"/>${g === 'ios9' ? '<rect y="15" width="60" height="1" fill="#d9b24a"/>' : ''}` +
+    [24, 32, 40, 48].map(y => `<rect x="6" y="${y}" width="48" height="1" fill="#dcdcdc"/>`).join('') +
+    (g === 'ios9' ? '' : '<g fill="#c8c8c8">' + [6, 12, 18, 24, 30, 36, 42, 48, 54].map(x => `<circle cx="${x}" cy="17" r=".9"/>`).join('') + '</g>'), lg('mt', '#ffe680', g === 'ios9' ? '#f6cf3e' : '#fdd236')),
+  weather: g => svgI(`<rect width="60" height="60" fill="url(#wb)"/><circle cx="22" cy="23" r="9" fill="url(#ws)"/><path d="M19 44h24a7 7 0 0 0 0-14 10 10 0 0 0-19 3 6 6 0 0 0-5 11z" fill="#fff"/>`,
+    lg('wb', g === 'ios9' ? '#1d8bf8' : '#3aa0ff', g === 'ios9' ? '#4fc3f7' : '#1569d8') + lg('ws', '#ffe766', '#ffbf1c')),
+  map: g => svgI(`<rect width="60" height="60" fill="#f2efe6"/><path d="M0 40 L60 18 L60 30 L0 52Z" fill="#a8d8a0"/><path d="M-2 22 L62 46" stroke="#fff" stroke-width="7"/><path d="M-2 22 L62 46" stroke="#f9c849" stroke-width="3.5"/><path d="M36 -2 L24 62" stroke="#fff" stroke-width="5"/><path d="M36 -2 L24 62" stroke="#4fa3ff" stroke-width="2"/>${g === 'ios9' ? '' : '<path d="M44 0 h16 v14 Z" fill="#8ec5ff"/>'}<path d="M40 10 a6 6 0 0 1 12 0c0 5-6 11-6 11s-6-6-6-11z" fill="#ff3b30"/><circle cx="46" cy="10" r="2.2" fill="#fff"/>`),
+  web: g => svgI(`<rect width="60" height="60" fill="${g === 'ios9' ? 'url(#sw)' : '#fff'}"/><circle cx="30" cy="30" r="23" fill="url(#sb)"/>` +
+    [...Array(36)].map((_, i) => `<rect x="29.6" y="8" width=".8" height="${i % 3 ? 2 : 3.5}" fill="#fff" opacity=".85" transform="rotate(${i * 10} 30 30)"/>`).join('') +
+    `<path d="M30 30 L44 16 L33 33Z" fill="#ff3b30"/><path d="M30 30 L16 44 L27 27Z" fill="#fff"/>`, lg('sb', '#19d4fb', '#1d6ff2') + lg('sw', '#ffffff', '#e8e8ea')),
+  mail: g => svgI(`<rect width="60" height="60" fill="url(#mb)"/><rect x="10" y="17" width="40" height="27" rx="${g === 'ios9' ? 1.5 : 3}" fill="#fff"/><path d="M11 18.5 L30 33 L49 18.5" fill="none" stroke="#9ab8dc" stroke-width="1.6"/><path d="M11 43 L25 30 M49 43 L35 30" stroke="#d6e2f0" stroke-width="1.2"/>`,
+    lg('mb', g === 'ios9' ? '#1e51ee' : '#33aaff', g === 'ios9' ? '#1ad6fd' : '#1866e5', 0, 1)),
+  gear: g => { const t = [...Array(g === 'ios9' ? 18 : 12)].map((_, i, A) => `<rect x="27.5" y="7" width="5" height="9" rx="1" fill="#6e6e74" transform="rotate(${i * 360 / A.length} 30 30)"/>`).join('');
+    return svgI(`<rect width="60" height="60" fill="url(#gb)"/>${t}<circle cx="30" cy="30" r="16" fill="#6e6e74"/><circle cx="30" cy="30" r="12" fill="url(#gi)"/><circle cx="30" cy="30" r="5" fill="#6e6e74"/>` +
+      [...Array(6)].map((_, i) => `<rect x="29" y="18" width="2" height="8" fill="#6e6e74" transform="rotate(${i * 60} 30 30)"/>`).join(''), lg('gb', '#e3e3e8', '#a2a2aa') + lg('gi', '#d2d2d8', '#9a9aa2')); },
+  camera: g => svgI(`<rect width="60" height="60" fill="url(#cb)"/><rect x="10" y="19" width="40" height="27" rx="5" fill="#2a2a2e"/><rect x="22" y="15" width="12" height="6" rx="2" fill="#2a2a2e"/><circle cx="30" cy="32" r="10" fill="#d9d9de"/><circle cx="30" cy="32" r="7" fill="#2a2a2e"/><circle cx="30" cy="32" r="4" fill="#3b4a7a"/><circle cx="28" cy="30" r="1.4" fill="#fff" opacity=".7"/><circle cx="44" cy="24" r="1.6" fill="#ffcc00"/>`,
+    lg('cb', g === 'ios9' ? '#dfe0e4' : '#e9e9ec', g === 'ios9' ? '#8b8c92' : '#a3a4aa')),
+  talk: g => svgI(`<rect width="60" height="60" fill="#fae100"/><path d="M30 13C18 13 9.5 20.4 9.5 29c0 5.6 3.6 10.4 9 13.2L16.6 49l7.8-5.2c1.8.3 3.7.5 5.6.5 12 0 20.5-7.4 20.5-16S42 13 30 13z" fill="#3c1e1e"/><text x="30" y="33" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${g === 'ios9' ? 9.5 : 9}" fill="#fae100" letter-spacing=".2">TALK</text>`),
+  flower: g => svgI(`<rect width="60" height="60" fill="#fff"/>` + ['#f5b13d', '#f6d33c', '#a6cf4b', '#5dbb73', '#57a7e3', '#8b74d4', '#cf5ba5', '#ec5e48']
+    .map((c, i) => `<ellipse cx="30" cy="18" rx="5.5" ry="11" fill="${c}" opacity=".88" style="mix-blend-mode:multiply" transform="rotate(${i * 45} 30 30)"/>`).join('')),
+  handset: g => svgI(`<rect width="60" height="60" fill="url(#pg)"/><path d="M22.5 14.5c1.2-.6 2.6-.2 3.3 1l3 5.2c.6 1 .4 2.4-.5 3.2l-2.6 2.3c1.6 3.6 4.3 6.6 7.7 8.6l2.6-2.2c.9-.8 2.2-.9 3.2-.3l5.1 3.1c1.2.7 1.6 2.2 1 3.4l-1.6 3.2c-.9 1.8-2.9 2.8-4.9 2.3C27 41.4 18.7 33 16 21.7c-.5-2 .5-4.1 2.3-5z" fill="#fff"/>`, lg('pg', ...(g === 'ios9' ? ['#86fc6f', '#0cd419'] : ['#65f27d', '#23bf45']))),
+  imsg: g => svgI(`<rect width="60" height="60" fill="url(#ig)"/><ellipse cx="30" cy="28" rx="19" ry="15.5" fill="#fff"/><path d="M15 40c-1 3-3 5-5 6 4 .5 8-1 10-3z" fill="#fff"/>`, lg('ig', ...(g === 'ios9' ? ['#86fc6f', '#0cd419'] : ['#65f27d', '#23bf45']))),
+};
 const appIcon = (a, s = 60) => {
   if (a.core) a = coreLook(a);
   if (a.alt) a = { ...a, ...(a.alt(S.year) || {}) };
   if (a.ic === 'cal') { const d = (X.on && X.date) || S.date || { y: 2026, mo: 12, day: 18 }; const wd = WD[new Date(d.y, d.mo - 1, d.day).getDay()];
     return `<span class="ic cal" style="--s:${s}px"><small>${wd}요일</small><b>${d.day}</b></span>`; }
+  const art = ICONART[a.ic]; if (art) { const u = 'i' + (++ICUID); return `<span class="ic full" style="--s:${s}px">${art(genOf(S.year)).replace(/id="(\w+)"/g, `id="$1${u}"`).replace(/url\(#(\w+)\)/g, `url(#$1${u})`)}</span>`; }
   const g = `linear-gradient(${genOf(S.year) === 'ios9' ? 180 : 160}deg,${a.c[0]},${a.c[1]})`;
   return `<span class="ic" style="--s:${s}px;background:${g};color:${a.fg || '#fff'}">${ico(a.ic, Math.round(s * .55))}</span>`;
 };
@@ -159,7 +191,7 @@ function parseLine(L) {
   if (L === '@dry') return { t: 'rain', on: false };
   if (L === '---') return { t: 'fade' };
   if (L.startsWith('~ ')) return { t: 'think', text: L.slice(2) };
-  if ((m = L.match(/^\[폰(?::([^\]]+))?\]\s*([^:]+):\s*(.+)$/))) { const [who, to] = m[2].split('>').map(x => x.trim()); return { t: 'msg', app: m[1] || '카카오톡', who, to, text: m[3] }; }
+  if ((m = L.match(/^\[폰(?::([^\]@]+))?(?:@([^\]]+))?\]\s*([^:]+):\s*(.+)$/))) { const [who, to] = m[3].split('>').map(x => x.trim()); return { t: 'msg', app: m[1] || '카카오톡', room: m[2] && m[2].trim(), who, to, text: m[4] }; }
   if ((m = L.match(/^\[전화\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: false };
   if ((m = L.match(/^\[걸기\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: true };
   if (L === '[끊기]') return { t: 'hang' };
@@ -298,8 +330,32 @@ function lockScreen({ d, big, sub, card, hint }) {
 }
 
 /* ───────── 홈 화면 ───────── */
+// 그해에 볼 게 없는 앱은 홈에 아예 안 띄운다
+const chOfYear = y => Math.max(1, ...Object.keys(YEARS).map(Number).filter(c => YEARS[c] <= y));
+const CARD_APPS = {};
+function cardApps(ch) {
+  if (!CARD_APPS[ch]) { const s = new Set(); (window.CHAPTERS || []).filter(c => c.id <= ch).forEach(c => (c.steps || (c.steps = parse(c.script))).forEach(x => { if (x.app) s.add(x.app); })); CARD_APPS[ch] = s; }
+  return CARD_APPS[ch];
+}
+function hasContent(id, year) {
+  const AD = window.APPDATA || {}, ch = chOfYear(year), mine = id => (lsGetRaw('ansikcheo.myposts')[id] || []).length;
+  const any = (list, f = () => true) => (list || []).some(x => (x.ch || 0) <= ch && f(x));
+  switch (id) {
+    case '메일': return any(AD.mails);
+    case '은행': return any(AD.bank);
+    case '알바몬': return any(AD.jobs, j => true) || year <= 2021;
+    case '부동산': return ch >= 3;
+    case '항공': return ch >= 4;
+    case '카카오스토리': case '페이스북': case '인스타': case '트위터': case '팬플':
+      return any(AD.posts, p => p.app === id) || cardApps(ch).has(id) || mine(id) > 0;
+    case '페이': case '번역': case '영상': case '명상':
+      return any(AD.posts, p => p.app === id) || cardApps(ch).has(id);
+  }
+  return true;
+}
+function lsGetRaw(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }
 function appsFor(year) {
-  return APPS.filter(a => a.from <= year && (a.to >= year || (!a.quit && year - a.to <= 2)) && !S.removed.has(a.id))
+  return APPS.filter(a => a.from <= year && (a.to >= year || (!a.quit && year - a.to <= 2)) && !S.removed.has(a.id) && hasContent(a.id, year))
     .map(a => ({ ...a, dead: a.to < year }));
 }
 function homeScreen(focus) {
@@ -356,7 +412,7 @@ function ensureMemo() {
   if (S.mode === 'memo' && view.contains(S.note)) return;
   if (S.mode === 'call') return;
   S.note.classList.remove('out', 'in-up', 'in-left', 'in-right');
-  swap(S.note, 'right'); S.mode = 'memo';
+  swap(S.note, 'fade'); S.mode = 'memo';
 }
 async function memoLine(step) {
   ensureMemo();
@@ -392,6 +448,11 @@ function chatScreen(app, who) {
     <div class="ab-body"><div class="day">${S.date.y}년 ${S.date.mo}월 ${S.date.day}일 ${S.date.wd}요일</div><div class="bubbles"></div></div>
     <div class="ib"><span class="ib-plus">${ico('plus', 18)}</span><div class="ib-in"></div><span class="ib-send">${ico('send', 16)}</span></div>`;
   const key = app + ':' + who;
+  // 이 방의 예전 대화(기본 내역)를 위에 깔아 둔다
+  const cutN = tnum(S.date), old = [];
+  (window.APPDATA && APPDATA.chats || []).filter(c => c.app === app && c.who === who && c.ch <= S.ch.id)
+    .forEach(c => c.list.forEach(([t, f, x]) => { const d = pdt(t); if (tnum(d) < cutN) old.push({ d, who: f === '나' ? '윤호' : f, text: x }); }));
+  old.sort((a, b) => tnum(a.d) - tnum(b.d)).slice(-12).forEach(m => $('.bubbles', n).appendChild(bubble(m.who, m.text, fmtTime(m.d), true)));
   (S.chats[key] || []).forEach(m => $('.bubbles', n).appendChild(bubble(m.who, m.text, m.time, true)));
   n.dataset.key = key;
   return n;
@@ -405,12 +466,11 @@ function bubble(who, text, time, old) {
 }
 async function chatLine(step) {
   const me = step.who === '윤호';
-  const who = me ? (step.to || S.chatWho || '저장 안 된 번호') : step.who;
+  const who = step.room || (me ? (step.to || S.chatWho || '저장 안 된 번호') : step.who);
   const key = step.app + ':' + who;
   const cur = S.cur;
   if (S.mode !== 'chat' || !cur || cur.dataset.key !== key) {
-    if (S.mode === 'memo' || S.mode === 'card') await slideHome(step.app);
-    swap(chatScreen(step.app, who), 'up');
+    swap(chatScreen(step.app, who), 'fade');
     S.mode = 'chat'; S.chatWho = who; S.chatApp = step.app;
     await wait(250);
   }
@@ -421,14 +481,14 @@ async function chatLine(step) {
     await typeInto(inp, step.text, 34);
     await wait(180); inp.textContent = '';
   } else {
-    const dots = el('div', 'bb typing', `<span class="av" style="--c:${colorOf(who)}">${esc(initial(who))}</span><div class="bw"><div class="row"><div class="bt"><i></i><i></i><i></i></div></div></div>`);
+    const dots = el('div', 'bb typing', `<span class="av" style="--c:${colorOf(step.who)}">${esc(initial(step.who))}</span><div class="bw"><div class="row"><div class="bt"><i></i><i></i><i></i></div></div></div>`);
     list.appendChild(dots); scrollEnd(body);
     await wait(S.skipType ? 0 : 650); dots.remove();
   }
-  const b = bubble(step.who === '윤호' ? '윤호' : who, step.text, time);
+  const b = bubble(me ? '윤호' : step.who, step.text, time);
   $('.bt', b).textContent = step.text;
   list.appendChild(b); scrollEnd(body);
-  (S.chats[key] = S.chats[key] || []).push({ who: me ? '윤호' : who, text: step.text, time });
+  (S.chats[key] = S.chats[key] || []).push({ who: me ? '윤호' : step.who, text: step.text, time });
   await pause(step.text);
 }
 async function slideHome(app) {
@@ -492,15 +552,15 @@ async function endCall() {
 /* ───────── 앱 화면 카드 ───────── */
 async function showCard(step) {
   const a0 = APP[step.app] || APP['메모'], a = a0.core ? coreLook(a0) : a0;
-  await slideHome(step.app);
   const n = el('div', `app card card-${a.ic}`);
   const lines = (step.body || '').split(' ; ');
   n.innerHTML = `
     <header class="ah tinted" style="--a:${a.c[0]};--b:${a.c[1]};color:${a.fg || '#fff'}"><span class="ab">${ico('back', 20)}</span><span class="at"><b>${esc(step.app)}</b></span><span class="ar">${appIcon(a, 26)}</span></header>
     <div class="ab-body"><div class="cd"><h3>${esc(step.title || '')}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`;
-  swap(n, 'up'); S.mode = 'card';
+  swap(n, 'fade'); S.mode = 'card';
   await wait(250);
-  if (SNS[step.app] && aiCfg().key) snsComments($('.ab-body', n), step);
+  const CC = (window.APPDATA && APPDATA.cardComments) || {}, fc = CC[step.title + '|' + (step.body || '').split(' ; ')[0]] || CC[step.title];
+  if (fc && fc.length) $('.ab-body', n).appendChild(el('div', 'cmts', `<div class="cm-h">댓글 ${fc.length}</div>` + fc.map(([a, t]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0])}</span><p><b>${esc(a)}</b>${esc(t)}</p></div>`).join('')));
   await pause(step.body);
 }
 async function removeApp(step) {
@@ -549,14 +609,17 @@ async function scene(step) {
   S.date = makeDate(step); setClock(S.date); S.bg = step.bg; S.place = step.place;
   S.sceneNo++;
   save({ cur: { ch: S.ch.id, i: S.i - 1 } });
-  const n = swap(lockScreen({ d: S.date, card: { app: '지도', title: step.place, body: `${S.date.y}년 · ${BG[step.bg] ? BG[step.bg][2] : ''}` } }), 'fade');
-  S.mode = 'lock';
-  autoKick(1600);
-  await waitTap();
-  n.classList.add('unlock');
-  await wait(260);
-  swap(openNote(step), 'up'); S.mode = 'memo';
-  await wait(300);
+  if (S.sceneNo === 1) {
+    // 챕터 첫 장면만 잠금화면
+    const n = swap(lockScreen({ d: S.date, card: { app: '지도', title: step.place, body: `${S.date.y}년 · ${BG[step.bg] ? BG[step.bg][2] : ''}` } }), 'fade');
+    S.mode = 'lock';
+    autoKick(1600);
+    await waitTap();
+    n.classList.add('unlock');
+    await wait(260);
+  }
+  swap(openNote(step), 'fade'); S.mode = 'memo';
+  await wait(S.skipType ? 0 : 420);
 }
 async function fade() {
   shade.classList.add('on');
@@ -714,7 +777,7 @@ const aiSet = c => localStorage.setItem(AIKEY, JSON.stringify(c));
 const DEF_MODEL = 'gemini-3.5-flash-lite';
 // 키로 쓸 수 있는 모델 목록에서 가장 새 flash-lite(없으면 flash)를 고른다
 async function pickModel(key) {
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+  const r = await fetchT('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }, 12000);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
   const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
@@ -724,29 +787,43 @@ async function pickModel(key) {
   ids.sort((a, b) => score(b) - score(a));
   return ids[0] || DEF_MODEL;
 }
+function fetchT(url, opt = {}, ms = 20000) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  return fetch(url, { ...opt, signal: ac.signal })
+    .catch(e => { throw e.name === 'AbortError' ? Object.assign(new Error('응답이 너무 늦어요. 잠시 뒤 다시 보내 보세요'), { status: 408 }) : e; })
+    .finally(() => clearTimeout(t));
+}
 async function gemini(system, contents, maxTok = 160) {
   const c = aiCfg(); if (!c.key) throw new Error('API 키가 없어요');
   const model = (c.model || c.auto || DEF_MODEL).trim();
-  const call = async think => {
-    const gc = { maxOutputTokens: maxTok, temperature: 0.9 };
-    if (think) gc.thinkingConfig = { thinkingBudget: 0 };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  const v3 = /^gemini-([3-9]|\d{2})/.test(model);
+  // 3.x는 생각 단계를 끌 수 없어서 최소로 두고, 생각이 답을 먹지 않게 토큰 여유를 넉넉히 준다
+  const modes = v3 ? [{ thinkingLevel: 'minimal' }, { thinkingLevel: 'low' }, null] : [{ thinkingBudget: 0 }, null];
+  const call = async tc => {
+    const gc = { maxOutputTokens: Math.max(1024, maxTok), temperature: 0.9 };
+    if (tc) gc.thinkingConfig = tc;
+    const r = await fetchT(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gc }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
-    const t = (((j.candidates || [])[0] || {}).content || {}).parts;
-    const txt = (t || []).map(p => p.text || '').join('').trim();
-    if (!txt) throw new Error('답이 비어 있어요 (차단되었거나 길이 제한)');
+    const cand = (j.candidates || [])[0] || {};
+    const txt = ((cand.content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!txt) throw new Error(j.promptFeedback && j.promptFeedback.blockReason ? '답이 차단됐어요' : '답이 비어 있어요 (' + (cand.finishReason || '알 수 없음') + ')');
     return txt;
   };
-  try { return await call(true); }
-  catch (e) {
-    if (e.status === 400 && /think/i.test(e.message)) return call(false);
-    if (e.status === 404 && !c.model) { const m = await pickModel(c.key); if (m !== model) { aiSet({ ...c, auto: m }); return gemini(system, contents, maxTok); } }
-    throw e;
+  let last;
+  for (const tc of modes) {
+    try { return await call(tc); }
+    catch (e) {
+      last = e;
+      if (e.status === 400 && /think|level|budget/i.test(e.message)) continue;
+      if (e.status === 404 && !c.model) { const m = await pickModel(c.key); if (m !== model) { aiSet({ ...c, auto: m }); return gemini(system, contents, maxTok); } }
+      throw e;
+    }
   }
+  throw last;
 }
 const aiErr = e => /API key|API_KEY|permission|403|401/i.test(e.message) ? '키가 올바르지 않아요' : /quota|429|exhaust/i.test(e.message) ? '무료 사용량을 다 썼어요. 잠시 뒤에 다시' : e.message;
 
@@ -758,7 +835,7 @@ function aiSettings(back) {
   n.innerHTML = `
     <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}<span>뒤로</span></span><span class="at"><b>AI 설정</b></span><span class="ar"></span></header>
     <div class="ab-body">
-      <div class="set-hero">${appIcon(APP['도우미'], 64)}<h2>등장인물과 톡하기</h2><p>Google AI Studio의 무료 API 키를 넣으면 인물들과 톡을 하고, SNS 게시물에 댓글이 달려요. 키는 이 기기 브라우저에만 저장돼요.</p></div>
+      <div class="set-hero">${appIcon(APP['도우미'], 64)}<h2>등장인물과 톡하기</h2><p>Google AI Studio의 무료 API 키를 넣으면 인물들과 톡을 하고, 내가 쓴 SNS 글에 댓글이 달려요. 키는 이 기기 브라우저에만 저장돼요.</p></div>
       <div class="set-group">
         <label>API 키<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" value="${esc(c.key || '')}"></label>
         <label>모델<input id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="${c.auto ? '자동: ' + esc(c.auto) : '비워두면 자동 선택'}" value="${esc(c.model || '')}"></label>
@@ -935,10 +1012,12 @@ function phoneData() {
       if (x.t === 'scene') { d = dateFor(c.id, x, no++, count); cur = { ch: c.id, place: x.place, bg: x.bg, d, lines: [] }; D.scenes.push(cur); D.last = d; }
       else if (x.t === 'say' || x.t === 'narr' || x.t === 'think') { if (cur) cur.lines.push(x); }
       else if (x.t === 'msg') {
-        const me = x.who === '윤호', who = me ? (x.to || lastWho[x.app] || '저장 안 된 번호') : x.who;
+        const me = x.who === '윤호', who = x.room || (me ? (x.to || lastWho[x.app] || '저장 안 된 번호') : x.who);
         lastWho[x.app] = who;
         const key = x.app + '|' + who;
-        (D.chats[key] = D.chats[key] || { key, app: x.app, who, list: [] }).list.push({ me, text: x.text, d });
+        const r = D.chats[key] = D.chats[key] || { key, app: x.app, who, list: [] };
+        if (x.room) r.group = r.group || ' ';
+        r.list.push({ me, from: me ? '윤호' : x.who, text: x.text, d });
       }
       else if (x.t === 'call') D.calls.push({ who: x.who, out: x.out, d });
       else if (x.t === 'card') (D.posts[x.app] = D.posts[x.app] || []).push({ ...x, d });
@@ -992,17 +1071,52 @@ function xEmpty(id) {
 
 /* 사진 */
 const thumb = (bg, cls = 'th') => { const b = BG[bg] || BG.room; return `<div class="${cls}" style="--a:${b[0]};--b:${b[1]}">${art(bg)}</div>`; };
+// 사진 위에 얹는 작은 벡터 소품
+const MOTIF = {
+  cake: '<rect x="140" y="88" width="80" height="40" rx="4" fill="#fff" opacity=".85"/><rect x="140" y="100" width="80" height="6" fill="#f29bb0"/><rect x="178" y="70" width="4" height="18" fill="#ffd36b"/><circle cx="180" cy="66" r="4" fill="#ff8a3d"/>',
+  bunk: '<rect x="70" y="40" width="150" height="10" fill="rgba(60,40,20,.5)"/><rect x="70" y="96" width="150" height="10" fill="rgba(60,40,20,.5)"/><rect x="66" y="30" width="8" height="98" fill="rgba(60,40,20,.55)"/><rect x="216" y="30" width="8" height="98" fill="rgba(60,40,20,.55)"/><rect x="80" y="34" width="40" height="8" rx="4" fill="#fff" opacity=".8"/>',
+  ramen: '<ellipse cx="180" cy="104" rx="56" ry="16" fill="#fff" opacity=".85"/><path d="M124 104 Q180 150 236 104Z" fill="#e8553a"/><path d="M150 96 q8-30 16 0 q8-30 16 0 q8-30 16 0" stroke="#ffd36b" stroke-width="3" fill="none"/>',
+  sky: '<circle cx="90" cy="50" r="22" fill="#fff" opacity=".5"/><circle cx="116" cy="46" r="28" fill="#fff" opacity=".55"/><circle cx="146" cy="52" r="20" fill="#fff" opacity=".5"/>',
+  cat: '<ellipse cx="180" cy="112" rx="34" ry="20" fill="#3a3a3a"/><circle cx="208" cy="94" r="15" fill="#3a3a3a"/><path d="M198 84 l4-12 l6 10Z M212 82 l6-10 l2 13Z" fill="#3a3a3a"/><circle cx="212" cy="92" r="2" fill="#ffd36b"/>',
+  window: '<rect x="110" y="20" width="140" height="100" rx="4" fill="rgba(255,255,255,.3)" stroke="rgba(0,0,0,.25)" stroke-width="5"/><path d="M180 20v100M110 70h140" stroke="rgba(0,0,0,.25)" stroke-width="4"/>',
+  umbrella: '<path d="M120 80 Q180 20 240 80Z" fill="#2f74e0" opacity=".85"/><path d="M180 80v40 q0 8 -8 8" stroke="#333" stroke-width="3" fill="none"/>',
+  stage: '<rect x="40" y="110" width="280" height="40" fill="rgba(0,0,0,.4)"/>' + [100, 180, 260].map(x => `<circle cx="${x}" cy="100" r="9" fill="#111"/><rect x="${x - 8}" y="108" width="16" height="22" fill="#111"/>`).join(''),
+  mic: '<rect x="176" y="70" width="8" height="60" fill="#222"/><rect x="170" y="48" width="20" height="28" rx="10" fill="#555"/>',
+  ticket: '<rect x="110" y="56" width="140" height="56" rx="6" fill="#fff" opacity=".9"/><path d="M210 56v56" stroke="#bbb" stroke-dasharray="4 4" stroke-width="2"/><rect x="122" y="70" width="70" height="8" rx="3" fill="#7a3ee6"/><rect x="122" y="86" width="50" height="6" rx="3" fill="#ccc"/>',
+  plane: '<path d="M90 90 L270 60 L280 68 L200 92 L230 120 L218 122 L180 98 L110 104Z" fill="#fff" opacity=".9"/>',
+  food: '<circle cx="150" cy="104" r="30" fill="#fff" opacity=".85"/><circle cx="150" cy="104" r="20" fill="#d4743d"/><circle cx="222" cy="104" r="26" fill="#fff" opacity=".85"/><circle cx="222" cy="104" r="16" fill="#7bb661"/>',
+  glass: '<path d="M150 60h30l-4 64h-22Z" fill="rgba(255,255,255,.5)"/><path d="M196 70h26l-3 54h-20Z" fill="rgba(255,220,120,.6)"/>',
+  paper: '<rect x="120" y="30" width="120" height="110" rx="3" fill="#fff" opacity=".92"/>' + [50, 66, 82, 98, 114].map(y => `<rect x="134" y="${y}" width="${92 - (y % 3) * 10}" height="5" rx="2" fill="#c9c9c9"/>`).join(''),
+  sea: '<rect x="0" y="96" width="360" height="54" fill="rgba(30,90,170,.5)"/><path d="M0 104 q30-8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#fff" opacity=".6" fill="none" stroke-width="2"/>',
+  flower: '<circle cx="180" cy="80" r="10" fill="#ffd36b"/>' + [0, 72, 144, 216, 288].map(r => `<ellipse cx="180" cy="62" rx="9" ry="16" fill="#f29bb0" transform="rotate(${r} 180 80)"/>`).join('') + '<rect x="178" y="90" width="4" height="40" fill="#4a8c4a"/>',
+  phone: '<rect x="150" y="30" width="60" height="110" rx="10" fill="#111"/><rect x="155" y="40" width="50" height="88" rx="4" fill="#9fc4ff"/>',
+  cig: '<rect x="120" y="100" width="120" height="8" rx="2" fill="#fff"/><rect x="120" y="100" width="26" height="8" fill="#d29550"/><path d="M244 100 q10-20 0-40 q-10-20 4-40" stroke="#ccc" fill="none" stroke-width="3" opacity=".7"/>',
+};
+function photoArt(it, cls = 'th') {
+  const b = BG[it.bg] || BG.room;
+  const m = it.m && MOTIF[it.m] ? `<svg class="art motif" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice">${MOTIF[it.m]}</svg>` : '';
+  return `<span class="${cls}" style="--a:${b[0]};--b:${b[1]}">${art(it.bg)}${m}</span>`;
+}
+function photoList(D) {
+  const extra = upTo(D, AD.photos).map(p => ({ ...p, cap: p.cap }));
+  const scenes = D.scenes.map(s => ({ bg: s.bg, place: s.place, d: s.d, cap: s.place + (s.lines.find(l => l.t === 'narr') ? ' · ' + s.lines.find(l => l.t === 'narr').text.slice(0, 40) : '') }));
+  return [...scenes, ...extra, ...lsGet('ansikcheo.shots', []).map(s => ({ ...s, shot: 1, cap: s.place ? s.place + ' · 직접 찍음' : '직접 찍은 사진' }))]
+    .filter(x => x.d).sort((a, b) => dnum(a.d) - dnum(b.d));
+}
 function xPhotos(D) {
-  const items = [...D.scenes.map(s => ({ bg: s.bg, place: s.place, d: s.d })), ...lsGet('ansikcheo.shots', []).map(s => ({ ...s, shot: 1 }))]
-    .sort((a, b) => (a.d.y - b.d.y) || (a.d.mo - b.d.mo));
+  const items = photoList(D);
   const years = [...new Set(items.map(i => i.d.y))];
   const html = items.length ? years.map(y => `<h3 class="ph-y">${y}년</h3><div class="ph-grid">${items.map((it, i) => it.d.y !== y ? '' :
-    `<button class="ph-it" data-x="v" data-i="${i}">${thumb(it.bg)}${it.shot ? `<span class="ph-cam">${ico('camera', 12)}</span>` : ''}</button>`).join('')}</div>`).join('')
+    `<button class="ph-it" data-x="v" data-i="${i}">${photoArt(it)}${it.shot ? `<span class="ph-cam">${ico('camera', 12)}</span>` : ''}</button>`).join('')}</div>`).join('')
     + `<p class="ph-n">사진 ${items.length}장</p>` : empty('아직 사진이 없어요');
-  xApp('사진', html, 'photos', { title: '보관함', on: (x, b) => {
-    const it = items[+b.dataset.i]; if (!it) return;
-    xApp('사진', `<div class="pv">${thumb(it.bg, 'th big')}<h3>${esc(it.place)}</h3><p>${fmtD(it.d)}${it.shot ? ' · 직접 찍음' : ''}</p></div>`, 'photos', { backLabel: '보관함', title: '', back: () => xPhotos(phoneData()) });
-  } });
+  xApp('사진', html, 'photos', { title: '보관함', on: (x, b) => photoViewer(items, +b.dataset.i) });
+}
+function photoViewer(items, start) {
+  const n = xApp('사진', `<div class="pv-strip">${items.map(it => `<figure class="pv-one">${photoArt(it, 'th big')}<figcaption><b>${fmtD(it.d)}</b><span>${esc(it.cap || it.place || '')}</span></figcaption></figure>`).join('')}</div><p class="pv-n"><span>${start + 1}</span> / ${items.length}</p>`,
+    'photos pvx', { backLabel: '보관함', title: '', back: () => xPhotos(phoneData()) });
+  const st = $('.pv-strip', n), num = $('.pv-n span', n);
+  requestAnimationFrame(() => { st.scrollLeft = st.clientWidth * start; });
+  st.addEventListener('scroll', () => { num.textContent = Math.round(st.scrollLeft / st.clientWidth) + 1; }, { passive: true });
 }
 
 /* 메시지 · 톡 */
@@ -1013,7 +1127,8 @@ function personaFor(name) {
   return (opened(p) || (X.from === 'story' && S.ch && S.ch.id >= p.ch)) ? p : null;
 }
 function xChats(D, app) {
-  const rows = Object.values(D.chats).filter(c => c.app === app).reverse();
+  const rows = Object.values(D.chats).filter(c => c.app === app && c.list.length)
+    .sort((a, b) => tnum(b.list[b.list.length - 1].d) - tnum(a.list[a.list.length - 1].d));
   if (app === '카카오톡') (window.PERSONAS || []).forEach(p => {
     const ok = personaFor(p.id); if (!ok || rows.some(r => (PERSONA_OF[r.who] || r.who) === p.id)) return;
     rows.push({ key: 'p|' + p.id, app, who: p.id, list: [], persona: p });
@@ -1021,13 +1136,13 @@ function xChats(D, app) {
   const html = rows.length ? rows.map((r, i) => {
     const last = r.list[r.list.length - 1], p = r.persona || (app === '카카오톡' && personaFor(r.who));
     return `<button class="row-it" data-x="o" data-i="${i}"><span class="av" style="--c:${colorOf(r.who)}">${esc(initial(r.who))}</span>
-      <span class="rt"><b>${esc(r.who)}</b><small>${esc(last ? last.text : (p ? p.status : ''))}</small></span>
+      <span class="rt"><b>${esc(r.who)}${r.group ? ` <i class="gn">${r.group}</i>` : ''}</b><small>${esc(last ? (r.group && last.from && !last.me ? last.from + ': ' : '') + last.text : (p ? p.status : ''))}</small></span>
       <span class="rr">${last ? `${last.d.mo}월 ${last.d.day}일` : ''}${p ? `<em>대화 가능</em>` : ''}</span></button>`;
   }).join('') : empty('아직 대화가 없어요');
   xApp(app, html, 'chats', { title: app === '카카오톡' ? '채팅' : app === '메시지' ? '메시지' : app, on: (x, b) => {
     const r = rows[+b.dataset.i]; if (!r) return;
     const back = () => xChats(phoneData(), app);
-    const p = r.persona || (app === '카카오톡' && personaFor(r.who));
+    const p = !r.group && (r.persona || (app === '카카오톡' && personaFor(r.who)));
     if (p) return talkRoom(p, back, r.list.map(m => ({ me: m.me, text: m.text })));
     xThread(r, back);
   } });
@@ -1038,7 +1153,7 @@ function xThread(r, back) {
   n.innerHTML = `<header class="ah"><span class="ab" data-x="b">${ico('back', 20)}</span><span class="at"><b>${esc(r.who)}</b><small>${esc(r.app)}</small></span><span class="ar"></span></header>
     <div class="ab-body"><div class="bubbles"></div></div><div class="ib"><div class="ib-in ro">이 대화에는 답장할 수 없어요</div></div>`;
   const list = $('.bubbles', n); let day = '';
-  r.list.forEach(m => { const t = fmtD(m.d); if (t !== day) { day = t; list.appendChild(el('div', 'day', t)); } list.appendChild(bubble(m.me ? '윤호' : r.who, m.text, fmtTime(m.d), true)); });
+  r.list.forEach(m => { const t = fmtD(m.d); if (t !== day) { day = t; list.appendChild(el('div', 'day', t)); } list.appendChild(bubble(m.me ? '윤호' : (m.from || r.who), m.text, fmtTime(m.d), true)); });
   swap(n, 'up'); S.mode = 'xapp'; scrollEnd($('.ab-body', n));
   n.addEventListener('click', e => { if (e.target.closest('[data-x=b]')) back(); });
 }
@@ -1081,7 +1196,7 @@ function xFeed(D, app) {
   const html = `<form class="compose"><span class="av" style="--c:${COLORS['윤호']}">윤호</span><input name="t" maxlength="120" placeholder="${app === '페이스북' ? '무슨 생각을 하고 계신가요?' : app === '카카오스토리' ? '오늘의 이야기를 남겨보세요' : app === '트위터' ? '무슨 일이 일어나고 있나요?' : '문구를 입력하세요…'}" autocomplete="off"><button>${ico('send', 16)}</button></form>` +
     (posts.length ? posts.map((p, i) => {
       const lines = (p.body || '').split(' ; '), stat = /좋아요|마음|공감/.test(lines[lines.length - 1]) ? lines.pop() : '';
-      return `<article class="post"><header><span class="av" style="--c:${colorOf(p.title)}">${esc(initial(p.title.split(/[\s—]/)[0]))}</span><span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
+      return `<article class="post${p.mine ? ' mine' : ''}"><header><span class="av" style="--c:${colorOf(p.title)}">${esc(initial(p.title.split(/[\s—]/)[0]))}</span><span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
         <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>${stat ? `<div class="ps">${esc(stat)}</div>` : ''}
         <footer><button data-x="like" data-i="${i}" class="${likes[pk(p)] ? 'on' : ''}">${ico('blue', 18)}<span>${app === '트위터' ? '마음' : '좋아요'}</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot">${p.c ? `<div class="cmts pre">${p.c.map(([a, t]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0])}</span><p><b>${esc(a)}</b>${esc(t)}</p></div>`).join('')}</div>` : ''}</div></article>`;
     }).join('') : empty('아직 게시물이 없어요'));
@@ -1091,7 +1206,8 @@ function xFeed(D, app) {
     if (x === 'cm') {
       const slot = $('.cm-slot', b.closest('.post'));
       if (slot.dataset.ai) return;
-      if (!aiCfg().key) return toast(p.c ? '댓글을 다 봤어요. AI 키를 넣으면 새 댓글이 더 달려요' : 'AI 설정에서 키를 넣으면 댓글이 달려요');
+      if (!p.mine) return toast(p.c ? `댓글 ${p.c.length}개` : '댓글이 없어요');
+      if (!aiCfg().key) return toast('AI 설정에서 키를 넣으면 내 글에 댓글이 달려요');
       slot.dataset.ai = 1;
       snsComments(slot, { app, title: p.title, body: p.body });
     }
@@ -1099,7 +1215,7 @@ function xFeed(D, app) {
     const t = f.t.value.trim(); if (!t) return;
     const all = lsGet('ansikcheo.myposts', {}); (all[app] = all[app] || []).push({ app, title: '정윤호', body: t, d: X.date || { y: X.year, mo: 6, day: 1 } });
     lsSet('ansikcheo.myposts', all); xFeed(phoneData(), app);
-    if (aiCfg().key) setTimeout(() => { const first = $('.post [data-x=cm]', S.cur); first && first.click(); }, 400);
+    if (aiCfg().key) setTimeout(() => { const first = $('.post.mine [data-x=cm]', S.cur); first && first.click(); }, 400);
     else toast('게시했어요');
   } });
   return n;
@@ -1238,8 +1354,22 @@ function upTo(D, list) {
   return (list || []).filter(x => x.ch <= D.lastCh).map(x => ({ ...x, d: x.d ? pd(x.d) : null }))
     .filter(x => !x.d || !D.cut || x.ch < D.lastCh || dnum(x.d) <= dnum(D.cut));
 }
+const pdt = t => { const [a, b = '12:00'] = t.split(' '); const d = pd(a); const [h, m] = b.split(':').map(Number); return { ...d, h, m, wd: '일월화수목금토'[new Date(d.y, d.mo - 1, d.day).getDay()] }; };
+const tnum = d => dnum(d) * 10000 + (d.h || 0) * 100 + (d.m || 0);
 function mergeExtras(D) {
   upTo(D, AD.posts).forEach(p => (D.posts[p.app] = D.posts[p.app] || []).push(p));
+  (AD.chats || []).forEach(c => {
+    if (c.ch > D.lastCh) return;
+    const key = c.app + '|' + c.who;
+    const r = D.chats[key] = D.chats[key] || { key, app: c.app, who: c.who, list: [] };
+    if (c.group) r.group = c.group;
+    c.list.forEach(([t, from, text]) => {
+      const d = pdt(t);
+      if (D.cut && c.ch === D.lastCh && dnum(d) > dnum(D.cut)) return;
+      r.list.push({ me: from === '나', from: from === '나' ? '윤호' : from, text, d });
+    });
+    r.list.sort((a, b) => tnum(a.d) - tnum(b.d));
+  });
   return D;
 }
 
