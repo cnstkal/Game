@@ -198,9 +198,9 @@ svg{display:block}
 .chat .ah{background:rgba(185,205,224,.94);color:#222}
 .chat .ab,.chat .ar{color:#222}
 .chat-blue{background:#0f1f33}.chat-blue .ah{background:#0f1f33;color:#fff}.chat-blue .ab,.chat-blue .ar{color:#4fc3ff}.chat-blue .day{color:#8aa}
-.chat-sms{background:#fff}.chat-sms .ah{background:#f6f6f6;border-bottom:1px solid #e4e4e4}.chat-sms .ab,.chat-sms .ar{color:#2cbc52}
+.chat-imsg{background:#fff}.chat-imsg .ah{background:#f6f6f6;border-bottom:1px solid #e4e4e4}.chat-imsg .ab,.chat-imsg .ar{color:#2cbc52}
 .day{text-align:center;font-size:11.5px;color:#4d5e70;margin:10px auto 6px;background:rgba(0,0,0,.08);width:max-content;padding:3px 12px;border-radius:12px}
-.chat-sms .day{background:none;color:#999}
+.chat-imsg .day{background:none;color:#999}
 .bubbles{display:flex;flex-direction:column;gap:9px;padding:6px 12px 24px}
 .bb{display:flex;gap:8px;align-items:flex-start;animation:lnIn .22s ease both}
 .bb.old{animation:none}
@@ -214,7 +214,7 @@ svg{display:block}
 .bb.me .bw{align-items:flex-end}
 .bb.me .row{flex-direction:row-reverse}
 .bb.me .bt{background:#ffe14d;border-radius:16px 4px 16px 16px}
-.chat-sms .bt{background:#e9e9eb;border-radius:18px}.chat-sms .bb.me .bt{background:#30c95a;color:#fff;border-radius:18px}.chat-sms .av{border-radius:50%}
+.chat-imsg .bt{background:#e9e9eb;border-radius:18px}.chat-imsg .bb.me .bt{background:#30c95a;color:#fff;border-radius:18px}.chat-imsg .av{border-radius:50%}
 .chat-blue .bt{background:#1d3550;color:#fff}.chat-blue .bb.me .bt{background:#1580e0}.chat-blue .bn,.chat-blue .tm{color:#7fa}
 .typing .bt{display:flex;gap:4px;padding:12px 14px}
 .typing .bt i{width:6px;height:6px;border-radius:50%;background:#9aa;animation:dot 1s infinite}
@@ -225,7 +225,7 @@ svg{display:block}
 .ib-plus{color:#999}
 .ib-in{flex:1;min-height:36px;border-radius:18px;background:#f2f2f4;padding:8px 14px;font-size:15px;line-height:1.35}
 .ib-send{width:32px;height:32px;border-radius:50%;background:#ffe14d;display:grid;place-items:center;color:#3b2a00}
-.chat-sms .ib-send{background:#30c95a;color:#fff}.chat-blue .ib{background:#0f1f33}.chat-blue .ib-in{background:#1d3550;color:#fff}.chat-blue .ib-send{background:#1580e0;color:#fff}
+.chat-imsg .ib-send{background:#30c95a;color:#fff}.chat-blue .ib{background:#0f1f33}.chat-blue .ib-in{background:#1d3550;color:#fff}.chat-blue .ib-send{background:#1580e0;color:#fff}
 [data-era=island] .bt{border-radius:18px}
 [data-era=island] .bb:not(.me) .bt{border-top-left-radius:6px}
 [data-era=island] .bb.me .bt{border-top-right-radius:6px}
@@ -363,3 +363,11 @@ svg{display:block}
 .cm.load i{width:6px;height:6px;border-radius:50%;background:#bbb;animation:dot 1s infinite}
 .cm.load i:nth-child(2){animation-delay:.15s}.cm.load i:nth-child(3){animation-delay:.3s}
 .cm.err{font-size:13px;color:#c0392b}
+
+/* 아이콘 세대 차이: 2025~ 리퀴드 글래스 */
+.ic{position:relative;overflow:hidden}
+[data-gen=ios26] .ic{box-shadow:inset 0 1px 1.5px rgba(255,255,255,.85),inset 0 -1.5px 2px rgba(0,0,0,.1),0 5px 14px rgba(0,0,0,.2)}
+[data-gen=ios26] .ic::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 55%,rgba(255,255,255,.18) 100%);pointer-events:none}
+[data-gen=ios26] .ic svg{filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.2))}
+[data-gen=ios26] .dock{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8)}
+[data-gen=ios9] .ic svg{filter:none}

@@ -36,6 +36,11 @@ const P = {
   gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   game: '<path d="M7 8h10a4 4 0 014 4v1.5a3 3 0 01-5.3 1.9L14.5 14h-5l-1.2 1.4A3 3 0 013 13.5V12a4 4 0 014-4z" fill="currentColor"/><path d="M7.5 10.5v3M6 12h3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
   video: '<rect x="3" y="6" width="13" height="12" rx="2" fill="currentColor"/><path d="M16 10.5l5-3v9l-5-3z" fill="currentColor"/>',
+  imsg: '<path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.2 3.2 5.5-.2 1.2-.8 2.3-1.7 3.1 1.7-.1 3.3-.7 4.5-1.7.8.2 1.6.3 2.5.3 4.7 0 8.5-3.1 8.5-7s-3.8-7.2-8.5-7.2z" fill="currentColor"/>',
+  handset: '<path d="M7.6 3.8c.5-.3 1.1-.2 1.4.3l1.9 3c.3.5.2 1.1-.2 1.4l-1.4 1.1c.9 1.9 2.4 3.4 4.3 4.3l1.1-1.4c.3-.4.9-.5 1.4-.2l3 1.9c.5.3.6.9.3 1.4l-1.1 1.8c-.6.9-1.7 1.4-2.8 1.1C9.7 17.2 6.8 14.3 5.4 9.5c-.3-1.1.2-2.2 1.1-2.8z" fill="currentColor"/>',
+  flower: [ '#f9a830', '#f6dc3a', '#9bd24a', '#36c4a0', '#3a98e0', '#8a68d6', '#e25aa6', '#f0584a' ].map((c, k) => `<ellipse cx="12" cy="7.3" rx="2.5" ry="4.5" fill="${c}" opacity=".82" transform="rotate(${k * 45} 12 12)"/>`).join(''),
+  fb: '<path d="M13.6 21v-7.2h2.4l.4-2.8h-2.8V9.3c0-.8.2-1.4 1.4-1.4h1.5V5.4c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2h-2.4v2.8h2.4V21z" fill="currentColor"/>',
+  kstory: '<circle cx="8.4" cy="10" r="3.1" fill="currentColor"/><path d="M5.4 10.6c.1 3.2 1.7 5.6 4.6 7l.7-1.2c-1.8-1-2.8-2.6-2.9-4.6z" fill="currentColor"/><circle cx="15.6" cy="10" r="3.1" fill="currentColor"/><path d="M12.6 10.6c.1 3.2 1.7 5.6 4.6 7l.7-1.2c-1.8-1-2.8-2.6-2.9-4.6z" fill="currentColor"/>',
   back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
   play: '<path d="M7 4.5l13 7.5-13 7.5z" fill="currentColor"/>',
@@ -55,16 +60,17 @@ const ico = (k, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" 
 /* ───────── 앱 (연도별로 생기고, 바뀌고, 사라진다) ───────── */
 // from~to: 설치되어 있는 해. 종료된 앱은 끝난 뒤 2년 동안 '종료'로 회색 처리
 const APPS = [
+  // 아이폰 기본 앱: 모든 해에 있고, 해마다 디자인만 바뀐다 (core)
+  { id: '전화',   ic: 'handset', core: 1, from: 2015, to: 2026, dock: 1 },
+  { id: '메시지', ic: 'imsg',    core: 1, from: 2015, to: 2026, dock: 1 },
+  { id: '사진',   ic: 'flower',  core: 1, from: 2015, to: 2026, dock: 1 },
   { id: '톡',     ic: 'talk',   c: ['#ffd84a', '#f5b800'], fg: '#3b2a00', from: 2015, to: 2026, dock: 1 },
-  { id: '전화',   ic: 'phone',  c: ['#5fe07a', '#22b24a'], from: 2015, to: 2026, dock: 1 },
-  { id: '문자',   ic: 'sms',    c: ['#68e486', '#2cbc52'], from: 2015, to: 2026, dock: 1 },
-  { id: '메모',   ic: 'memo',   c: ['#fff6cf', '#ffe48a'], fg: '#8a6a00', from: 2015, to: 2026, dock: 1 },
-  { id: '사진',   ic: 'photo',  c: ['#ffffff', '#eceff4'], fg: '#e2725b', from: 2015, to: 2026 },
+  { id: '메모',   ic: 'memo',   c: ['#fff6cf', '#ffe48a'], fg: '#8a6a00', from: 2015, to: 2026 },
   { id: '카메라', ic: 'camera', c: ['#9aa1ab', '#5c636d'], from: 2015, to: 2026 },
   { id: '날씨',   ic: 'weather',c: ['#6fb4ff', '#2f74e0'], from: 2015, to: 2026 },
   { id: '시계',   ic: 'clock',  c: ['#2b2b2f', '#111114'], from: 2015, to: 2026 },
-  { id: '미니홈', ic: 'mini',   c: ['#ff9a5a', '#ee6b1f'], from: 2015, to: 2018 },
-  { id: '피드북', ic: 'feed',   c: ['#5a7fe0', '#3554b8'], from: 2015, to: 2019 },
+  { id: '카카오스토리', ic: 'kstory', c: ['#ffd23f', '#ffa400'], fg: '#5b3a14', from: 2015, to: 2018, quit: 1 },
+  { id: '페이스북', ic: 'fb',   c: ['#4a67ad', '#3b5998'], from: 2015, to: 2017, quit: 1 },
   { id: '뮤직박스', ic: 'music', c: ['#7bd36b', '#3fa52f'], from: 2015, to: 2020 },
   { id: '알바콜', ic: 'job',    c: ['#ff6b8a', '#e03e62'], from: 2016, to: 2021 },
   { id: '은행',   ic: 'bank',   c: ['#4a8cff', '#1f5fd6'], from: 2016, to: 2026 },
@@ -85,8 +91,17 @@ const APPS = [
   { id: '설정',   ic: 'gear',   c: ['#a8adb6', '#767c86'], from: 2015, to: 2026 },
 ];
 const APP = Object.fromEntries(APPS.map(a => [a.id, a]));
+const genOf = y => (y <= 2017 ? 'ios9' : y <= 2021 ? 'ios13' : y <= 2024 ? 'ios17' : 'ios26');
+const CORE = {
+  ios9:  { green: ['#86fc6f', '#0cd419'], photo: ['#ffffff', '#ffffff'] },
+  ios13: { green: ['#6af68a', '#19c54a'], photo: ['#ffffff', '#f4f4f6'] },
+  ios17: { green: ['#5fef80', '#27c04c'], photo: ['#ffffff', '#f2f2f5'] },
+  ios26: { green: ['#8ff7a4', '#2fcf58'], photo: ['#fbfbfd', '#e9eaf0'] },
+};
+const coreLook = a => { const g = CORE[genOf(S.year)]; return a.id === '사진' ? { ...a, c: g.photo } : { ...a, c: g.green, fg: '#fff' }; };
 const appIcon = (a, s = 60) => {
-  const g = `linear-gradient(160deg,${a.c[0]},${a.c[1]})`;
+  if (a.core) a = coreLook(a);
+  const g = `linear-gradient(${genOf(S.year) === 'ios9' ? 180 : 160}deg,${a.c[0]},${a.c[1]})`;
   return `<span class="ic" style="--s:${s}px;background:${g};color:${a.fg || '#fff'}">${ico(a.ic, Math.round(s * .55))}</span>`;
 };
 
@@ -175,7 +190,7 @@ const S = {
 
 function setEra(year) {
   S.year = year; S.era = eraOf(year);
-  phone.dataset.era = S.era;
+  phone.dataset.era = S.era; phone.dataset.gen = genOf(year);
   sbNet.textContent = year >= 2020 ? '5G' : 'LTE';
   sbCarrier.textContent = S.era === 'classic' ? '●●●●○' : '';
 }
@@ -266,7 +281,7 @@ function lockScreen({ d, big, sub, card, hint }) {
 
 /* ───────── 홈 화면 ───────── */
 function appsFor(year) {
-  return APPS.filter(a => a.from <= year && (a.to >= year || year - a.to <= 2) && !S.removed.has(a.id))
+  return APPS.filter(a => a.from <= year && (a.to >= year || (!a.quit && year - a.to <= 2)) && !S.removed.has(a.id))
     .map(a => ({ ...a, dead: a.to < year }));
 }
 function homeScreen(focus) {
@@ -822,7 +837,7 @@ function talkRoom(p) {
 }
 
 /* SNS 댓글 (게시물마다 한 번만 만들고 저장) */
-const SNS = { '스냅': '사진 SNS', '팬플': '팬 커뮤니티', '미니홈': '2000년대식 미니홈피 방명록' };
+const SNS = { '스냅': '사진 SNS', '팬플': '팬 커뮤니티', '카카오스토리': '카카오스토리(엄마·이모 또래 어른들 말투, 친척·지인)', '페이스북': '페이스북(고등학생들 말투, 친구 태그)' };
 async function snsComments(card, step) {
   const box = el('div', 'cmts', `<div class="cm-h">댓글</div><div class="cm-l"><div class="cm load"><i></i><i></i><i></i></div></div>`);
   $('.ab-body', card).appendChild(box);
