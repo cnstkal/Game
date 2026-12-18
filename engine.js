@@ -1,0 +1,689 @@
+// 안식처 — 휴대폰 화면으로 진행되는 이야기
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ───────── 아이콘 (직접 그린 벡터) ───────── */
+const P = {
+  talk: '<path d="M12 4C7 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20l3.9-2.3c.7.1 1.4.2 2.1.2 5 0 9-3.1 9-7s-4-7-9-7z" fill="currentColor"/>',
+  sms: '<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-4 3v-3H4a1 1 0 01-1-1V6a1 1 0 011-1z" fill="currentColor"/><path d="M7 9h10M7 12.5h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>',
+  phone: '<path d="M7.2 3.5l2.3 3.8-1.6 1.9a10.5 10.5 0 005 5l1.9-1.6 3.8 2.3-.9 3.2c-.2.6-.8 1-1.4.9C10 18.3 5.7 14 4.9 7.8c-.1-.6.3-1.2.9-1.4l1.4-2.9z" fill="currentColor"/>',
+  memo: '<rect x="5" y="3" width="14" height="18" rx="2" fill="currentColor"/><path d="M8 8h8M8 11.5h8M8 15h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>',
+  photo: '<rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor"/><path d="M5 17l4.5-5 3.2 3.4 2.3-2.4L19 17z" fill="#fff" opacity=".9"/><circle cx="15.5" cy="9" r="1.6" fill="#fff" opacity=".9"/>',
+  camera: '<path d="M8.5 5l1.2-1.8h4.6L15.5 5H19a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/>',
+  mini: '<path d="M4 11l8-6.5 8 6.5v8a1 1 0 01-1 1h-4.5v-5h-5v5H5a1 1 0 01-1-1z" fill="currentColor"/>',
+  music: '<path d="M9 17.5V6.2l10-2.2v11.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="2.5" fill="currentColor"/><circle cx="17" cy="15.3" r="2.5" fill="currentColor"/>',
+  stream: '<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M10 8.3l6 3.7-6 3.7z" fill="#fff"/>',
+  feed: '<circle cx="9" cy="8.5" r="3" fill="currentColor"/><circle cx="16.5" cy="9.5" r="2.4" fill="currentColor" opacity=".7"/><path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2z" fill="currentColor"/><path d="M15 14c2.6-.4 4.7.9 5.5 4.2h-4.3" fill="currentColor" opacity=".7"/>',
+  snap: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/>',
+  job: '<rect x="3" y="7.5" width="18" height="12" rx="2" fill="currentColor"/><path d="M9 7.5V5.5a1 1 0 011-1h4a1 1 0 011 1v2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12.5h18" stroke="#fff" stroke-width="1.4" opacity=".7"/>',
+  blue: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.5 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor"/>',
+  map: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#fff"/>',
+  food: '<path d="M4 13h16a8 8 0 01-16 0z" fill="currentColor"/><path d="M8 9c0-1.5 1-1.5 1-3M12 9c0-1.5 1-1.5 1-3M16 9c0-1.5 1-1.5 1-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+  ticket: '<path d="M3 7a1 1 0 011-1h16a1 1 0 011 1v3a2 2 0 000 4v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3a2 2 0 000-4z" fill="currentColor"/><path d="M14 6.5v11" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.6 1.6"/>',
+  fan: '<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/>',
+  trans: '<path d="M4 5h8M8 3.5V5M5.5 5c.5 3 2.5 5.3 5.5 6.5M10.5 5c-.5 3-2.5 5.3-5.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.5 20l3.8-9h.4l3.8 9M14 16.5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  bank: '<path d="M3 9.5L12 4l9 5.5z" fill="currentColor"/><path d="M5.5 11v6M9.8 11v6M14.2 11v6M18.5 11v6" stroke="currentColor" stroke-width="2"/><rect x="3" y="18" width="18" height="2.2" rx=".5" fill="currentColor"/>',
+  pay: '<rect x="3" y="6" width="18" height="13" rx="2.5" fill="currentColor"/><path d="M3 10h18" stroke="#fff" stroke-width="2" opacity=".8"/><rect x="6" y="14" width="5" height="2" rx="1" fill="#fff" opacity=".8"/>',
+  ai: '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z" fill="currentColor"/><path d="M18.5 15.5c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z" fill="currentColor" opacity=".7"/>',
+  calm: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2" fill="currentColor"/><path d="M4 7l8 6 8-6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>',
+  weather: '<circle cx="9.5" cy="9.5" r="3.6" fill="currentColor" opacity=".85"/><path d="M8 19.5h9a3.5 3.5 0 000-7 5 5 0 00-9.4 1.5A2.8 2.8 0 008 19.5z" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  game: '<path d="M7 8h10a4 4 0 014 4v1.5a3 3 0 01-5.3 1.9L14.5 14h-5l-1.2 1.4A3 3 0 013 13.5V12a4 4 0 014-4z" fill="currentColor"/><path d="M7.5 10.5v3M6 12h3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2" fill="currentColor"/><path d="M16 10.5l5-3v9l-5-3z" fill="currentColor"/>',
+  back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  play: '<path d="M7 4.5l13 7.5-13 7.5z" fill="currentColor"/>',
+  list: '<path d="M8 7h12M8 12h12M8 17h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="7" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="17" r="1.3" fill="currentColor"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor"/>',
+  auto: '<path d="M5 5l7 7-7 7zM12 5l7 7-7 7z" fill="currentColor"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+  end: '<path d="M3.5 13.5c4.8-4.4 12.2-4.4 17 0l-1.8 2.6-3.4-1.4v-2.5a11 11 0 00-6.6 0v2.5L5.3 16.1z" fill="currentColor"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  speaker: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  keypad: '<g fill="currentColor"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></g>',
+  send: '<path d="M4 12l16-7-6 15-2.5-6z" fill="currentColor"/>',
+  plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+const ico = (k, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${P[k] || P.grid}</svg>`;
+
+/* ───────── 앱 (연도별로 생기고, 바뀌고, 사라진다) ───────── */
+// from~to: 설치되어 있는 해. 종료된 앱은 끝난 뒤 2년 동안 '종료'로 회색 처리
+const APPS = [
+  { id: '톡',     ic: 'talk',   c: ['#ffd84a', '#f5b800'], fg: '#3b2a00', from: 2015, to: 2026, dock: 1 },
+  { id: '전화',   ic: 'phone',  c: ['#5fe07a', '#22b24a'], from: 2015, to: 2026, dock: 1 },
+  { id: '문자',   ic: 'sms',    c: ['#68e486', '#2cbc52'], from: 2015, to: 2026, dock: 1 },
+  { id: '메모',   ic: 'memo',   c: ['#fff6cf', '#ffe48a'], fg: '#8a6a00', from: 2015, to: 2026, dock: 1 },
+  { id: '사진',   ic: 'photo',  c: ['#ffffff', '#eceff4'], fg: '#e2725b', from: 2015, to: 2026 },
+  { id: '카메라', ic: 'camera', c: ['#9aa1ab', '#5c636d'], from: 2015, to: 2026 },
+  { id: '날씨',   ic: 'weather',c: ['#6fb4ff', '#2f74e0'], from: 2015, to: 2026 },
+  { id: '시계',   ic: 'clock',  c: ['#2b2b2f', '#111114'], from: 2015, to: 2026 },
+  { id: '미니홈', ic: 'mini',   c: ['#ff9a5a', '#ee6b1f'], from: 2015, to: 2018 },
+  { id: '피드북', ic: 'feed',   c: ['#5a7fe0', '#3554b8'], from: 2015, to: 2019 },
+  { id: '뮤직박스', ic: 'music', c: ['#7bd36b', '#3fa52f'], from: 2015, to: 2020 },
+  { id: '알바콜', ic: 'job',    c: ['#ff6b8a', '#e03e62'], from: 2016, to: 2021 },
+  { id: '은행',   ic: 'bank',   c: ['#4a8cff', '#1f5fd6'], from: 2016, to: 2026 },
+  { id: '블루',   ic: 'blue',   c: ['#4fc3ff', '#1580e0'], from: 2018, to: 2018 },
+  { id: '스냅',   ic: 'snap',   c: ['#ff7a59', '#c2338f'], from: 2018, to: 2026 },
+  { id: '지도',   ic: 'map',    c: ['#7ee0b0', '#25a874'], from: 2015, to: 2026 },
+  { id: '배달',   ic: 'food',   c: ['#45d6c8', '#17a596'], from: 2019, to: 2026 },
+  { id: '페이',   ic: 'pay',    c: ['#3a3a40', '#1a1a1e'], from: 2020, to: 2026 },
+  { id: '스트림', ic: 'stream', c: ['#ff5a6e', '#d81f45'], from: 2021, to: 2026 },
+  { id: '티켓팡', ic: 'ticket', c: ['#b07cff', '#7a3ee6'], from: 2022, to: 2023 },
+  { id: '팬플',   ic: 'fan',    c: ['#ff8fd0', '#e04aa6'], from: 2022, to: 2023 },
+  { id: '번역',   ic: 'trans',  c: ['#5aa0ff', '#2b62e0'], from: 2022, to: 2026 },
+  { id: '메일',   ic: 'mail',   c: ['#6cb6ff', '#2f7fe8'], from: 2015, to: 2026 },
+  { id: '명상',   ic: 'calm',   c: ['#c3b4ff', '#8c74ec'], from: 2023, to: 2024 },
+  { id: '영상',   ic: 'video',  c: ['#ff4a4a', '#cc1d1d'], from: 2015, to: 2026 },
+  { id: '게임',   ic: 'game',   c: ['#8a7cff', '#5a46e0'], from: 2015, to: 2017 },
+  { id: '도우미', ic: 'ai',     c: ['#2c2c30', '#000000'], fg: '#ffd27a', from: 2025, to: 2026 },
+  { id: '설정',   ic: 'gear',   c: ['#a8adb6', '#767c86'], from: 2015, to: 2026 },
+];
+const APP = Object.fromEntries(APPS.map(a => [a.id, a]));
+const appIcon = (a, s = 60) => {
+  const g = `linear-gradient(160deg,${a.c[0]},${a.c[1]})`;
+  return `<span class="ic" style="--s:${s}px;background:${g};color:${a.fg || '#fff'}">${ico(a.ic, Math.round(s * .55))}</span>`;
+};
+
+/* ───────── 시대 ───────── */
+const YEARS = { 1: 2015, 2: 2016, 3: 2018, 4: 2022, 5: 2023, 6: 2024, 7: 2025, 8: 2026 };
+const MONTHS = { 1: [3, 8], 2: [3, 12], 3: [4, 12], 4: [3, 12], 5: [3, 11], 6: [2, 10], 7: [3, 11], 8: [12, 12] };
+const eraOf = y => (y <= 2017 ? 'classic' : y <= 2021 ? 'notch' : 'island');
+const WALL = {
+  classic: 'linear-gradient(170deg,#3a6fb0 0%,#7fa7d6 45%,#e9c9a8 100%)',
+  notch: 'linear-gradient(165deg,#1d2b4a 0%,#4b3f72 50%,#c76b6b 100%)',
+  island: 'linear-gradient(170deg,#0f1c1a 0%,#28504a 45%,#d9b48a 100%)',
+};
+
+/* ───────── 장소 사진(그라디언트) ───────── */
+const BG = {
+  home: ['#cfc6b8', '#8f8577', '집'], apt: ['#f3e3c8', '#c9a87c', '아파트'], room: ['#d7cdbf', '#8a7d6c', '방'],
+  street: ['#f6c58f', '#b56a4a', '거리'], night: ['#1c2340', '#3c3566', '밤'], class: ['#e9edd8', '#9fb08a', '교실'],
+  school: ['#f6e6ef', '#c6a1b8', '학교'], motel: ['#6b3d55', '#e07a6a', '모텔'], park: ['#bfe3b0', '#5d9a6a', '공원'],
+  bar: ['#3b1f1a', '#b0583a', '술집'], city: ['#2b2f4f', '#b85b8a', '거리'], alley: ['#1a2230', '#3a4c60', '골목'],
+  cafe: ['#efdcc4', '#a77a55', '카페'], grill: ['#4a2418', '#d4743d', '고깃집'], bar2: ['#1d1630', '#7b4b9a', '바'],
+  loft: ['#f2ece3', '#b8a58c', '오피스텔'], hospital: ['#e6f1f4', '#9cc1cc', '병원'], store: ['#eaf3ff', '#7fa8d8', '편의점'],
+  stage: ['#160c2e', '#8a3fd6', '공연장'], fest: ['#ffd36b', '#ff6f61', '페스티벌'], studio: ['#262a33', '#5f6a7d', '작업실'],
+  osaka: ['#ff9f7a', '#6a3f8c', '오사카'], office: ['#e8eaee', '#9aa3b0', '사무실'], izakaya: ['#3a2014', '#d29550', '이자카야'],
+  tent: ['#2a0f12', '#d0473d', '포장마차'], room2: ['#dcd8d2', '#8e8a84', '원룸'], loft2: ['#e7e4ef', '#8d86a6', '집'],
+  pc: ['#0e1420', '#2d5b8a', 'PC방'], funeral: ['#e9e9e9', '#7c7c7c', '장례식장'], restaurant: ['#efe2cf', '#a8865d', '식당'],
+  cold: ['#dfe9f2', '#8aa3bb', '겨울'], door: ['#d9cfc2', '#7a6a58', '현관'],
+};
+const NIGHTY = new Set(['night', 'bar', 'city', 'alley', 'bar2', 'stage', 'tent', 'pc', 'motel', 'izakaya', 'grill', 'store']);
+
+/* ───────── 대본 해석 ───────── */
+function parseLine(L) {
+  let m;
+  if (L.startsWith('# ')) {
+    const [head, date] = L.slice(2).split('|').map(s => s.trim());
+    const bm = head.match(/@(\w+)/);
+    return { t: 'scene', place: head.replace(/@\w+/, '').trim(), bg: bm ? bm[1] : 'room', date: date || '' };
+  }
+  if (L === '@rain') return { t: 'rain', on: true };
+  if (L === '@dry') return { t: 'rain', on: false };
+  if (L === '---') return { t: 'fade' };
+  if (L.startsWith('~ ')) return { t: 'think', text: L.slice(2) };
+  if ((m = L.match(/^\[폰(?::([^\]]+))?\]\s*([^:]+):\s*(.+)$/))) { const [who, to] = m[2].split('>').map(x => x.trim()); return { t: 'msg', app: m[1] || '톡', who, to, text: m[3] }; }
+  if ((m = L.match(/^\[전화\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: false };
+  if ((m = L.match(/^\[걸기\]\s*(.+)$/))) return { t: 'call', who: m[1].trim(), out: true };
+  if (L === '[끊기]') return { t: 'hang' };
+  if ((m = L.match(/^\[알림\]\s*([^:]+):\s*(.+)$/))) return { t: 'noti', app: m[1].trim(), text: m[2] };
+  if ((m = L.match(/^\[화면\]\s*(.+)$/))) { const [app, title, body] = m[1].split('|').map(s => s.trim()); return { t: 'card', app, title, body: body || '' }; }
+  if ((m = L.match(/^\[삭제\]\s*(.+)$/))) return { t: 'remove', app: m[1].trim() };
+  if ((m = L.match(/^([^:\s][^:]{0,7}):\s(.+)$/))) return { t: 'say', who: m[1].trim(), text: m[2] };
+  return { t: 'narr', text: L };
+}
+function parse(src) {
+  const lines = src.split('\n').map(s => s.trim()).filter(Boolean), out = [];
+  for (let k = 0; k < lines.length; k++) {
+    const L = lines[k];
+    if (L.startsWith('? ')) {
+      const opts = [];
+      while (lines[k + 1] && lines[k + 1].startsWith('* ')) {
+        k++;
+        const s = lines[k].slice(2), i = s.indexOf(' > ');
+        const label = (i < 0 ? s : s.slice(0, i)).trim();
+        const rest = i < 0 ? '' : s.slice(i + 3);
+        opts.push({ label, steps: rest ? rest.split(' / ').map(x => parseLine(x.trim())) : [] });
+      }
+      out.push({ t: 'choice', q: L.slice(2), opts });
+    } else out.push(parseLine(L));
+  }
+  return out;
+}
+
+/* ───────── 저장 ───────── */
+const KEY = 'ansikcheo.save.v2';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const save = d => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...d })); } catch {} };
+
+/* ───────── 화면 골격 ───────── */
+const phone = $('#phone'), screen = $('#screen'), view = $('#view');
+const sbTime = $('#sbTime'), sbNet = $('#sbNet'), sbCarrier = $('#sbCarrier'), banner = $('#banner'), rainEl = $('#rain'), shade = $('#shade');
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+const S = {
+  ch: null, steps: [], i: 0, queue: [], year: 2026, era: 'island',
+  date: null, mode: 'none', note: null, chats: {}, chatWho: null, chatApp: '톡', call: null,
+  busy: false, waiting: false, typing: null, auto: false, removed: new Set(), sceneNo: 0, sceneCount: 1,
+};
+
+function setEra(year) {
+  S.year = year; S.era = eraOf(year);
+  phone.dataset.era = S.era;
+  sbNet.textContent = year >= 2020 ? '5G' : 'LTE';
+  sbCarrier.textContent = S.era === 'classic' ? '●●●●○' : '';
+}
+function fmtTime(d) { return `${d.h}:${String(d.m).padStart(2, '0')}`; }
+function setClock(d) { sbTime.textContent = S.era === 'classic' ? `오후 ${((d.h + 11) % 12) + 1}:${String(d.m).padStart(2, '0')}`.replace('오후', d.h < 12 ? '오전' : '오후') : fmtTime(d); }
+
+function makeDate(step) {
+  const ch = S.ch.id, [m0, m1] = MONTHS[ch];
+  let y = YEARS[ch], mo = Math.round(m0 + (m1 - m0) * (S.sceneNo / Math.max(1, S.sceneCount - 1)));
+  if (step.date) { const p = step.date.split('.').map(Number); if (p[0]) y = p[0]; if (p[1]) mo = p[1]; }
+  const seed = [...(step.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const day = 1 + (seed % 27);
+  const h = NIGHTY.has(step.bg) ? 21 + (seed % 3) : 8 + (seed % 11);
+  const d = { y, mo, day, h, m: (seed * 7) % 60 };
+  d.wd = WD[new Date(y, mo - 1, day).getDay()];
+  return d;
+}
+
+/* ───────── 공통 연출 ───────── */
+function swap(node, dir = 'up') {
+  const olds = [...view.children].filter(c => c !== node && !c.classList.contains('out'));
+  node.classList.add('scr', 'in-' + dir);
+  view.appendChild(node);
+  screen.dataset.sb = /\b(lock|home|title|call|endcard)\b/.test(node.className) ? 'light' : 'dark';
+  olds.forEach(old => { old.classList.add('out'); setTimeout(() => { if (old.classList.contains('out')) old.remove(); }, 320); });
+  S.cur = node;
+  return node;
+}
+function typeInto(node, text, speed = 24) {
+  return new Promise(res => {
+    if (S.skipType) { node.textContent = text; return res(); }
+    let i = 0; node.textContent = '';
+    const tick = () => {
+      if (S.typing !== tick) { node.textContent = text; return res(); }
+      i += 1; node.textContent = text.slice(0, i);
+      if (i >= text.length) { S.typing = null; return res(); }
+      setTimeout(tick, speed);
+    };
+    S.typing = tick; tick();
+  });
+}
+function finishType() { if (S.typing) { S.typing = null; return true; } return false; }
+const scrollEnd = n => { n.scrollTop = n.scrollHeight; requestAnimationFrame(() => (n.scrollTop = n.scrollHeight)); };
+
+let resolveTap = null;
+function waitTap() { S.waiting = true; return new Promise(r => (resolveTap = r)); }
+screen.addEventListener('click', e => {
+  if (e.target.closest('button, a, .opt, .ic-btn, input')) return;
+  if (finishType()) return;
+  if (S.waiting && resolveTap) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
+});
+let autoTimer = null;
+function autoKick(ms) {
+  clearTimeout(autoTimer);
+  if (!S.auto) return;
+  autoTimer = setTimeout(() => {
+    if (S.typing) return autoKick(400);
+    if (S.waiting && resolveTap && !$('.sheet', screen)) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
+  }, ms);
+}
+async function pause(text) {
+  const ms = 900 + Math.min(2600, (text || '').length * 45);
+  autoKick(ms);
+  await waitTap();
+}
+
+function setRain(on) { rainEl.classList.toggle('on', on); }
+function buildRain() {
+  let h = '';
+  for (let k = 0; k < 70; k++) h += `<i style="left:${Math.random() * 100}%;animation-delay:${(-Math.random() * 1.2).toFixed(2)}s;animation-duration:${(.55 + Math.random() * .5).toFixed(2)}s;opacity:${(.25 + Math.random() * .5).toFixed(2)}"></i>`;
+  rainEl.innerHTML = h;
+}
+
+/* ───────── 잠금 화면 ───────── */
+function lockScreen({ d, big, sub, card, hint }) {
+  const n = el('div', 'lock');
+  n.style.background = WALL[S.era];
+  const dateStr = `${d.mo}월 ${d.day}일 ${d.wd}요일`;
+  n.innerHTML = `
+    <div class="lk-top">${S.era === 'classic' ? '' : `<div class="lk-icon">${ico('lock', 14)}</div>`}
+      ${S.era === 'island' ? `<div class="lk-date">${dateStr}</div><div class="lk-time">${fmtTime(d)}</div>` : `<div class="lk-time">${fmtTime(d)}</div><div class="lk-date">${dateStr}</div>`}
+    </div>
+    ${big ? `<div class="lk-big"><div class="lk-k">${esc(sub || '')}</div><div class="lk-t">${esc(big)}</div></div>` : ''}
+    ${card ? `<div class="noti lk-card"><div class="nh">${appIcon(APP[card.app] || APP['지도'], 20)}<b>${esc(card.app)}</b><span>지금</span></div><div class="nb"><b>${esc(card.title)}</b><p>${esc(card.body || '')}</p></div></div>` : ''}
+    <div class="lk-hint">${S.era === 'classic' ? `<span class="slide">${esc(hint || '밀어서 잠금해제')}</span>` : esc(hint || '탭해서 열기')}</div>`;
+  return n;
+}
+
+/* ───────── 홈 화면 ───────── */
+function appsFor(year) {
+  return APPS.filter(a => a.from <= year && (a.to >= year || year - a.to <= 2) && !S.removed.has(a.id))
+    .map(a => ({ ...a, dead: a.to < year }));
+}
+function homeScreen(focus) {
+  const n = el('div', 'home'); n.style.background = WALL[S.era];
+  const list = appsFor(S.year);
+  const dock = list.filter(a => a.dock), rest = list.filter(a => !a.dock);
+  const cell = a => `<div class="app-cell${a.dead ? ' dead' : ''}${a.id === focus ? ' focus' : ''}" data-app="${esc(a.id)}">${appIcon(a, S.era === 'classic' ? 56 : 60)}${a.dead ? '<em>종료</em>' : ''}<span class="al">${esc(a.id)}</span></div>`;
+  n.innerHTML = `<div class="grid">${rest.map(cell).join('')}</div>
+    <div class="dots"><i class="on"></i><i></i></div>
+    <div class="dock">${dock.map(a => cell({ ...a, label: '' })).join('')}</div>`;
+  return n;
+}
+
+/* ───────── 메모 (장면 기록) ───────── */
+// 장면 사진에 들어가는 간단한 실루엣
+const OUT = new Set(['street', 'night', 'park', 'city', 'alley', 'fest', 'osaka', 'school', 'tent']);
+function art(bg) {
+  const night = NIGHTY.has(bg) || bg === 'night';
+  let g = '';
+  if (night) {
+    g += '<circle cx="300" cy="34" r="14" fill="#fff6d8" opacity=".9"/><circle cx="294" cy="30" r="14" fill="rgba(0,0,0,.18)"/>';
+    for (let k = 0; k < 14; k++) g += `<circle cx="${(k * 53) % 340}" cy="${8 + (k * 29) % 60}" r="${k % 3 ? .9 : 1.4}" fill="#fff" opacity=".7"/>`;
+  }
+  if (OUT.has(bg)) {
+    let x = 0, k = 0; const c = 'rgba(0,0,0,.28)';
+    while (x < 360) { const w = 28 + (k * 17) % 34, h = 40 + (k * 37) % 70; g += `<rect x="${x}" y="${150 - h}" width="${w}" height="${h}" fill="${c}"/>`;
+      for (let wy = 150 - h + 8; wy < 140; wy += 14) for (let wx = x + 6; wx < x + w - 6; wx += 10) if ((wx + wy + k) % 3 === 0) g += `<rect x="${wx}" y="${wy}" width="4" height="6" fill="#ffd98a" opacity=".55"/>`;
+      x += w + 2; k++; }
+    if (bg === 'park') g = '<circle cx="70" cy="95" r="38" fill="rgba(0,60,20,.3)"/><circle cx="250" cy="90" r="46" fill="rgba(0,60,20,.28)"/><rect x="0" y="128" width="360" height="22" fill="rgba(0,50,10,.2)"/><rect x="140" y="110" width="80" height="6" rx="2" fill="rgba(60,30,10,.45)"/><rect x="146" y="116" width="4" height="14" fill="rgba(60,30,10,.45)"/><rect x="210" y="116" width="4" height="14" fill="rgba(60,30,10,.45)"/>';
+    if (bg === 'fest') g = '<path d="M0 150 L60 90 L120 150 Z M90 150 L180 70 L270 150Z M220 150 L300 95 L360 150Z" fill="rgba(80,20,40,.25)"/>' + [40, 120, 200, 280].map(x => `<path d="M${x} 0 L${x - 40} 150 L${x + 40} 150Z" fill="#fff" opacity=".08"/>`).join('');
+  } else {
+    // 실내: 창문 하나
+    g += `<rect x="226" y="22" width="92" height="70" rx="3" fill="${night ? 'rgba(20,24,60,.55)' : 'rgba(255,255,255,.35)'}" stroke="rgba(0,0,0,.18)" stroke-width="4"/><path d="M272 22v70M226 57h92" stroke="rgba(0,0,0,.18)" stroke-width="3"/>`;
+    g += '<rect x="0" y="128" width="360" height="22" fill="rgba(0,0,0,.12)"/>';
+    if (bg === 'stage' || bg === 'bar2') g = [60, 180, 300].map(x => `<path d="M${x} 0 L${x - 50} 150 L${x + 50} 150Z" fill="#fff" opacity=".1"/>`).join('') + '<rect x="0" y="124" width="360" height="26" fill="rgba(0,0,0,.35)"/>';
+    if (bg === 'hospital') g += '<rect x="40" y="40" width="34" height="34" rx="4" fill="rgba(255,255,255,.6)"/><path d="M57 46v22M46 57h22" stroke="#e05a5a" stroke-width="6"/>';
+  }
+  return `<svg class="art" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+}
+function openNote(step) {
+  const b = BG[step.bg] || BG.room, d = S.date;
+  const n = el('div', 'app memo');
+  n.innerHTML = `
+    <header class="ah"><span class="ab">${ico('back', 20)}<span>메모</span></span><span class="at"></span><span class="ar">${ico('list', 20)}</span></header>
+    <div class="ab-body">
+      <div class="photo" style="--a:${b[0]};--b:${b[1]}">${art(step.bg)}<span class="ph-k">${esc(b[2])}</span><span class="ph-sky"></span></div>
+      <h2 class="nt">${esc(step.place)}</h2>
+      <div class="nd">${d.y}년 ${d.mo}월 ${d.day}일 ${d.wd}요일 ${fmtTime(d)}</div>
+      <div class="feed"></div>
+    </div>`;
+  S.note = n; return n;
+}
+function ensureMemo() {
+  if (S.mode === 'memo' && view.contains(S.note)) return;
+  if (S.mode === 'call') return;
+  S.note.classList.remove('out', 'in-up', 'in-left', 'in-right');
+  swap(S.note, 'right'); S.mode = 'memo';
+}
+async function memoLine(step) {
+  ensureMemo();
+  const feed = $('.feed', S.note), body = $('.ab-body', S.note);
+  let n, t;
+  if (step.t === 'narr') { n = el('p', 'ln narr'); t = n; }
+  else if (step.t === 'think') { n = el('p', 'ln think'); t = n; }
+  else {
+    const me = step.who === '윤호';
+    n = el('div', 'ln say' + (me ? ' me' : ''), `<span class="who" style="--c:${colorOf(step.who)}">${esc(step.who)}</span><span class="q"></span>`);
+    t = $('.q', n);
+  }
+  feed.appendChild(n); scrollEnd(body);
+  await typeInto(t, step.text);
+  scrollEnd(body);
+  await pause(step.text);
+}
+
+const COLORS = { 윤호: '#2f6fdf', 종호: '#7a5cff', 민기: '#e0762f', 성화: '#1f9d6b', 홍중: '#d6417a', 럭키: '#d6417a', 산: '#0f8fa8', 여상: '#8a6a3c', 우영: '#c0392b', 이모: '#a04f90', 엄마: '#a04f90', 아빠: '#555' };
+function colorOf(w) { if (COLORS[w]) return COLORS[w]; let h = 0; for (const c of w) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 42%)`; }
+const initial = w => {
+  if (w === '???' || /번호/.test(w)) return '?';
+  const n = w.replace(/\s*(이\s*)?형$/, '').replace(/\s/g, '');
+  return /^[a-z]/i.test(n) ? n[0].toUpperCase() : [...n].slice(-2).join('');
+};
+
+/* ───────── 메신저 ───────── */
+function chatScreen(app, who) {
+  const a = APP[app] || APP['톡'];
+  const n = el('div', `app chat chat-${a.ic}`);
+  n.innerHTML = `
+    <header class="ah"><span class="ab">${ico('back', 20)}</span><span class="at"><b>${esc(who)}</b><small>${esc(app)}</small></span><span class="ar">${ico('list', 20)}</span></header>
+    <div class="ab-body"><div class="day">${S.date.y}년 ${S.date.mo}월 ${S.date.day}일 ${S.date.wd}요일</div><div class="bubbles"></div></div>
+    <div class="ib"><span class="ib-plus">${ico('plus', 18)}</span><div class="ib-in"></div><span class="ib-send">${ico('send', 16)}</span></div>`;
+  const key = app + ':' + who;
+  (S.chats[key] || []).forEach(m => $('.bubbles', n).appendChild(bubble(m.who, m.text, m.time, true)));
+  n.dataset.key = key;
+  return n;
+}
+function bubble(who, text, time, old) {
+  const me = who === '윤호';
+  const b = el('div', 'bb' + (me ? ' me' : '') + (old ? ' old' : ''));
+  b.innerHTML = `${me ? '' : `<span class="av" style="--c:${colorOf(who)}">${esc(initial(who))}</span>`}<div class="bw">${me ? '' : `<span class="bn">${esc(who)}</span>`}<div class="row"><div class="bt"></div><span class="tm">${time}</span></div></div>`;
+  if (old) $('.bt', b).textContent = text;
+  return b;
+}
+async function chatLine(step) {
+  const me = step.who === '윤호';
+  const who = me ? (step.to || S.chatWho || '저장 안 된 번호') : step.who;
+  const key = step.app + ':' + who;
+  const cur = S.cur;
+  if (S.mode !== 'chat' || !cur || cur.dataset.key !== key) {
+    if (S.mode === 'memo' || S.mode === 'card') await slideHome(step.app);
+    swap(chatScreen(step.app, who), 'up');
+    S.mode = 'chat'; S.chatWho = who; S.chatApp = step.app;
+    await wait(250);
+  }
+  const scr = S.cur, list = $('.bubbles', scr), body = $('.ab-body', scr);
+  const time = fmtTime(S.date);
+  if (me) {
+    const inp = $('.ib-in', scr);
+    await typeInto(inp, step.text, 34);
+    await wait(180); inp.textContent = '';
+  } else {
+    const dots = el('div', 'bb typing', `<span class="av" style="--c:${colorOf(who)}">${esc(initial(who))}</span><div class="bw"><div class="row"><div class="bt"><i></i><i></i><i></i></div></div></div>`);
+    list.appendChild(dots); scrollEnd(body);
+    await wait(S.skipType ? 0 : 650); dots.remove();
+  }
+  const b = bubble(step.who === '윤호' ? '윤호' : who, step.text, time);
+  $('.bt', b).textContent = step.text;
+  list.appendChild(b); scrollEnd(body);
+  (S.chats[key] = S.chats[key] || []).push({ who: me ? '윤호' : who, text: step.text, time });
+  await pause(step.text);
+}
+async function slideHome(app) {
+  // 홈으로 나갔다가 앱 아이콘을 누르는 짧은 연출
+  if (S.skipType) return;
+  const h = swap(homeScreen(app), 'down'); S.mode = 'home';
+  await wait(420);
+  const c = $(`.app-cell[data-app="${CSS.escape(app)}"]`, h); if (c) c.classList.add('tap');
+  await wait(260);
+}
+
+/* ───────── 통화 ───────── */
+function callScreen(who, out) {
+  const n = el('div', 'app call');
+  n.innerHTML = `
+    <div class="cl-top"><span class="av big" style="--c:${colorOf(who)}">${esc(initial(who))}</span><h3>${esc(who)}</h3><p class="cl-st">${out ? '거는 중…' : '휴대전화'}</p></div>
+    <div class="caps"></div>
+    <div class="cl-pad"><span>${ico('mic', 22)}<small>소리 끔</small></span><span>${ico('keypad', 22)}<small>키패드</small></span><span>${ico('speaker', 22)}<small>스피커</small></span></div>
+    <div class="cl-btns">${out ? '' : `<button class="cb no">${ico('end', 26)}</button>`}<button class="cb ${out ? 'no' : 'yes'}">${ico(out ? 'end' : 'phone', 26)}</button></div>`;
+  return n;
+}
+async function startCall(step) {
+  const n = swap(callScreen(step.who, step.out), 'up');
+  S.mode = 'call'; S.call = { n, t0: 0, timer: null };
+  phone.classList.add('ringing');
+  if (!step.out) {
+    // 받기 버튼 또는 화면 탭
+    await new Promise(r => {
+      const go = () => { r(); };
+      $('.cb.yes', n).addEventListener('click', go, { once: true });
+      $('.cb.no', n).addEventListener('click', go, { once: true });
+      resolveTap = go; S.waiting = true; autoKick(1400);
+    });
+    S.waiting = false; resolveTap = null;
+  } else await wait(S.skipType ? 0 : 1400);
+  phone.classList.remove('ringing');
+  n.classList.add('live');
+  $('.cl-btns', n).innerHTML = `<button class="cb no">${ico('end', 26)}</button>`;
+  let s = 0; const st = $('.cl-st', n); st.textContent = '00:00';
+  S.call.timer = setInterval(() => { s++; st.textContent = `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+}
+async function callLine(step) {
+  const n = S.call.n, caps = $('.caps', n);
+  const me = step.who === '윤호';
+  const c = el('div', 'cap ' + step.t + (me ? ' me' : ''));
+  c.innerHTML = step.t === 'say' ? `<b style="--c:${colorOf(step.who)}">${esc(step.who)}</b><span></span>` : '<span></span>';
+  caps.appendChild(c);
+  while (caps.children.length > 4) caps.firstElementChild.remove();
+  await typeInto($('span', c), step.text);
+  await pause(step.text);
+}
+async function endCall() {
+  if (!S.call) return;
+  clearInterval(S.call.timer);
+  const n = S.call.n; $('.cl-st', n).textContent = '통화 종료'; n.classList.add('ended');
+  S.call = null;
+  await wait(S.skipType ? 0 : 900);
+  S.mode = 'none';
+}
+
+/* ───────── 앱 화면 카드 ───────── */
+async function showCard(step) {
+  const a = APP[step.app] || APP['메모'];
+  await slideHome(step.app);
+  const n = el('div', `app card card-${a.ic}`);
+  const lines = (step.body || '').split(' ; ');
+  n.innerHTML = `
+    <header class="ah tinted" style="--a:${a.c[0]};--b:${a.c[1]};color:${a.fg || '#fff'}"><span class="ab">${ico('back', 20)}</span><span class="at"><b>${esc(step.app)}</b></span><span class="ar">${appIcon(a, 26)}</span></header>
+    <div class="ab-body"><div class="cd"><h3>${esc(step.title || '')}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`;
+  swap(n, 'up'); S.mode = 'card';
+  await wait(250);
+  await pause(step.body);
+}
+async function removeApp(step) {
+  const h = swap(homeScreen(step.app), 'down'); S.mode = 'home';
+  await wait(500);
+  h.classList.add('jiggle');
+  await wait(900);
+  const c = $(`.app-cell[data-app="${CSS.escape(step.app)}"]`, h);
+  if (c) c.classList.add('gone');
+  S.removed.add(step.app);
+  await wait(700);
+  h.classList.remove('jiggle');
+  await pause('');
+}
+
+/* ───────── 알림 ───────── */
+async function notify(step) {
+  const a = APP[step.app] || APP['메모'];
+  banner.innerHTML = `<div class="nh">${appIcon(a, 20)}<b>${esc(step.app)}</b><span>지금</span></div><div class="nb"><p>${esc(step.text)}</p></div>`;
+  banner.className = 'noti show';
+  await pause(step.text);
+  banner.className = 'noti';
+}
+
+/* ───────── 선택지 ───────── */
+function choose(step) {
+  return new Promise(res => {
+    const inChat = S.mode === 'chat';
+    const sh = el('div', 'sheet' + (inChat ? ' chips' : ''));
+    sh.innerHTML = `<div class="sq">${esc(step.q)}</div>${step.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.label)}</button>`).join('')}`;
+    screen.appendChild(sh);
+    sh.addEventListener('mousedown', e => e.preventDefault());
+    requestAnimationFrame(() => sh.classList.add('show'));
+    sh.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b) return;
+      sh.classList.remove('show'); setTimeout(() => sh.remove(), 260);
+      res(step.opts[+b.dataset.i]);
+    });
+    if (S.auto) setTimeout(() => sh.isConnected && sh.querySelector('.opt').click(), 2200);
+  });
+}
+
+/* ───────── 장면 / 암전 ───────── */
+async function scene(step) {
+  if (S.call) await endCall();
+  S.date = makeDate(step); setClock(S.date);
+  S.sceneNo++;
+  save({ cur: { ch: S.ch.id, i: S.i - 1 } });
+  const n = swap(lockScreen({ d: S.date, card: { app: '지도', title: step.place, body: `${S.date.y}년 · ${BG[step.bg] ? BG[step.bg][2] : ''}` } }), 'fade');
+  S.mode = 'lock';
+  autoKick(1600);
+  await waitTap();
+  n.classList.add('unlock');
+  await wait(260);
+  swap(openNote(step), 'up'); S.mode = 'memo';
+  await wait(300);
+}
+async function fade() {
+  shade.classList.add('on');
+  await wait(S.skipType ? 0 : 750);
+  if (S.note) { const f = $('.feed', S.note); f && f.appendChild(el('div', 'gap', '<i></i><i></i><i></i>')); }
+  if (S.call) await endCall();
+  if (S.mode !== 'memo' && S.note) { S.mode = 'none'; ensureMemo(); }
+  shade.classList.remove('on');
+  await wait(350);
+}
+
+/* ───────── 실행기 ───────── */
+async function step(s) {
+  switch (s.t) {
+    case 'scene': return scene(s);
+    case 'rain': return setRain(s.on);
+    case 'fade': return fade();
+    case 'msg': return chatLine(s);
+    case 'call': return startCall(s);
+    case 'hang': return endCall();
+    case 'noti': return notify(s);
+    case 'card': return showCard(s);
+    case 'remove': return removeApp(s);
+    case 'choice': { const o = await choose(s); S.queue.unshift(...o.steps); return; }
+    default:
+      if (S.mode === 'call') return callLine(s);
+      if (S.mode !== 'memo' && S.note) { S.mode = 'none'; ensureMemo(); await wait(260); }
+      return memoLine(s);
+  }
+}
+let runId = 0;
+async function run(ch, from = 0) {
+  const my = ++runId;
+  S.ch = ch; S.steps = ch.steps || (ch.steps = parse(ch.script)); S.i = from; S.queue = [];
+  S.chats = {}; S.note = null; S.mode = 'none'; S.call = null; S.removed = new Set(); S.chatWho = null;
+  S.sceneCount = S.steps.filter(x => x.t === 'scene').length;
+  S.sceneNo = S.steps.slice(0, from).filter(x => x.t === 'scene').length;
+  // 이어하기면 비/앱 삭제 상태를 앞에서부터 맞춘다
+  let rain = false; S.steps.slice(0, from).forEach(x => { if (x.t === 'rain') rain = x.on; if (x.t === 'remove') S.removed.add(x.app); });
+  setRain(rain);
+  setEra(YEARS[ch.id]);
+  $('#ctrl').hidden = false;
+  if (from === 0) await chapterOpen(ch);
+  if (my !== runId) return;
+  while (my === runId) {
+    let s;
+    if (S.queue.length) s = S.queue.shift();
+    else if (S.i < S.steps.length) s = S.steps[S.i++];
+    else break;
+    if (s.t === 'scene' && s.date) { const y = +s.date.split('.')[0]; if (y && y !== S.year) setEra(y); }
+    await step(s);
+  }
+  if (my === runId) await chapterEnd(ch);
+}
+
+async function chapterOpen(ch) {
+  const y = YEARS[ch.id], [m0] = MONTHS[ch.id];
+  const d = { y, mo: m0, day: 1, h: 7, m: 0 }; d.wd = WD[new Date(y, m0 - 1, 1).getDay()];
+  S.date = d; setClock(d); setRain(false);
+  const lk = swap(lockScreen({ d, big: ch.title, sub: `${ch.id}장 · ${y}`, hint: S.era === 'classic' ? '밀어서 잠금해제' : '탭해서 시작' }), 'fade');
+  S.mode = 'lock';
+  autoKick(2000);
+  await waitTap();
+  lk.classList.add('unlock'); await wait(250);
+  const h = swap(homeScreen('메모'), 'up'); S.mode = 'home';
+  const tip = el('div', 'tip', `${y}년의 휴대폰`); h.appendChild(tip);
+  autoKick(1800);
+  await waitTap();
+  const c = $('.app-cell[data-app="메모"]', h); if (c) c.classList.add('tap');
+  await wait(300);
+}
+async function chapterEnd(ch) {
+  if (S.call) await endCall();
+  setRain(false);
+  const s = load(); const next = ch.id + 1;
+  save({ unlocked: Math.max(s.unlocked || 1, Math.min(next, CHAPTERS.length)), cur: next <= CHAPTERS.length ? { ch: next, i: 0 } : null, done: next > CHAPTERS.length ? true : s.done });
+  const last = next > CHAPTERS.length;
+  const n = el('div', 'endcard');
+  n.style.background = WALL[S.era];
+  n.innerHTML = `<div class="ec-in"><small>${ch.id}장</small><h2>${esc(ch.title)}</h2><p>${last ? '집으로 돌아왔다.' : '끝'}</p>
+    ${last ? '<div class="credit"><span>정윤호의 휴대폰 · 2015 — 2026</span></div>' : ''}
+    <div class="ec-btns">${last ? '<button class="pill" data-go="title">처음 화면으로</button>' : `<button class="pill" data-go="next">${next}장 · ${esc(CHAPTERS[next - 1].title)}</button><button class="pill ghost" data-go="list">챕터 목록</button>`}</div></div>`;
+  swap(n, 'fade'); S.mode = 'end'; S.auto = false; syncAuto();
+  n.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const g = b.dataset.go;
+    if (g === 'next') run(CHAPTERS[next - 1]);
+    else if (g === 'list') chapterList();
+    else title();
+  });
+}
+
+/* ───────── 타이틀 / 챕터 목록 ───────── */
+function title() {
+  runId++; S.auto = false; syncAuto(); setRain(false);
+  $('#ctrl').hidden = true;
+  setEra(2026);
+  const now = new Date(); const d = { y: 2026, mo: 12, day: 18, h: now.getHours(), m: now.getMinutes(), wd: WD[new Date(2026, 11, 18).getDay()] };
+  setClock(d);
+  const s = load();
+  const n = el('div', 'title');
+  n.style.background = WALL.island;
+  n.innerHTML = `
+    <div class="lk-top"><div class="lk-icon">${ico('lock', 14)}</div><div class="lk-date">${d.mo}월 ${d.day}일 ${d.wd}요일</div><div class="lk-time">${fmtTime(d)}</div></div>
+    <div class="tt"><small>정윤호의 휴대폰</small><h1>안식처</h1><p>2015 — 2026</p></div>
+    <div class="tb">
+      ${s.cur ? `<button class="pill" data-go="cont">이어하기 · ${s.cur.ch}장 ${esc(CHAPTERS[s.cur.ch - 1].title)}</button>` : ''}
+      <button class="pill ${s.cur ? 'ghost' : ''}" data-go="new">처음부터</button>
+      <button class="pill ghost" data-go="list">챕터</button>
+    </div>
+    <div class="t-note">화면을 탭하면 이야기가 넘어갑니다</div>`;
+  swap(n, 'fade'); S.mode = 'title';
+  n.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const g = b.dataset.go;
+    if (g === 'cont') { const c = load().cur; run(CHAPTERS[c.ch - 1], c.i); }
+    else if (g === 'new') run(CHAPTERS[0]);
+    else chapterList();
+  });
+}
+function chapterList() {
+  runId++; S.auto = false; syncAuto(); setRain(false); if (S.call) { clearInterval(S.call.timer); S.call = null; }
+  $('#ctrl').hidden = true;
+  setEra(2026);
+  const s = load(), un = s.unlocked || 1;
+  const n = el('div', 'app album');
+  n.innerHTML = `
+    <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}<span>뒤로</span></span><span class="at"><b>앨범</b></span><span class="ar"></span></header>
+    <div class="ab-body"><h2 class="al-h">윤호의 시간</h2><p class="al-s">${un} / ${CHAPTERS.length} 열림</p>
+      <div class="al-grid">${CHAPTERS.map(c => {
+        const y = YEARS[c.id], b = BG[c.mood] || BG[{ apt: 'apt', motel: 'motel', warm: 'loft', stage: 'stage', cool: 'izakaya', grey: 'funeral', cold: 'store', home: 'cold' }[c.mood]] || BG.room;
+        const lock = c.id > un;
+        return `<button class="al-it${lock ? ' locked' : ''}" data-ch="${c.id}" ${lock ? 'disabled' : ''} style="--a:${b[0]};--b:${b[1]}">
+          <span class="al-y">${y}</span><span class="al-n">${c.id}장</span><b>${esc(c.title)}</b>${lock ? `<span class="al-l">${ico('lock', 16)}</span>` : ''}</button>`;
+      }).join('')}</div></div>`;
+  swap(n, 'up'); S.mode = 'list';
+  n.addEventListener('click', e => {
+    if (e.target.closest('[data-go="back"]')) return title();
+    const b = e.target.closest('[data-ch]'); if (!b || b.disabled) return;
+    run(CHAPTERS[+b.dataset.ch - 1]);
+  });
+}
+
+/* ───────── 바깥 버튼 ───────── */
+function syncAuto() { const b = $('#bAuto'); b.classList.toggle('on', S.auto); b.innerHTML = ico(S.auto ? 'pause' : 'auto', 18) + `<span>${S.auto ? '멈춤' : '자동'}</span>`; }
+$('#bAuto').addEventListener('click', () => { S.auto = !S.auto; syncAuto(); if (S.auto) autoKick(300); });
+$('#bList').addEventListener('click', () => chapterList());
+$('#bHome').addEventListener('click', () => title());
+$('#homeBtn').addEventListener('click', () => { /* 실제 홈 버튼: 화면 탭과 같게 */ screen.click(); });
+
+/* ───────── 크기 맞추기 ───────── */
+function fit() {
+  const W = 430, H = 900, ctrl = 64;
+  const s = Math.min(1, (innerWidth - 16) / W, (innerHeight - ctrl - 16) / H);
+  document.documentElement.style.setProperty('--k', s.toFixed(4));
+}
+addEventListener('resize', fit); fit();
+buildRain();
+syncAuto();
+
+// 테스트용
+window.__game = { S, run, title, chapterList, parse };
+title();
+})();
