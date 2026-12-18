@@ -173,6 +173,7 @@ function parse(src) {
 }
 
 /* ───────── 저장 ───────── */
+const X = { on: false };
 const KEY = 'ansikcheo.save.v2';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = d => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...d })); } catch {} };
@@ -197,9 +198,10 @@ function setEra(year) {
 function fmtTime(d) { return `${d.h}:${String(d.m).padStart(2, '0')}`; }
 function setClock(d) { sbTime.textContent = S.era === 'classic' ? `오후 ${((d.h + 11) % 12) + 1}:${String(d.m).padStart(2, '0')}`.replace('오후', d.h < 12 ? '오전' : '오후') : fmtTime(d); }
 
-function makeDate(step) {
-  const ch = S.ch.id, [m0, m1] = MONTHS[ch];
-  let y = YEARS[ch], mo = Math.round(m0 + (m1 - m0) * (S.sceneNo / Math.max(1, S.sceneCount - 1)));
+function makeDate(step) { return dateFor(S.ch.id, step, S.sceneNo, S.sceneCount); }
+function dateFor(ch, step, no, count) {
+  const [m0, m1] = MONTHS[ch];
+  let y = YEARS[ch], mo = Math.round(m0 + (m1 - m0) * (no / Math.max(1, count - 1)));
   if (step.date) { const p = step.date.split('.').map(Number); if (p[0]) y = p[0]; if (p[1]) mo = p[1]; }
   const seed = [...(step.place || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
   const day = 1 + (seed % 27);
@@ -214,7 +216,7 @@ function swap(node, dir = 'up') {
   const olds = [...view.children].filter(c => c !== node && !c.classList.contains('out'));
   node.classList.add('scr', 'in-' + dir);
   view.appendChild(node);
-  screen.dataset.sb = /\b(lock|home|title|call|endcard)\b/.test(node.className) ? 'light' : 'dark';
+  screen.dataset.sb = /\b(lock|home|title|call|endcard|camapp|music|game|clockapp|weather)\b/.test(node.className) ? 'light' : 'dark';
   olds.forEach(old => { old.classList.add('out'); setTimeout(() => { if (old.classList.contains('out')) old.remove(); }, 320); });
   S.cur = node;
   return node;
@@ -238,7 +240,7 @@ const scrollEnd = n => { n.scrollTop = n.scrollHeight; requestAnimationFrame(() 
 let resolveTap = null;
 function waitTap() { S.waiting = true; return new Promise(r => (resolveTap = r)); }
 screen.addEventListener('click', e => {
-  if (e.target.closest('button, a, .opt, .ic-btn, input')) return;
+  if (X.on || e.target.closest('button, a, .opt, .ic-btn, input, textarea, [data-x]')) return;
   if (finishType()) return;
   if (S.waiting && resolveTap) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
 });
@@ -248,7 +250,7 @@ function autoKick(ms) {
   if (!S.auto) return;
   autoTimer = setTimeout(() => {
     if (S.typing) return autoKick(400);
-    if (S.waiting && resolveTap && !$('.sheet', screen)) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
+    if (S.waiting && resolveTap && !X.on && !$('.sheet', screen)) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
   }, ms);
 }
 async function pause(text) {
@@ -482,7 +484,7 @@ async function showCard(step) {
     <div class="ab-body"><div class="cd"><h3>${esc(step.title || '')}</h3>${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div></div>`;
   swap(n, 'up'); S.mode = 'card';
   await wait(250);
-  if (SNS[step.app] && aiCfg().key) snsComments(n, step);
+  if (SNS[step.app] && aiCfg().key) snsComments($('.ab-body', n), step);
   await pause(step.body);
 }
 async function removeApp(step) {
@@ -528,7 +530,7 @@ function choose(step) {
 /* ───────── 장면 / 암전 ───────── */
 async function scene(step) {
   if (S.call) await endCall();
-  S.date = makeDate(step); setClock(S.date);
+  S.date = makeDate(step); setClock(S.date); S.bg = step.bg; S.place = step.place;
   S.sceneNo++;
   save({ cur: { ch: S.ch.id, i: S.i - 1 } });
   const n = swap(lockScreen({ d: S.date, card: { app: '지도', title: step.place, body: `${S.date.y}년 · ${BG[step.bg] ? BG[step.bg][2] : ''}` } }), 'fade');
@@ -571,7 +573,7 @@ async function step(s) {
 }
 let runId = 0;
 async function run(ch, from = 0) {
-  const my = ++runId;
+  const my = ++runId; X.on = false; stopMusic();
   S.ch = ch; S.steps = ch.steps || (ch.steps = parse(ch.script)); S.i = from; S.queue = [];
   S.chats = {}; S.note = null; S.mode = 'none'; S.call = null; S.removed = new Set(); S.chatWho = null;
   S.sceneCount = S.steps.filter(x => x.t === 'scene').length;
@@ -633,6 +635,7 @@ async function chapterEnd(ch) {
 
 /* ───────── 타이틀 / 챕터 목록 ───────── */
 function title() {
+  X.on = false; stopMusic();
   runId++; S.auto = false; syncAuto(); setRain(false);
   $('#ctrl').hidden = true;
   setEra(2026);
@@ -648,6 +651,7 @@ function title() {
       ${s.cur ? `<button class="pill" data-go="cont">이어하기 · ${s.cur.ch}장 ${esc(CHAPTERS[s.cur.ch - 1].title)}</button>` : ''}
       <button class="pill ${s.cur ? 'ghost' : ''}" data-go="new">처음부터</button>
       <button class="pill ghost" data-go="list">챕터</button>
+      <button class="pill ghost" data-go="phone">폰 둘러보기</button>
       <div class="tb-row"><button class="pill ghost" data-go="talk">${ico('talk', 18)}톡</button><button class="pill ghost" data-go="ai">${ico('ai', 18)}AI 설정</button></div>
     </div>
     <div class="t-note">화면을 탭하면 이야기가 넘어갑니다</div>`;
@@ -658,11 +662,13 @@ function title() {
     if (g === 'cont') { const c = load().cur; run(CHAPTERS[c.ch - 1], c.i); }
     else if (g === 'new') run(CHAPTERS[0]);
     else if (g === 'talk') talkList();
+    else if (g === 'phone') enterPhone('title');
     else if (g === 'ai') aiSettings();
     else chapterList();
   });
 }
 function chapterList() {
+  X.on = false; stopMusic();
   runId++; S.auto = false; syncAuto(); setRain(false); if (S.call) { clearInterval(S.call.timer); S.call = null; }
   $('#ctrl').hidden = true;
   setEra(2026);
@@ -729,8 +735,8 @@ async function gemini(system, contents, maxTok = 160) {
 const aiErr = e => /API key|API_KEY|permission|403|401/i.test(e.message) ? '키가 올바르지 않아요' : /quota|429|exhaust/i.test(e.message) ? '무료 사용량을 다 썼어요. 잠시 뒤에 다시' : e.message;
 
 /* AI 설정 화면 */
-function aiSettings() {
-  runId++; $('#ctrl').hidden = true; setEra(2026); setRain(false);
+function aiSettings(back) {
+  if (!back) { runId++; $('#ctrl').hidden = true; setEra(2026); setRain(false); }
   const c = aiCfg();
   const n = el('div', 'app settings');
   n.innerHTML = `
@@ -750,7 +756,7 @@ function aiSettings() {
   n.addEventListener('click', async e => {
     const b = e.target.closest('[data-go]'); if (!b) return;
     const g = b.dataset.go;
-    if (g === 'back') return title();
+    if (g === 'back') return (back || title)();
     if (g === 'del') { aiSet({}); $('#aiKey', n).value = ''; msg.textContent = '키를 지웠어요.'; return; }
     const key = $('#aiKey', n).value.trim(), model = $('#aiModel', n).value.trim();
     if (!key) { msg.textContent = '키를 넣어 주세요.'; return; }
@@ -793,9 +799,8 @@ function talkList() {
 }
 
 /* 톡: 대화방 */
-function talkRoom(p) {
-  setEra(p.year);
-  const d = { y: p.year, mo: 6, day: 12, h: 22, m: 10, wd: '' }; setClock(d);
+function talkRoom(p, back, pre) {
+  if (!back) { setEra(p.year); setClock({ y: p.year, mo: 6, day: 12, h: 22, m: 10 }); }
   const n = el('div', 'app chat freechat');
   n.innerHTML = `
     <header class="ah"><span class="ab" data-go="back">${ico('back', 20)}</span><span class="at"><b>${esc(p.id)}</b><small>${p.year}년</small></span><span class="ar" data-go="clear" title="대화 지우기">${ico('list', 20)}</span></header>
@@ -805,8 +810,9 @@ function talkRoom(p) {
   const list = $('.bubbles', n), body = $('.ab-body', n), inp = $('.ib-field', n), form = $('.ib', n);
   const all = talkLoad(); let h = all[p.id] || [];
   const put = (who, text) => { const b = bubble(who, text, '', true); list.appendChild(b); scrollEnd(body); };
+  if (pre && pre.length) { pre.forEach(m => put(m.me ? '윤호' : p.id, m.text)); list.appendChild(el('div', 'sys', '여기부터는 직접 보내는 메시지')); }
   h.forEach(m => put(m.me ? '윤호' : p.id, m.text));
-  if (!h.length) list.appendChild(el('div', 'sys', aiCfg().key ? `${esc(p.id)}에게 먼저 말을 걸어 보세요.` : 'AI 설정에서 키를 넣어야 답장이 와요.'));
+  if (!h.length && !(pre && pre.length)) list.appendChild(el('div', 'sys', aiCfg().key ? `${esc(p.id)}에게 먼저 말을 걸어 보세요.` : 'AI 설정에서 키를 넣어야 답장이 와요.'));
   let busy = false;
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -831,7 +837,7 @@ function talkRoom(p) {
   });
   n.addEventListener('click', e => {
     const b = e.target.closest('[data-go]'); if (!b) return;
-    if (b.dataset.go === 'back') return talkList();
+    if (b.dataset.go === 'back') return (back || talkList)();
     if (b.dataset.go === 'clear' && confirm(`${p.id}와의 대화를 지울까요?`)) { h = []; all[p.id] = []; talkSave(all); list.innerHTML = ''; }
   });
 }
@@ -840,7 +846,7 @@ function talkRoom(p) {
 const SNS = { '스냅': '사진 SNS', '팬플': '팬 커뮤니티', '카카오스토리': '카카오스토리(엄마·이모 또래 어른들 말투, 친척·지인)', '페이스북': '페이스북(고등학생들 말투, 친구 태그)' };
 async function snsComments(card, step) {
   const box = el('div', 'cmts', `<div class="cm-h">댓글</div><div class="cm-l"><div class="cm load"><i></i><i></i><i></i></div></div>`);
-  $('.ab-body', card).appendChild(box);
+  card.appendChild(box);
   const key = 'ansikcheo.cm.' + step.app + '|' + step.title + '|' + step.body;
   let lines = null;
   try { lines = JSON.parse(localStorage.getItem(key)); } catch {}
@@ -858,12 +864,361 @@ async function snsComments(card, step) {
   $('.cm-l', box).innerHTML = lines.map(([a, b]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0] || '?')}</span><p><b>${esc(a)}</b>${esc(b)}</p></div>`).join('');
 }
 
+/* ───────── 폰 둘러보기 (직접 만져보는 앱들) ───────── */
+const STORY_MODES = new Set(['memo', 'chat', 'card', 'lock']);
+const fmtD = d => `${d.y}년 ${d.mo}월 ${d.day}일`;
+const lsGet = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function toast(t) {
+  const n = el('div', 'toast', esc(t)); screen.appendChild(n);
+  setTimeout(() => n.classList.add('show'), 10);
+  setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 1900);
+}
+
+function homePress() {
+  if (X.on) return xHome();
+  if (['title', 'list', 'end'].includes(S.mode)) return enterPhone('title');
+  if (STORY_MODES.has(S.mode) && S.waiting && !$('.sheet', screen)) return enterPhone('story');
+  toast('이 장면이 끝나면 홈으로 갈 수 있어요');
+}
+function enterPhone(from) {
+  X.from = from; X.on = true;
+  if (from === 'story') { X.back = S.cur; X.mode = S.mode; X.year = S.year; X.date = S.date; clearTimeout(autoTimer); }
+  else {
+    runId++; S.ch = null; setRain(false);
+    const D = phoneData();
+    X.year = D.year; X.date = D.last || { y: D.year, mo: 3, day: 2, h: 9, m: 41 };
+    $('#ctrl').hidden = false;
+  }
+  xHome();
+}
+function leavePhone() {
+  X.on = false; stopMusic();
+  if (X.from === 'story') {
+    setEra(X.year); setClock(X.date);
+    const n = X.back; n.classList.remove('out', 'in-up', 'in-down', 'in-right', 'in-fade');
+    swap(n, 'up'); S.mode = X.mode;
+    if (S.auto) autoKick(900);
+  } else title();
+}
+
+// 지금까지 이야기에서 휴대폰에 쌓인 것들
+function phoneData() {
+  const sv = load(), inStory = X.from === 'story' && S.ch;
+  const last = inStory ? S.ch.id : (sv.done ? CHAPTERS.length : (sv.unlocked || 1) - 1);
+  const D = { scenes: [], chats: {}, calls: [], posts: {}, year: YEARS[Math.max(1, last)], last: null };
+  for (const c of CHAPTERS) {
+    if (c.id > last) break;
+    const st = c.steps || (c.steps = parse(c.script));
+    const end = inStory && c.id === S.ch.id ? S.i : st.length;
+    const count = st.filter(x => x.t === 'scene').length;
+    let no = 0, cur = null, d = { y: YEARS[c.id], mo: MONTHS[c.id][0], day: 1, h: 12, m: 0 };
+    const lastWho = {};
+    for (let k = 0; k < end; k++) {
+      const x = st[k];
+      if (x.t === 'scene') { d = dateFor(c.id, x, no++, count); cur = { ch: c.id, place: x.place, bg: x.bg, d, lines: [] }; D.scenes.push(cur); D.last = d; }
+      else if (x.t === 'say' || x.t === 'narr' || x.t === 'think') { if (cur) cur.lines.push(x); }
+      else if (x.t === 'msg') {
+        const me = x.who === '윤호', who = me ? (x.to || lastWho[x.app] || '저장 안 된 번호') : x.who;
+        lastWho[x.app] = who;
+        const key = x.app + '|' + who;
+        (D.chats[key] = D.chats[key] || { key, app: x.app, who, list: [] }).list.push({ me, text: x.text, d });
+      }
+      else if (x.t === 'call') D.calls.push({ who: x.who, out: x.out, d });
+      else if (x.t === 'card') (D.posts[x.app] = D.posts[x.app] || []).push({ ...x, d });
+    }
+  }
+  if (inStory) D.year = S.year;
+  return D;
+}
+
+function xHome() {
+  X.on = true;
+  setEra(X.year); setClock(X.date);
+  const h = homeScreen(X.from === 'story' ? '메모' : null);
+  h.classList.add('live');
+  h.appendChild(el('button', 'x-back', X.from === 'story' ? `${ico('memo', 16)}<span>이야기 계속</span>` : `${ico('back', 16)}<span>처음 화면</span>`));
+  swap(h, 'down'); S.mode = 'xhome';
+  h.addEventListener('click', e => {
+    if (e.target.closest('.x-back')) return leavePhone();
+    const c = e.target.closest('.app-cell'); if (!c) return;
+    if (c.classList.contains('dead')) return toast('서비스가 끝난 앱이에요');
+    c.classList.add('tap'); setTimeout(() => openApp(c.dataset.app), 150);
+  });
+}
+function openApp(id) {
+  const D = phoneData();
+  const f = APPX[id];
+  if (f) return f(D);
+  if (D.posts[id]) return xPosts(D, id);
+  xEmpty(id);
+}
+function xApp(name, inner, cls, opt = {}) {
+  const a = APP[name] || {};
+  const n = el('div', 'app xapp ' + (cls || ''));
+  n.style.setProperty('--tint', (a.c && a.c[1]) || '#2f7fe8');
+  n.innerHTML = `<header class="ah"><span class="ab" data-x="home">${ico('back', 20)}<span>${esc(opt.backLabel || '홈')}</span></span><span class="at"><b>${esc(opt.title || name)}</b></span><span class="ar">${opt.right || ''}</span></header><div class="ab-body">${inner}</div>`;
+  swap(n, 'up'); S.mode = 'xapp';
+  n.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    if (b.dataset.x === 'home') return (opt.back || xHome)();
+    opt.on && opt.on(b.dataset.x, b, e);
+  });
+  n.addEventListener('submit', e => { e.preventDefault(); opt.submit && opt.submit(e.target); });
+  return n;
+}
+const empty = t => `<div class="x-empty">${ico('grid', 28)}<p>${esc(t)}</p></div>`;
+function xEmpty(id) {
+  const a = APP[id] || APP['설정'];
+  xApp(id, `<div class="x-empty">${appIcon(a, 72)}<p>${esc(id)}</p><small>${X.year}년의 ${esc(id)}에는 아직 아무것도 없어요.</small></div>`);
+}
+
+/* 사진 */
+const thumb = (bg, cls = 'th') => { const b = BG[bg] || BG.room; return `<div class="${cls}" style="--a:${b[0]};--b:${b[1]}">${art(bg)}</div>`; };
+function xPhotos(D) {
+  const items = [...D.scenes.map(s => ({ bg: s.bg, place: s.place, d: s.d })), ...lsGet('ansikcheo.shots', []).map(s => ({ ...s, shot: 1 }))]
+    .sort((a, b) => (a.d.y - b.d.y) || (a.d.mo - b.d.mo));
+  const years = [...new Set(items.map(i => i.d.y))];
+  const html = items.length ? years.map(y => `<h3 class="ph-y">${y}년</h3><div class="ph-grid">${items.map((it, i) => it.d.y !== y ? '' :
+    `<button class="ph-it" data-x="v" data-i="${i}">${thumb(it.bg)}${it.shot ? `<span class="ph-cam">${ico('camera', 12)}</span>` : ''}</button>`).join('')}</div>`).join('')
+    + `<p class="ph-n">사진 ${items.length}장</p>` : empty('아직 사진이 없어요');
+  xApp('사진', html, 'photos', { title: '보관함', on: (x, b) => {
+    const it = items[+b.dataset.i]; if (!it) return;
+    xApp('사진', `<div class="pv">${thumb(it.bg, 'th big')}<h3>${esc(it.place)}</h3><p>${fmtD(it.d)}${it.shot ? ' · 직접 찍음' : ''}</p></div>`, 'photos', { backLabel: '보관함', title: '', back: () => xPhotos(phoneData()) });
+  } });
+}
+
+/* 메시지 · 톡 */
+const PERSONA_OF = { '성화 형': '성화', '박성화': '성화', '홍중이 형': '홍중', '최산': '산' };
+function personaFor(name) {
+  const p = (window.PERSONAS || []).find(x => x.id === (PERSONA_OF[name] || name));
+  if (!p) return null;
+  return (opened(p) || (X.from === 'story' && S.ch && S.ch.id >= p.ch)) ? p : null;
+}
+function xChats(D, app) {
+  const rows = Object.values(D.chats).filter(c => c.app === app).reverse();
+  if (app === '톡') (window.PERSONAS || []).forEach(p => {
+    const ok = personaFor(p.id); if (!ok || rows.some(r => (PERSONA_OF[r.who] || r.who) === p.id)) return;
+    rows.push({ key: 'p|' + p.id, app, who: p.id, list: [], persona: p });
+  });
+  const html = rows.length ? rows.map((r, i) => {
+    const last = r.list[r.list.length - 1], p = r.persona || (app === '톡' && personaFor(r.who));
+    return `<button class="row-it" data-x="o" data-i="${i}"><span class="av" style="--c:${colorOf(r.who)}">${esc(initial(r.who))}</span>
+      <span class="rt"><b>${esc(r.who)}</b><small>${esc(last ? last.text : (p ? p.status : ''))}</small></span>
+      <span class="rr">${last ? `${last.d.mo}월 ${last.d.day}일` : ''}${p ? `<em>대화 가능</em>` : ''}</span></button>`;
+  }).join('') : empty('아직 대화가 없어요');
+  xApp(app, html, 'chats', { title: app === '톡' ? '채팅' : '메시지', on: (x, b) => {
+    const r = rows[+b.dataset.i]; if (!r) return;
+    const back = () => xChats(phoneData(), app);
+    const p = r.persona || (app === '톡' && personaFor(r.who));
+    if (p) return talkRoom(p, back, r.list.map(m => ({ me: m.me, text: m.text })));
+    xThread(r, back);
+  } });
+}
+function xThread(r, back) {
+  const a = APP[r.app] || APP['톡'];
+  const n = el('div', `app chat chat-${a.ic}`);
+  n.innerHTML = `<header class="ah"><span class="ab" data-x="b">${ico('back', 20)}</span><span class="at"><b>${esc(r.who)}</b><small>${esc(r.app)}</small></span><span class="ar"></span></header>
+    <div class="ab-body"><div class="bubbles"></div></div><div class="ib"><div class="ib-in ro">이 대화에는 답장할 수 없어요</div></div>`;
+  const list = $('.bubbles', n); let day = '';
+  r.list.forEach(m => { const t = fmtD(m.d); if (t !== day) { day = t; list.appendChild(el('div', 'day', t)); } list.appendChild(bubble(m.me ? '윤호' : r.who, m.text, fmtTime(m.d), true)); });
+  swap(n, 'up'); S.mode = 'xapp'; scrollEnd($('.ab-body', n));
+  n.addEventListener('click', e => { if (e.target.closest('[data-x=b]')) back(); });
+}
+
+/* 전화 */
+function xPhone(D, tab = 'recent') {
+  const names = [...new Set([...D.calls.map(c => c.who), ...Object.values(D.chats).map(c => c.who)])].filter(n => !/번호/.test(n)).sort((a, b) => a.localeCompare(b, 'ko'));
+  const recent = D.calls.slice().reverse().map(c => `<div class="row-it"><span class="ci ${c.out ? 'out' : 'in'}">${ico('phone', 16)}</span><span class="rt"><b>${esc(c.who)}</b><small>${c.out ? '발신' : '수신'} · 휴대전화</small></span><span class="rr">${c.d.y}. ${c.d.mo}. ${c.d.day}.</span></div>`).join('') || empty('통화 기록이 없어요');
+  const contacts = names.map(n => `<button class="row-it" data-x="c" data-n="${esc(n)}"><span class="av" style="--c:${colorOf(n)}">${esc(initial(n))}</span><span class="rt"><b>${esc(n)}</b></span></button>`).join('') || empty('연락처가 없어요');
+  xApp('전화', `<div class="seg2"><button data-x="t" data-t="recent" class="${tab === 'recent' ? 'on' : ''}">최근 기록</button><button data-x="t" data-t="contacts" class="${tab === 'contacts' ? 'on' : ''}">연락처</button></div>${tab === 'recent' ? recent : contacts}`, 'phoneapp', { title: tab === 'recent' ? '최근 기록' : '연락처', on: (x, b) => {
+    if (x === 't') return xPhone(phoneData(), b.dataset.t);
+    const n = b.dataset.n, c = Object.values(D.chats).find(r => r.who === n);
+    if (c) { const back = () => xPhone(phoneData(), 'contacts'); const p = c.app === '톡' && personaFor(n); return p ? talkRoom(p, back, c.list) : xThread(c, back); }
+    toast(`${n} — 주고받은 메시지가 없어요`);
+  } });
+}
+
+/* 메모: 지난 장면 다시 읽기 */
+function xNotes(D) {
+  const list = D.scenes.map((s, i) => ({ s, i })).reverse();
+  let y = 0;
+  const html = (X.from === 'story' ? `<button class="note-cont" data-x="go">${ico('memo', 20)}<span><b>지금 쓰고 있는 메모</b><small>이야기 계속하기</small></span></button>` : '') +
+    (list.length ? list.map(({ s, i }) => { const head = s.d.y !== y ? `<h3 class="ph-y">${(y = s.d.y)}년</h3>` : '';
+      const pv = (s.lines.find(l => l.t === 'narr') || s.lines[0] || { text: '' }).text;
+      return `${head}<button class="row-it note-it" data-x="n" data-i="${i}"><span class="rt"><b>${esc(s.place)}</b><small>${s.d.mo}. ${s.d.day}. ${esc(pv)}</small></span></button>`; }).join('') : empty('메모가 없어요'));
+  xApp('메모', html, 'notes', { title: '메모', on: (x, b) => {
+    if (x === 'go') return leavePhone();
+    const s = D.scenes[+b.dataset.i]; if (!s) return;
+    const lines = s.lines.map(l => l.t === 'say' ? `<div class="ln say${l.who === '윤호' ? ' me' : ''}"><span class="who" style="--c:${colorOf(l.who)}">${esc(l.who)}</span><span class="q">${esc(l.text)}</span></div>` : `<p class="ln ${l.t}">${esc(l.text)}</p>`).join('');
+    xApp('메모', `<div class="photo" style="--a:${(BG[s.bg] || BG.room)[0]};--b:${(BG[s.bg] || BG.room)[1]}">${art(s.bg)}<span class="ph-k">${esc((BG[s.bg] || BG.room)[2])}</span><span class="ph-sky"></span></div><h2 class="nt">${esc(s.place)}</h2><div class="nd">${fmtD(s.d)}</div><div class="feed static">${lines}</div>`, 'memo', { backLabel: '메모', title: '', back: () => xNotes(phoneData()) });
+  } });
+}
+
+/* SNS 피드: 좋아요, 댓글, 직접 글쓰기 */
+function xFeed(D, app) {
+  const mine = lsGet('ansikcheo.myposts', {})[app] || [];
+  const posts = [...(D.posts[app] || []), ...mine.map(p => ({ ...p, mine: 1 }))].sort((a, b) => (b.d.y - a.d.y) || (b.d.mo - a.d.mo));
+  const likes = lsGet('ansikcheo.likes', {});
+  const pk = p => app + '|' + p.title + '|' + p.body;
+  const html = `<form class="compose"><span class="av" style="--c:${COLORS['윤호']}">윤호</span><input name="t" maxlength="120" placeholder="${app === '페이스북' ? '무슨 생각을 하고 계신가요?' : app === '카카오스토리' ? '오늘의 이야기를 남겨보세요' : '새 게시물'}" autocomplete="off"><button>${ico('send', 16)}</button></form>` +
+    (posts.length ? posts.map((p, i) => {
+      const lines = (p.body || '').split(' ; '), stat = /좋아요/.test(lines[lines.length - 1]) ? lines.pop() : '';
+      return `<article class="post"><header><span class="av" style="--c:${colorOf(p.title)}">${esc(initial(p.title.split(/[\s—]/)[0]))}</span><span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
+        <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>${stat ? `<div class="ps">${esc(stat)}</div>` : ''}
+        <footer><button data-x="like" data-i="${i}" class="${likes[pk(p)] ? 'on' : ''}">${ico('blue', 18)}<span>좋아요</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot"></div></article>`;
+    }).join('') : empty('아직 게시물이 없어요'));
+  const n = xApp(app, html, 'feed feed-' + (APP[app] || {}).ic, { on: (x, b) => {
+    const p = posts[+b.dataset.i]; if (!p) return;
+    if (x === 'like') { const L = lsGet('ansikcheo.likes', {}); L[pk(p)] = !L[pk(p)]; lsSet('ansikcheo.likes', L); b.classList.toggle('on', !!L[pk(p)]); return; }
+    if (x === 'cm') {
+      const slot = $('.cm-slot', b.closest('.post'));
+      if (slot.childElementCount) return;
+      if (!aiCfg().key) return toast('AI 설정에서 키를 넣으면 댓글이 달려요');
+      snsComments(slot, { app, title: p.title, body: p.body });
+    }
+  }, submit: f => {
+    const t = f.t.value.trim(); if (!t) return;
+    const all = lsGet('ansikcheo.myposts', {}); (all[app] = all[app] || []).push({ app, title: '정윤호', body: t, d: X.date || { y: X.year, mo: 6, day: 1 } });
+    lsSet('ansikcheo.myposts', all); xFeed(phoneData(), app);
+    if (aiCfg().key) setTimeout(() => { const first = $('.post [data-x=cm]', S.cur); first && first.click(); }, 400);
+    else toast('게시했어요');
+  } });
+  return n;
+}
+function xPosts(D, id) {
+  const list = (D.posts[id] || []).slice().reverse();
+  xApp(id, list.map(p => `<div class="cd"><small class="cd-d">${fmtD(p.d)}</small><h3>${esc(p.title || '')}</h3>${(p.body || '').split(' ; ').map(l => `<p>${esc(l)}</p>`).join('')}</div>`).join('') || empty('아직 아무것도 없어요'), 'card');
+}
+
+/* 지도 */
+function xMap(D) {
+  const pins = D.scenes.map((s, i) => { const h = [...s.place].reduce((a, c) => a + c.charCodeAt(0), 0); return { s, x: 8 + (h * 37) % 84, y: 10 + (h * 53) % 70, i }; });
+  const seen = new Set();
+  const list = D.scenes.slice().reverse().filter(s => !seen.has(s.place) && seen.add(s.place));
+  xApp('지도', `<div class="map">${pins.map(p => `<i style="left:${p.x}%;top:${p.y}%"></i>`).join('')}<span class="me" style="left:50%;top:50%"></span></div>
+    <h3 class="ph-y">다녀간 곳 ${list.length}</h3>${list.map(s => `<div class="row-it"><span class="ci pin">${ico('map', 16)}</span><span class="rt"><b>${esc(s.place)}</b><small>${fmtD(s.d)}</small></span></div>`).join('') || empty('아직 다녀간 곳이 없어요')}`, 'mapapp');
+}
+
+/* 음악 */
+const TRACKS = {
+  '뮤직박스': [['빈방', '이름 없는 밴드'], ['버스 창가', '새벽 세 시'], ['열일곱', '이름 없는 밴드'], ['비 오는 날', '소란한 밤'], ['2층 침대', '새벽 세 시']],
+  '스트림': [['첫 번째 밤', '럭키'], ['말랑', '럭키'], ['야시장', '럭키'], ['형이라고 불러', '럭키'], ['올해의 밤', '럭키'], ['데모 3', '럭키']],
+};
+let AC = null, musicTimer = null, nowPlaying = null;
+function stopMusic() { clearInterval(musicTimer); musicTimer = null; nowPlaying = null; }
+function playTune(seed) {
+  stopMusic();
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  AC.resume && AC.resume();
+  const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19], base = 196 * Math.pow(2, (seed % 6) / 12);
+  const pat = [...Array(16)].map((_, k) => scale[(seed * 5 + k * 3 + (k * k) % 7) % scale.length]);
+  let i = 0;
+  const note = (f, t, len, vol, type) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + .05); };
+  const step = () => { const t = AC.currentTime + .02; note(base * Math.pow(2, pat[i % 16] / 12), t, .55, .09, 'triangle'); if (i % 4 === 0) note(base / 2 * Math.pow(2, [0, 5, 7, 3][(i / 4 | 0) % 4] / 12), t, 1.3, .07, 'sine'); i++; };
+  step(); musicTimer = setInterval(step, 330);
+}
+function xMusic(D, app, sel) {
+  const tr = TRACKS[app] || TRACKS['스트림'];
+  const cur = sel ?? (nowPlaying && nowPlaying.app === app ? nowPlaying.i : 0), playing = nowPlaying && nowPlaying.app === app && nowPlaying.i === cur;
+  const bgs = ['night', 'room', 'alley', 'stage', 'park', 'osaka'];
+  xApp(app, `<div class="player${playing ? ' on' : ''}">${thumb(bgs[cur % bgs.length], 'th cover')}<h3>${esc(tr[cur][0])}</h3><p>${esc(tr[cur][1])}</p>
+      <div class="pbar"><i></i></div><div class="pctl"><button data-x="prev">${ico('back', 26)}</button><button data-x="play" class="pp">${ico(playing ? 'pause' : 'play', 30)}</button><button data-x="next" class="nx">${ico('back', 26)}</button></div></div>
+    <div class="plist">${tr.map((t, i) => `<button class="row-it${i === cur ? ' cur' : ''}" data-x="pick" data-i="${i}"><span class="rt"><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span>${i === cur && playing ? `<span class="eq"><i></i><i></i><i></i></span>` : ''}</button>`).join('')}</div>`, 'music', { title: app, on: (x, b) => {
+    let i = cur;
+    if (x === 'pick') i = +b.dataset.i; if (x === 'prev') i = (cur + tr.length - 1) % tr.length; if (x === 'next') i = (cur + 1) % tr.length;
+    if (x === 'play' && playing) { stopMusic(); return xMusic(D, app, cur); }
+    playTune(i * 7 + (app === '스트림' ? 3 : 0)); nowPlaying = { app, i }; xMusic(D, app, i);
+  } });
+}
+
+/* 게임: 자유투 */
+function xGame() {
+  const best = lsGet('ansikcheo.best', 0);
+  const n = xApp('게임', `<div class="gm"><div class="gm-top"><b class="gm-sc">0</b><span>/ 10 슛</span><small>최고 ${best}</small></div>
+    <div class="gm-court"><div class="hoop"><i></i></div><div class="ball"></div></div>
+    <div class="gm-bar"><i class="zone"></i><i class="mk"></i></div><button class="pill gm-btn" data-x="shoot">슛!</button><p class="gm-tip">초록 칸에 들어왔을 때 누르세요</p></div>`, 'game', { on: x => x === 'shoot' && shoot() });
+  let shots = 0, score = 0, zw = .3, zc = .5, t0 = performance.now(), pos = 0, lock = false;
+  const mk = $('.mk', n), zone = $('.zone', n), ball = $('.ball', n), sc = $('.gm-sc', n), btn = $('.gm-btn', n);
+  const place = () => { zone.style.left = (zc - zw / 2) * 100 + '%'; zone.style.width = zw * 100 + '%'; };
+  place();
+  const loop = now => { if (!n.isConnected) return; pos = (Math.sin((now - t0) / (520 - score * 22)) + 1) / 2; mk.style.left = pos * 100 + '%'; requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  function shoot() {
+    if (lock) return;
+    if (shots >= 10) { shots = 0; score = 0; zw = .3; sc.textContent = 0; btn.textContent = '슛!'; return; }
+    lock = true; shots++;
+    const hit = Math.abs(pos - zc) <= zw / 2;
+    ball.className = 'ball ' + (hit ? 'in' : 'miss');
+    setTimeout(() => {
+      ball.className = 'ball'; lock = false;
+      if (hit) { score++; sc.textContent = score; zw = Math.max(.08, zw - .025); zc = .2 + Math.random() * .6; place(); }
+      if (shots >= 10) {
+        const b = lsGet('ansikcheo.best', 0); if (score > b) lsSet('ansikcheo.best', score);
+        btn.textContent = '다시 하기';
+        toast(score >= 7 ? `${score}골! 민기가 보면 놀라겠다` : score >= 4 ? `${score}골. 병풍치고 잘했다` : `${score}골… 역시 병풍`);
+      }
+    }, 650);
+  }
+}
+
+/* 카메라 */
+function xCamera() {
+  const bg = (X.from === 'story' && S.bg) || 'room', place = (X.from === 'story' && S.place) || '방';
+  const b = BG[bg] || BG.room;
+  const n = el('div', 'app camapp');
+  const last = lsGet('ansikcheo.shots', []).slice(-1)[0];
+  n.innerHTML = `<div class="vf" style="--a:${b[0]};--b:${b[1]}">${art(bg)}<i class="g1"></i><i class="g2"></i><span class="vf-p">${esc(place)}</span></div>
+    <div class="cam-bar"><button class="cam-th" data-x="lib">${last ? thumb(last.bg) : ''}</button><button class="shutter" data-x="snap"></button><button class="cam-x" data-x="home">${ico('back', 22)}</button></div><div class="flash"></div>`;
+  swap(n, 'up'); S.mode = 'xapp';
+  n.addEventListener('click', e => {
+    const x = (e.target.closest('[data-x]') || {}).dataset?.x;
+    if (x === 'home') return xHome();
+    if (x === 'lib') return xPhotos(phoneData());
+    if (x === 'snap') {
+      const f = $('.flash', n); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      const all = lsGet('ansikcheo.shots', []); all.push({ bg, place, d: X.date || { y: X.year, mo: 6, day: 1 } }); lsSet('ansikcheo.shots', all.slice(-60));
+      $('.cam-th', n).innerHTML = thumb(bg); toast('사진에 저장했어요');
+    }
+  });
+}
+
+/* 날씨 · 시계 */
+const TEMP = [-2, 1, 7, 13, 18, 23, 26, 27, 22, 15, 8, 1];
+function xWeather() {
+  const d = X.date || { mo: 6, h: 12 }, mo = d.mo || 6, city = /오사카/.test(S.place || '') && X.from === 'story' ? '오사카' : '서울';
+  const rain = X.from === 'story' && rainEl.classList.contains('on'), t = TEMP[mo - 1] + ((d.day || 1) % 5) - 2;
+  const hrs = [...Array(6)].map((_, k) => `<div><small>${((d.h || 12) + k) % 24}시</small>${ico(rain ? 'weather' : (((d.h || 12) + k) % 24 > 18 || ((d.h || 12) + k) % 24 < 6) ? 'clock' : 'weather', 20)}<b>${t - (k > 3 ? 1 : 0)}°</b></div>`).join('');
+  xApp('날씨', `<div class="wx${rain ? ' rain' : ''}"><p>${city}</p><h1>${t}°</h1><b>${rain ? '비' : t < 3 ? '맑고 추움' : '대체로 맑음'}</b><small>최고 ${t + 4}° 최저 ${t - 5}°</small><div class="wx-h">${hrs}</div></div>`, 'weather');
+}
+function xClock() {
+  const d = X.date || { h: 12, m: 0 }, la = (d.h + 24 - 17) % 24;
+  const row = (c, h, sub) => `<div class="clk"><span><small>${sub}</small><b>${c}</b></span><em>${h}:${String(d.m || 0).padStart(2, '0')}</em></div>`;
+  xApp('시계', row('서울', d.h, '오늘') + row('로스앤젤레스', la, la > d.h ? '어제, -17시간' : '오늘, -17시간') + `<p class="clk-n">${X.year <= 2024 ? '엄마와 형이 있는 곳' : ''}</p>`, 'clockapp', { title: '세계 시계' });
+}
+
+/* 배달 */
+function xDelivery() {
+  const k = Math.max(0, X.year - 2019), menu = [['치킨 순살 한 마리', 18000 + k * 1000, '민기가 사 주던 치킨 생각이 났다.'], ['떡볶이 세트', 14000 + k * 700, '혼자 먹기엔 양이 많다.'], ['순대국밥', 9000 + k * 500, '국물이 따뜻했다.'], ['조각 케이크', 6500 + k * 300, '초코 케이크는… 그냥 넘겼다.']];
+  xApp('배달', menu.map((m, i) => `<button class="row-it" data-x="o" data-i="${i}"><span class="ci food">${ico('food', 18)}</span><span class="rt"><b>${m[0]}</b><small>${m[1].toLocaleString()}원 · 배달비 3,000원</small></span></button>`).join(''), 'delivery', { on: (x, b) => toast(menu[+b.dataset.i][2]) });
+}
+
+const ASSIST = () => ({ id: '도우미', ch: 1, year: X.year, color: '#2c2c30', status: '무엇을 도와드릴까요?', who: '윤호의 휴대폰에 들어 있는 AI 비서.', talk: '존댓말. 짧고 친절하게 답한다.', inside: '윤호의 날씨, 일정, 생활을 돕는다. 윤호의 과거 일은 모른다.' });
+const APPX = {
+  '사진': xPhotos, '메시지': D => xChats(D, '메시지'), '톡': D => xChats(D, '톡'), '전화': xPhone, '메모': xNotes,
+  '카카오스토리': D => xFeed(D, '카카오스토리'), '페이스북': D => xFeed(D, '페이스북'), '스냅': D => xFeed(D, '스냅'), '팬플': D => xFeed(D, '팬플'),
+  '지도': xMap, '뮤직박스': D => xMusic(D, '뮤직박스'), '스트림': D => xMusic(D, '스트림'), '게임': xGame, '카메라': xCamera,
+  '날씨': xWeather, '시계': xClock, '배달': xDelivery, '설정': () => aiSettings(xHome), '도우미': () => talkRoom(ASSIST(), xHome),
+};
+
 /* ───────── 바깥 버튼 ───────── */
 function syncAuto() { const b = $('#bAuto'); b.classList.toggle('on', S.auto); b.innerHTML = ico(S.auto ? 'pause' : 'auto', 18) + `<span>${S.auto ? '멈춤' : '자동'}</span>`; }
 $('#bAuto').addEventListener('click', () => { S.auto = !S.auto; syncAuto(); if (S.auto) autoKick(300); });
 $('#bList').addEventListener('click', () => chapterList());
 $('#bHome').addEventListener('click', () => title());
-$('#homeBtn').addEventListener('click', () => { /* 실제 홈 버튼: 화면 탭과 같게 */ screen.click(); });
+$('#homeBtn').addEventListener('click', e => { e.stopPropagation(); homePress(); });
+$('#bPhone').addEventListener('click', () => homePress());
+$('.homebar').addEventListener('click', e => { e.stopPropagation(); homePress(); });
 
 /* ───────── 크기 맞추기 ───────── */
 function fit() {
