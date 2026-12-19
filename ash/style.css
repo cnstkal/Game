@@ -171,8 +171,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 /* 픽셀 초상 */
 .pt.pix{width:min(78vw,330px);margin-bottom:calc(var(--boxb) + 114px + env(safe-area-inset-bottom))}
 .pt.pix::before{content:"";position:absolute;inset:10% 5% 0;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--c) 30%,transparent),transparent 65%);z-index:-1}
-.pt.pix img{display:block;width:100%;height:auto;image-rendering:pixelated;animation:breath 3.2s steps(2,end) infinite}
-@keyframes breath{50%{transform:translateY(3px)}}
+.pt.pix img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .rel .pt.pix{width:54px;margin:0}.rel .pt.pix img{animation:none;border-radius:8px;background:#1a1a1a}.rel .pt.pix::before{display:none}
 .pt.pix.live canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .pt.pix.live{width:min(calc(var(--pw,80) * 3.8px),94vw);margin-bottom:calc(var(--boxb) + 114px + env(safe-area-inset-bottom))}

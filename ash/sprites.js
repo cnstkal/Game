@@ -23,19 +23,12 @@ function make(who) {
   st.draw = now => {
     x.clearRect(0, 0, cv.width, cv.height);
     const t = (now - st.t0) / 1000;
-    // 숨쉬기: 몸이 먼저, 머리가 반 박자 늦게
-    let bodyY = Math.round((Math.sin(t * 2.2) + 1) / 2), headY = Math.round((Math.sin(t * 2.2 - .9) + 1) / 2), headX = 0, sway = Math.sin(t * 1.3) > .55 ? 1 : 0;
-    // 상황 반응
-    if (st.react) { const k = (now - st.rT) / 1000;
-      if (st.react === 'hit') { if (k < .45) { headX = [2, -2, 1, -1, 0][Math.floor(k / .09)] || 0; bodyY += 1; } else st.react = null; }
-      else if (st.react === 'up') { if (k < .5) { const h = Math.round(Math.sin(k / .5 * Math.PI) * 3); bodyY -= h; headY -= h; } else st.react = null; }
-      else if (st.react === 'nod') { if (k < .6) headY += Math.round(Math.sin(k / .6 * Math.PI) * 2); else st.react = null; }
-      else if (st.react === 'shake') { if (k < .7) headX = Math.round(Math.sin(k * 28) * 1.5); else st.react = null; }
-    }
+    // 몸·머리는 움직이지 않고 눈 깜빡임만 허용 (숨쉬기·흔들림·반응 동작 제거)
+    let bodyY = 0, headY = 0, headX = 0, sway = 0;
     if (st.mood === 'down') headY += 1;
     // 눈 깜빡임 (가끔 두 번)
     if (now > st.blinkAt) { st.blinkEnd = now + 110; st.blinkAt = now + (Math.random() < .2 ? 260 : 2200 + Math.random() * 3200); }
-    const blink = now < st.blinkEnd || st.react === 'hit';
+    const blink = now < st.blinkEnd;
     const halfLid = st.mood === 'down' && !blink;
     const mouthOpen = st.talk && Math.floor(now / 130) % 2 === 0;
     const E = s.eyes;
