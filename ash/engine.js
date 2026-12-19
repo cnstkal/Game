@@ -180,6 +180,7 @@ async function type(p, text) {
   typing = false;
 }
 async function say(kind, who, text) {
+  if (skipOn) { logLine(kind, who, text); await wait(0); return; }
   box.className = 'on ' + kind; const w = $('.who', box);
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
   w.innerHTML = who ? `<b style="color:${who === '윤호' ? '#e8e4dc' : col}">${esc(who)}</b>${CAST[who] && !G.met[who] ? '' : CAST[who] ? `<small>${CAST[who].sin}</small>` : ''}` : '';
@@ -188,7 +189,7 @@ async function say(kind, who, text) {
   if (pix && who) pix.line(who, text);
   logLine(kind, who, text);
   if (pix && who) pix.talk(who, true);
-  if (skipOn) { $('.txt', box).textContent = text; await wait(70); if (pix && who) pix.talk(who, false); return; }
+  if (skipOn) { await wait(0); return; }
   await type($('.txt', box), text);
   if (pix && who) pix.talk(who, false);
   await tap();
