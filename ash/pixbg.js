@@ -172,10 +172,46 @@ const SC = {
       P.x.fillStyle = 'rgba(255,230,180,.08)'; for (let y = 112; y < 188; y += 2) P.x.fillRect(64 + Math.sin(t / 300 + y) * 3, y, 14, 1); }],
 };
 
+/* ───── 사진 기준 장면 (팔레트+RLE 데이터) ───── */
+const ALPHA = [...Array(26)].map((_, i) => String.fromCharCode(65 + i)).concat([...Array(26)].map((_, i) => String.fromCharCode(97 + i)), [...'!#$%&()*+,-./:;<=>?@[]^_{|}~']);
+function decodeImg(d) {
+  const c = document.createElement('canvas'); c.width = d.w; c.height = d.h; const x = c.getContext('2d'), pal = d.pal;
+  const map = {}; ALPHA.forEach((ch, i) => map[ch] = i);
+  let pos = 0; const re = /([^\d])(\d*)/g; let m;
+  while ((m = re.exec(d.rows))) { const n = m[2] ? +m[2] : 1; x.fillStyle = pal[map[m[1]]]; for (let k = 0; k < n; k++, pos++) x.fillRect(pos % d.w, (pos / d.w) | 0, 1, 1); }
+  return c;
+}
+const IMG = () => window.ASH_PIXIMG || {};
+const glowy = (P, cx, cy, r, c, a) => P.glow(cx, cy, r, c, a);
+const IMGANIM = {
+  home0: (P, t) => {
+    P.glow(82, 100, 16, '#ffc080', .10 + .04 * Math.sin(t / 700));
+    for (const [bx, by, ph] of [[128, 136, 0], [52, 136, 3], [174, 130, 6]]) for (let i = 0; i < 8; i++) {
+      const k = (t / 100 + i * 7 + ph) % 56; P.r(bx + Math.sin(k / 8 + i) * 2 + k * .28, by - k * .8, 2 + k / 18, 2 + k / 22, `rgba(205,185,190,${Math.max(0, .5 - k / 112)})`); }
+    for (const [wx, wy, ph] of [[25, 195, 0], [74, 196, 2], [143, 194, 4], [45, 155, 1], [105, 159, 5]]) {
+      const f = .12 + .06 * Math.sin(t / 380 + ph) - ((t / 130 | 0) % 47 === ph ? .1 : 0); P.glow(wx, wy, 9, '#ffb868', f); }
+    for (let i = 0; i < 3; i++) P.r(66 + ((t / 260 + i * 9) % 32), 252 + i * 4 + Math.round(Math.sin(t / 400 + i)), 6 + i * 3, 1, 'rgba(255,175,135,.35)');
+  },
+  gate: (P, t) => {
+    const a0 = Math.atan2(30.4, 79.4) + Math.sin(t / 1600) * .035, al = .05 + .04 * Math.sin(t / 500);
+    for (let r = 4; r < 92; r++) { const hw = 1 + r * .11, cx = 52.6 + Math.cos(a0) * r, cy = 61.6 + Math.sin(a0) * r, nx = -Math.sin(a0), ny = Math.cos(a0);
+      for (let w = -hw; w <= hw; w += 1) P.r(cx + nx * w, cy + ny * w, 1, 1, `rgba(235,230,245,${al * (1 - r / 110)})`); }
+    const on = (t / 500 | 0) % 2;
+    if (on) { P.glow(61, 213, 7, '#ff2020', .45); P.glow(153, 215, 5, '#ff2020', .35); }
+    if ((t / 900 | 0) % 3 === 0) P.glow(41, 41, 4, '#ff3030', .5);
+    if ((t / 700 | 0) % 2) P.glow(76, 122, 3, '#ff2020', .6);
+    P.glow(131, 107, 13, '#fff0d0', .14 + .05 * Math.sin(t / 250));
+    P.glow(74, 146, 14, '#ffe0a0', .16 + .05 * Math.sin(t / 600) - ((t / 110 | 0) % 61 === 0 ? .12 : 0));
+    P.glow(19, 191, 14, '#ffc070', .09 + .04 * Math.sin(t / 330));
+    for (let i = 0; i < 5; i++) P.r(65 + Math.round(Math.sin(t / 500 + i)), 262 + i * 6, 2, 3, `rgba(255,70,70,${.3 - i * .04})`);
+  },
+};
+
 /* ───── 화면에 붙이기 ───── */
 const cache = {};
 function baked(k) {
   if (cache[k]) return cache[k];
+  if (IMG()[k]) return (cache[k] = decodeImg(IMG()[k]));
   const c = document.createElement('canvas'); c.width = W; c.height = H; seed = [...k].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 2147483646 + 1;
   SC[k][0](mk(c.getContext('2d'))); return (cache[k] = c);
 }
@@ -185,14 +221,16 @@ function loop(t) {
   if (!cv || !document.body.contains(cv)) return;
   if (t - last < 90) return; last = t; // 약 11fps — 도트 느낌
   const s = SC[cur]; if (!s) return;
-  ctx.globalAlpha = 1; ctx.drawImage(baked(cur), 0, 0);
-  if (s[1]) { seed = 99; s[1](mk(ctx), t); }
-  if (fade < 1) { fade = Math.min(1, fade + .12); ctx.fillStyle = `rgba(0,0,0,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
+  const b = baked(cur); if (cv.width !== b.width || cv.height !== b.height) { cv.width = b.width; cv.height = b.height; }
+  ctx.globalAlpha = 1; ctx.drawImage(b, 0, 0);
+  const an = (IMG()[cur] && IMGANIM[cur]) || s[1];
+  if (an) { seed = 99; an(mk(ctx), t); }
+  if (fade < 1) { fade = Math.min(1, fade + .12); ctx.fillStyle = `rgba(0,0,0,${1 - fade})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 window.ASH_PIXBG = {
-  has: k => !!SC[k],
+  has: k => !!SC[k] || !!IMG()[k],
   set(host, k) {
-    if (!SC[k]) return false;
+    if (!SC[k] && !IMG()[k]) return false;
     if (!cv || !host.contains(cv)) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'pbg'; host.appendChild(cv); ctx = cv.getContext('2d'); }
     if (cur !== k) { cur = k; fade = 0; }
     if (!raf) raf = requestAnimationFrame(loop);
