@@ -176,6 +176,7 @@ const BG = {
   tent: ['#2a0f12', '#d0473d', '포장마차'], room2: ['#dcd8d2', '#8e8a84', '원룸'], loft2: ['#e7e4ef', '#8d86a6', '집'],
   pc: ['#0e1420', '#2d5b8a', 'PC방'], funeral: ['#e9e9e9', '#7c7c7c', '장례식장'], restaurant: ['#efe2cf', '#a8865d', '식당'],
   cold: ['#dfe9f2', '#8aa3bb', '겨울'], door: ['#d9cfc2', '#7a6a58', '현관'],
+  airport: ['#e4eef7', '#7f9fbf', '공항'], bus: ['#d8e2c9', '#6f8a63', '버스'],
 };
 const NIGHTY = new Set(['night', 'bar', 'city', 'alley', 'bar2', 'stage', 'tent', 'pc', 'motel', 'izakaya', 'grill', 'store']);
 
