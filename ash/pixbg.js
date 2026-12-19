@@ -411,6 +411,15 @@ const IMGANIM = {
     for (const [x, y, ph] of [[58, 130, 0], [64, 138, 1], [125, 135, 2], [130, 128, 3]]) if (Math.sin(t / 1200 + ph * 4) > -.2) P.r(x, y, 1, 2, '#ffd890');
     for (const [cx, cy, ph] of [[125, 208, 0], [63, 263, .5]]) { const k = ((t / 1500) + ph) % 1, r = 2 + k * 10, a = .4 * (1 - k); for (let q = 0; q < 16; q++) { const an = q / 16 * 6.283; P.p(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .35, `rgba(200,200,255,${a})`); } }
   },
+  noodle: (P, t) => {
+    const f = dip(t, 59, 6, 1) ? .5 : 1;
+    P.glow(25, 44, 26, '#ffb050', (.17 + .05 * Math.sin(t / 380)) * f); P.glow(170, 89, 22, '#ffb050', (.16 + .05 * Math.sin(t / 430 + 1)) * f);
+    P.glow(97, 119, 16, '#cfe0ff', dip(t, 47, 11, 2) ? .03 : .10 + .03 * Math.sin(t / 300)); P.glow(113, 88, 18, '#ff4040', .06 + .03 * Math.sin(t / 700));
+    smokeFx(P, t, 55, 160, 0, 9, '215,200,205', 66); smokeFx(P, t, 62, 162, 4, 6, '215,200,205', 52); smokeFx(P, t, 148, 150, 2, 5, '215,200,205', 40);
+    P.glow(29, 276, 16, '#ffb060', .09 + .03 * Math.sin(t / 500));
+    for (let i = 0; i < 3; i++) P.r(14 + Math.round(Math.sin(t / 600 + i) * 3) + i * 22, 262 + i * 6, 12, 1, 'rgba(255,200,130,.25)');
+    for (let i = 0; i < 6; i++) { const k = (t / 60 + i * 21) % 90; P.p(150 + Math.sin(k / 9 + i) * 8, 100 + k * .5, `rgba(255,210,150,${.35 - k / 300})`); }
+  },
 };
 
 /* ───── 화면에 붙이기 ───── */
