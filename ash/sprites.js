@@ -47,7 +47,7 @@ function make(who) {
         x.fillStyle = c; x.fillRect(oxBase + i, oy, 1, 1);
       }
     }
-    if (mouthOpen) { const [mx, my, mw] = s.mouth; x.fillStyle = '#6e3a36'; x.fillRect(PAD + headX + mx - (mw >> 1), PAD + headY - 1 + my, mw, 1); x.fillStyle = '#b86f66'; x.fillRect(PAD + headX + mx - (mw >> 1), PAD + headY + my, mw, 1); }
+    if (mouthOpen) { const [mx, my, mw] = s.mouth; x.fillStyle = '#6e3a36'; x.fillRect(PAD + headX + mx - (mw >> 1), PAD + headY - 1 + my, mw, 1); if (who === '산') { /* 최산: 일자입술 (한 줄) */ } else { x.fillStyle = '#b86f66'; x.fillRect(PAD + headX + mx - (mw >> 1), PAD + headY + my, mw, 1); } }
   };
   return st;
 }
