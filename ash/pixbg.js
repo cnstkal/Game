@@ -39,6 +39,17 @@ function mk(x) {
   return P;
 }
 
+// 사진 기반 장면용: 애니메이션 좌표(180×320)를 실제 도트 격자에 맞춰 선명하게 찍는다
+function mkS(x, kx, ky) {
+  const P = {
+    x,
+    r(px, py, w, h, c) { x.fillStyle = c; x.fillRect(Math.round(px * kx), Math.round(py * ky), Math.max(1, Math.round(w * kx)), Math.max(1, Math.round(h * ky))); },
+    p(px, py, c) { x.fillStyle = c; x.fillRect(Math.round(px * kx), Math.round(py * ky), 1, 1); },
+    glow(cx, cy, r, c, a = .35) { const C = hex(c); cx *= kx; cy *= ky; r *= kx; for (let k = 3; k >= 1; k--) { const rr = r * k / 3; x.fillStyle = rgb(C, a / k); for (let y = -rr; y <= rr; y++) { const w = Math.round(Math.sqrt(rr * rr - y * y)); x.fillRect(Math.round(cx - w), Math.round(cy + y), Math.max(1, w * 2), 1); } } },
+  };
+  return P;
+}
+
 /* ───── 장면들: [정적 그림, 움직이는 그림(선택)] ───── */
 const HZ = 150; // 지평선
 const SC = {
@@ -351,6 +362,55 @@ const IMGANIM = {
     P.glow(94, 227, 14, '#fff0d0', .15 + .04 * Math.sin(t / 500 + 1) - (dip(t, 79, 5) ? .1 : 0)); P.glow(156, 239, 11, '#fff0d0', .14); P.glow(177, 224, 11, '#fff0d0', .14);
     rainFx(P, t, 40, .18, 0, 184, -6, 326, '175,185,225');
   },
+  field: (P, t) => {
+    P.glow(39, 179, 28, '#ffd890', .12 + .05 * Math.sin(t / 800));
+    for (let i = 0; i < 3; i++) P.r(((t / 130) + i * 70) % 230 - 30, 195 + i * 3, 40 + i * 12, 2, 'rgba(200,175,230,.10)');
+    for (let i = 0; i < 18; i++) if (Math.sin(t / 700 + i * 4.7) > .55) P.p(8 + (i * 37) % 165, 215 + (i * 23) % 95, '#f4f0ff');
+    for (const [x, y, w, ph] of [[108, 241, 14, 0], [117, 264, 16, 1], [91, 287, 12, 2]]) P.r(x - w / 2 + Math.round(Math.sin(t / 500 + ph) * 2), y, w, 1, 'rgba(255,190,220,.35)');
+    for (let b = 0; b < 3; b++) { const x = ((t / 90) + b * 60) % 200 - 10, y = 50 + b * 22 + Math.sin(t / 300 + b) * 2, w = (t / 160 + b | 0) % 2; P.p(x, y, '#3a3050'); P.p(x - 2, y - 1 + w, '#3a3050'); P.p(x + 2, y - 1 + w, '#3a3050'); }
+    if ((t / 900 | 0) % 2) P.glow(176, 159, 3, '#ff3040', .5);
+    for (let i = 0; i < 5; i++) { const a = Math.sin(t / 900 + i * 2.2); if (a > 0) P.glow(20 + i * 33, 235 + (i * 29) % 60, 3, '#e8ff90', .35 * a); }
+  },
+  night: (P, t) => {
+    P.glow(156, 41, 24, '#c8d0ff', .13 + .04 * Math.sin(t / 900));
+    for (let i = 0; i < 18; i++) if (Math.sin(t / 500 + i * 5.1) > .3) P.p((i * 71) % 176, 6 + (i * 37) % 95, '#e8ecff');
+    for (const [x, y, ph] of [[28, 135, 0], [147, 140, 1], [139, 176, 2], [154, 122, 3], [128, 244, 1.5]]) if (((t / 650 | 0) + (ph | 0)) % 3 === 0) P.glow(x, y, 4, '#ff3040', .55);
+    P.glow(17, 207, 11, '#ffc070', .17 + .06 * Math.sin(t / 400) - (dip(t, 67, 3) ? .1 : 0)); P.glow(77, 267, 6, '#ffc070', .13); P.glow(100, 268, 6, '#ffc070', .13); P.glow(154, 294, 7, '#ffc070', .13);
+    P.glow(153, 188, 16, '#60a8ff', .09 + .04 * Math.sin(t / 700));
+    for (let i = 0; i < 3; i++) P.r(((t / 220) + i * 70) % 230 - 30, 46 + i * 16, 36 + i * 10, 2, 'rgba(60,70,120,.18)');
+  },
+  ash: (P, t) => {
+    for (const [fx, fy, ph] of [[24, 212, 0], [46, 159, 1.4], [153, 223, 2.6], [82, 224, 4]]) {
+      P.glow(fx, fy, 18, '#ff6a30', .15 + .08 * Math.sin(t / 130 + ph) + .03 * Math.sin(t / 47 + ph));
+      for (let i = 0; i < 5; i++) { const k = (t / 70 + i * 4 + ph * 3) % 12; P.r(fx - 5 + i * 2 + Math.sin(t / 100 + i) * 1.2, fy - k, 2, 2, ['#ffd060', '#ff8030', '#e04020'][Math.min(2, k / 4 | 0)]); }
+      smokeFx(P, t, fx, fy - 8, ph, 6, '70,60,72', 70);
+      emberFx(P, t, fx, fy - 6, 5, 60, 14);
+    }
+    for (let i = 0; i < 40; i++) { const y = ((t / 1000) * (14 + (i % 4) * 7) + i * 29) % 330 - 5, x = (i * 61 + y * .5 + Math.sin(t / 700 + i) * 4) % 184; P.p(x, y, `rgba(210,195,200,${.25 + (i % 3) * .1})`); }
+    P.r(150 + Math.round(Math.sin(t / 600)) * 2, 258, 14, 1, 'rgba(255,140,60,.35)'); P.r(30 + Math.round(Math.sin(t / 700 + 1)) * 2, 306, 12, 1, 'rgba(255,140,60,.3)');
+  },
+  dawn: (P, t) => {
+    P.glow(59, 199, 30, '#ffe0a0', .13 + .05 * Math.sin(t / 900));
+    for (const [x, y, ph] of [[98, 268, 0], [111, 268, 1], [166, 294, 2], [93, 241, 3], [126, 214, 4]]) if (Math.sin(t / 1100 + ph * 3) > -.2) P.glow(x, y, 4, '#ffd890', .2);
+    for (const [x, y, ph] of [[168, 223, 0], [137, 244, 1], [38, 199, 2], [154, 132, 0], [92, 187, 1]]) if (((t / 700 | 0) + ph) % 3 === 0) P.glow(x, y, 4, '#ff4060', .55);
+    for (let i = 0; i < 3; i++) P.r(((t / 150) + i * 65) % 230 - 30, 221 + i * 8, 44, 3, 'rgba(210,170,230,.10)');
+    for (let b = 0; b < 3; b++) { const x = ((t / 85) + b * 63) % 200 - 10, y = 40 + b * 24 + Math.sin(t / 280 + b) * 2, w = (t / 150 + b | 0) % 2; P.p(x, y, '#503a68'); P.p(x - 2, y - 1 + w, '#503a68'); P.p(x + 2, y - 1 + w, '#503a68'); }
+  },
+  market: (P, t) => {
+    for (const [x, y, ph] of [[12, 124, 0], [41, 134, 1], [52, 139, 2], [66, 141, 3], [89, 140, 4], [109, 139, 5], [133, 137, 6], [166, 131, 7]]) { const a = .35 + .25 * Math.sin(t / 600 + ph * 1.9); P.glow(x, y, 6, '#ffd070', a * .6); P.p(x, y, '#fff0b8'); }
+    P.glow(38, 174, 16, '#ffd890', .17 + .05 * Math.sin(t / 380)); P.glow(13, 169, 10, '#ffd890', .14); P.glow(87, 190, 12, '#ffd890', .14 + .04 * Math.sin(t / 450 + 1)); P.glow(173, 192, 12, '#ff6a40', .17 + .06 * Math.sin(t / 330));
+    smokeFx(P, t, 30, 185, 0, 5, '190,170,170', 36); smokeFx(P, t, 128, 200, 3, 4, '190,170,170', 30);
+    for (const [x, y, w, ph] of [[47, 274, 12, 0], [99, 250, 14, 1], [169, 258, 12, 2], [75, 290, 10, 3]]) P.r(x - w / 2 + Math.round(Math.sin(t / 500 + ph) * 2), y, w, 1, 'rgba(255,200,120,.32)');
+    rainFx(P, t, 24, .14, 0, 184, 100, 326, '190,170,230');
+  },
+  river: (P, t) => {
+    for (const [x, y, ph] of [[46, 91, 0], [102, 122, 1.2], [168, 122, 2.4]]) P.glow(x, y, 11, '#ffc070', .17 + .06 * Math.sin(t / 420 + ph) - (dip(t, 73, 4 + (ph | 0)) ? .1 : 0));
+    if ((t / 800 | 0) % 2) P.glow(172, 31, 4, '#ff3040', .55);
+    for (const cx of [46, 102, 168]) for (let i = 0; i < 9; i++) { const y = 166 + i * 7 + Math.round(Math.sin(t / 380 + i * 1.7 + cx) * 1.5); if (Math.sin(t / 300 + i * 2.1 + cx) > -.3) P.r(cx - 6 + (i % 3) * 3 + Math.round(Math.sin(t / 500 + i) * 2), y, 4 + (i % 3) * 3, 1, `rgba(255,205,130,${.4 - i * .025})`); }
+    for (let i = 0; i < 12; i++) P.r(((t / (60 + i % 4 * 12)) + i * 37) % 210 - 20, 165 + (i * 17) % 96, 10 + (i % 3) * 5, 1, 'rgba(150,150,215,.18)');
+    for (const [x, y, ph] of [[58, 130, 0], [64, 138, 1], [125, 135, 2], [130, 128, 3]]) if (Math.sin(t / 1200 + ph * 4) > -.2) P.r(x, y, 1, 2, '#ffd890');
+    for (const [cx, cy, ph] of [[125, 208, 0], [63, 263, .5]]) { const k = ((t / 1500) + ph) % 1, r = 2 + k * 10, a = .4 * (1 - k); for (let q = 0; q < 16; q++) { const an = q / 16 * 6.283; P.p(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .35, `rgba(200,200,255,${a})`); } }
+  },
 };
 
 /* ───── 화면에 붙이기 ───── */
@@ -370,7 +430,7 @@ function loop(t) {
   const b = baked(cur); if (cv.width !== b.width || cv.height !== b.height) { cv.width = b.width; cv.height = b.height; }
   ctx.globalAlpha = 1; ctx.drawImage(b, 0, 0);
   const an = (IMG()[cur] && IMGANIM[cur]) || s[1];
-  if (an) { seed = 99; an(mk(ctx), t); }
+  if (an) { seed = 99; an(IMG()[cur] ? mkS(ctx, cv.width / 180, cv.height / 320) : mk(ctx), t); }
   if (fade < 1) { fade = Math.min(1, fade + .12); ctx.fillStyle = `rgba(0,0,0,${1 - fade})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 window.ASH_PIXBG = {
