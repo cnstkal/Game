@@ -121,7 +121,7 @@ function apply(fx) {
 const root = $('#app');
 root.innerHTML = `
   <canvas id="ash"></canvas>
-  <div id="bg"></div><div id="vig"></div>
+  <div id="bg"></div><div id="scn"></div><div id="vig"></div>
   <header id="hud"><span class="h-day"></span><span class="h-st"><b class="h-hp"></b><b class="h-hum"></b><b class="h-money"></b></span><button id="bRel">관계</button><button id="bBag">가방</button><button id="bMenu">≡</button></header>
   <div id="goal"></div>
   <div id="place"></div>
@@ -144,7 +144,8 @@ const bg = $('#bg'), box = $('#box'), stageEl = $('#stage'), sheet = $('#sheet')
   requestAnimationFrame(f);
 })();
 
-function setBg(k) { const b = BGS[k] || BGS.street; bg.style.background = `radial-gradient(ellipse at 50% 30%, ${b[1]}88, transparent 70%), linear-gradient(180deg, ${b[0]}, #050505)`; bg.dataset.k = k; }
+function setBg(k) { const b = BGS[k] || BGS.street; bg.style.background = `radial-gradient(ellipse at 50% 30%, ${b[1]}88, transparent 70%), linear-gradient(180deg, ${b[0]}, #050505)`; bg.dataset.k = k;
+  const sc = $('#scn'); if (sc.dataset.k !== k) { sc.dataset.k = k; sc.classList.remove('on'); void sc.offsetWidth; sc.innerHTML = window.ASH_SCENERY ? window.ASH_SCENERY(k) : ''; sc.classList.add('on'); } }
 function hud() {
   $('.h-day').innerHTML = `<b>${G.day}일째</b> · ${SLOTS[Math.min(2, G.slot)]}`;
   $('.h-hp').textContent = `체력 ${Math.round(G.hp)}`; $('.h-hp').className = 'h-hp' + (G.hp < 30 ? ' low' : '');
@@ -271,6 +272,9 @@ async function go(k) {
   stageEl.innerHTML = '';
   const ev = nextEvent(k);
   if (ev) { G.done[ev.id] = 1; advanceAfter = true; return play(ev.id); }
+  // 가끔은 길에서 무슨 일이 생긴다
+  const rnd = (window.ASH_RANDOM || []).filter(r => (r.loc === k || r.loc === '*') && !G.done[r.id] && test(r.cond));
+  if (rnd.length && Math.random() < .3) { const r = rnd[Math.floor(Math.random() * rnd.length)]; G.done[r.id] = 1; advanceAfter = true; return play(r.id); }
   // 일거리 / 소소한 일
   const acts = (window.ASH_ACTS || {})[k] || [];
   const avail = acts.filter(a => test(a.cond));

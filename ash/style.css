@@ -140,7 +140,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .spar .btns{grid-template-columns:repeat(3,1fr)}
 /* 엔딩 · 타이틀 */
 .endcard,.title{position:absolute;inset:0;z-index:50;overflow:auto;padding:calc(60px + env(safe-area-inset-top)) 22px 40px;background:radial-gradient(ellipse at 50% 20%,#1a1a1a,#050505 70%);animation:fin 1.4s}
-.endcard small{font-size:11px;letter-spacing:.2em;color:#888}
+.endcard>small{font-size:11px;letter-spacing:.2em;color:#888}
 .endcard h2{font-size:34px;font-weight:900;margin:8px 0 18px}
 .endcard p{font-size:15px;line-height:1.9;color:#ccc}
 .es{display:flex;gap:8px;margin:20px 0}.es span{padding:5px 10px;border-radius:20px;background:#ffffff10;font-size:12px}
@@ -150,7 +150,16 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .ebtn button,.tb button{padding:15px;border-radius:10px;border:1px solid #fff3;background:#141414;font-size:15px;font-weight:600}
 .tb button:first-child{background:#c0503a;border-color:#c0503a}
 .title{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#2a2420,#050505 70%)}
-.title small{font-size:12px;color:#888;letter-spacing:.2em}
+.title>small{font-size:12px;color:#888;letter-spacing:.2em}
 .title h1{font-size:62px;font-weight:900;letter-spacing:.06em;margin:14px 0;background:linear-gradient(#e8e4dc,#6a6660);-webkit-background-clip:text;background-clip:text;color:transparent;animation:bigin 2s}
 .title p{font-size:15px;line-height:1.8;color:#bbb}
 .tw{margin-top:20px;padding:12px 14px;border-radius:8px;background:#ffffff08;border:1px solid #fff1;font-size:12px;line-height:1.6;color:#999}.tw b{color:#ccc;margin-right:4px}
+#scn{position:absolute;left:0;right:0;bottom:120px;height:52%;z-index:0;pointer-events:none;opacity:.85}
+#scn svg{width:100%;height:100%;display:block}
+#scn.on{animation:scn 1.4s}
+@keyframes scn{from{opacity:0;transform:translateY(14px)}}
+#scn .neon{animation:neon 2.4s infinite}@keyframes neon{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.2}52%{opacity:1}}
+#scn .lantern{animation:lan 3s ease-in-out infinite;transform-origin:center top;transform-box:fill-box}@keyframes lan{50%{transform:rotate(4deg)}}
+#scn .steam{animation:stm 3s ease-in-out infinite}@keyframes stm{50%{transform:translateY(-8px);opacity:.1}}
+#scn .beam{animation:beam 3s ease-in-out infinite alternate;transform-origin:200px 0}@keyframes beam{to{transform:rotate(14deg)}}
+#scn .bulb{animation:bl2 4s infinite}@keyframes bl2{0%,90%,100%{opacity:1}92%{opacity:.2}94%{opacity:1}96%{opacity:.3}}

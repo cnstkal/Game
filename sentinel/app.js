@@ -80,6 +80,8 @@ function login() {
   f.onsubmit = e => { e.preventDefault();
     const v = f.pw.value.trim();
     if (['야근', '야근.', '야 근'].includes(v)) { beep(1046, .1); l.classList.add('ok'); setTimeout(() => { os(); fire('start'); }, 700); return; }
+    const JOKE = { '커피': '커피는… 싫어하는 게 아니잖아요. 병원에서 줄이랬을 뿐.', '아메리카노': '그건 사약이죠. 싫은 건 아니고.', '0927': '그건 사번이에요.', '윤호': '…지금 그럴 때가 아니에요.', '정윤호': '…지금 그럴 때가 아니에요.', '박성화': '그 사람이 싫은 건 아니잖아요.', '정우영': '친구예요. 시끄럽긴 해도.', '출근': '거의 정답. 근데 출근은 할 만해요. 문제는 그 뒤죠.', '퇴근': '퇴근은 좋아하죠. 해 본 지 오래돼서 그렇지.' };
+    if (JOKE[v]) { sfx.err(); $('.err', l).textContent = JOKE[v]; return; }
     fails++; sfx.err(); f.classList.remove('shk'); void f.offsetWidth; f.classList.add('shk');
     $('.err', l).textContent = fails >= 2 ? '힌트: 일주일째 집에 못 가게 만든 그것. (ㅇㄱ)' : '비밀번호가 일치하지 않습니다.'; };
 }
@@ -311,7 +313,7 @@ const PAGES = {
         ${y ? `<div class="flat">SIGNAL LOST<small>23:14</small></div>` : `<canvas class="ecg" data-hr="${hr}"></canvas><p><span>♥ ${hr}</span><span>${tmp}℃</span><span>폭주 ${p.k === '박성화' ? '0.22' : '0.04'}</span></p>`}</button>`; }).join('')}</div>
     <p class="mute">라이프 가더는 센티넬의 상태를 분석해 폭주 기미가 보이면 목을 조입니다. 죽지 않을 정도로만. — 라고 매뉴얼에 적혀 있다.</p>`;
     ecgs(m);
-    m.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === '정윤호') lgYunho(m); else toast(`${b.dataset.p} · 정상 범위`); };
+    m.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; if (b.dataset.p === '정윤호') lgYunho(m); else toast({ 박성화: '박성화 · 체온 39.4℃. 평소대로 뜨겁다. 옆구리 출혈 지속 — 본인은 괜찮다고 함.', 정우영: '정우영 · 위치: 매립지 북측. 비번인데 왜 거기 있지?', 김홍중: '김홍중 · 의무실. 발목 재생 72%. 심박이 너무 고르다.', 송민기: '송민기 · 의무실. 흡연 감지 3회 (오늘).' }[b.dataset.p] || '정상 범위'); };
   },
   map(m) { renderMap(m); },
   db(m) {
