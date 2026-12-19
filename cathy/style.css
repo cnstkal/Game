@@ -713,3 +713,45 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .dsg-log p.sys{background:none;padding:0;margin:0 0 2px;text-align:left;border-radius:0;font-size:inherit;display:block;max-width:none;align-self:auto}
 .dsg-count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 72px/1 monospace;color:#ffd84a;text-shadow:4px 4px 0 #8a3a0a,0 0 20px rgba(255,200,80,.6);animation:cnt .9s ease-out forwards;z-index:4;pointer-events:none}
 @keyframes cnt{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0}}
+/* 드래곤사가 2.0 */
+.dsg-snd{margin-left:auto;background:#1d1726;color:#c9c0d6;border:1px solid #3a2f48;border-radius:4px;padding:3px 6px;font:700 10px/1 monospace;cursor:pointer;flex:none}
+.dsg-hd .dsg-snd{margin-left:4px}
+.dsg-hd{flex-wrap:nowrap}
+.dsg-me{display:flex;flex-direction:column;gap:2px;white-space:nowrap}
+.dsg-me .hp{display:block;width:52px;height:4px;background:#2a1010;border:1px solid #4a2a2a}
+.dsg-me .hp i{display:block;height:100%;width:100%;background:#5aff6a;transition:width .2s}
+.dsg-gold{color:#ffd84a;font-weight:800;white-space:nowrap}.dsg-gold em{font-style:normal}
+.dsg-act{display:flex;gap:4px;padding:6px 10px 0;background:#0b0910;overflow-x:auto;scrollbar-width:none}
+.dsg-act::-webkit-scrollbar{display:none}
+.dsg-act button{position:relative;flex:none;background:#1d1726;color:#e8dcff;border:1px solid #3a2f48;border-radius:4px;padding:5px 8px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;overflow:hidden}
+.dsg-act button:disabled{opacity:.35}
+.dsg-act button em{font-style:normal;color:#ff7a9a}
+.dsg-act .sk{background:linear-gradient(180deg,#6a3a12,#3a2008);color:#ffd84a;border-color:#a8742a}
+.dsg-act .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.65)}
+.dsg-act .dot{display:none;position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:#ff4a5a}
+.dsg-float.dmg{color:#fff;font-size:10px}
+.dsg-float.crit{color:#ffd84a;font-size:14px}
+.dsg-float.gold{color:#ffd84a;font-size:9px}
+.dsg-float.hurt{color:#ff5a5a;font-size:11px}
+.dsg-float.heal{color:#7dff8a;font-size:11px}
+.dsg-pan{position:absolute;inset:8px;z-index:6;background:rgba(18,12,26,.96);border:2px solid #8a6a2a;border-radius:6px;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.dsg-pan-h{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid #3a2f48;color:#ffcf4a}
+.dsg-pan-h button,.dsg-it button,.dsg-title button{background:#ffcf4a;color:#3a1204;border:0;border-radius:4px;padding:5px 9px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;flex:none}
+.dsg-it button:disabled{background:#3a2f48;color:#8a7f96}
+.dsg-pan-b{flex:1;overflow-y:auto;padding:6px 8px;scrollbar-width:none}
+.dsg-note{font-size:11.5px;color:#c9c0d6;margin:2px 2px 8px;line-height:1.5}
+.dsg-it{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #2f2540}
+.dsg-it canvas{width:30px;height:30px;image-rendering:pixelated;background:#2a2036;border-radius:3px;flex:none}
+.dsg-it>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dsg-it b{font-size:12.5px;color:#fff}.dsg-it small{font-size:10.5px;color:#a89cb6}
+.dsg-it.done{opacity:.5}
+.dsg-it>span:first-child:empty{width:0}
+.pot-ic{width:30px;height:30px;flex:none;border-radius:3px;background:radial-gradient(circle at 50% 62%,#ff4a6a 0 7px,transparent 8px),#2a2036}
+.qbar{display:inline-block;width:46px;height:4px;background:#2a2036;vertical-align:middle}.qbar i{display:block;height:100%;background:#ffcf4a}
+.dsg-title{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 40%,#3a2160,#0d0b14 70%);transition:opacity .4s}
+.dsg-title.out{opacity:0}
+.dsg-title-l{font:900 30px/.95 monospace;letter-spacing:.06em;color:#ffcf4a;text-align:center;text-shadow:3px 3px 0 #8a3a0a,0 0 18px rgba(255,190,80,.5);animation:ttl 2.4s ease-in-out infinite}
+.dsg-title-l small{display:block;font-size:11px;letter-spacing:.5em;color:#ffe9b0;margin-top:6px}
+.dsg-title p{font-size:11.5px;color:#d8ccef;margin:0}
+.dsg-title button{padding:8px 22px;font-size:13px;animation:blink 1.4s infinite}
+@keyframes ttl{50%{transform:translateY(-3px)}}
