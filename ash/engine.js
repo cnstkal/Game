@@ -147,7 +147,7 @@ const bg = $('#bg'), box = $('#box'), stageEl = $('#stage'), sheet = $('#sheet')
 function setBg(k) { if (window.ASH_PIXBG && ASH_PIXBG.has(k)) { bg.style.background = '#000'; bg.dataset.k = k; ASH_PIXBG.set(bg, k); const sc = $('#scn'); sc.dataset.k = k; sc.innerHTML = ''; return; } const b = BGS[k] || BGS.street; bg.style.background = `radial-gradient(ellipse at 50% 30%, ${b[1]}88, transparent 70%), linear-gradient(180deg, ${b[0]}, #050505)`; bg.dataset.k = k;
   const sc = $('#scn'); if (sc.dataset.k !== k) { sc.dataset.k = k; sc.classList.remove('on'); void sc.offsetWidth; sc.innerHTML = window.ASH_SCENERY ? window.ASH_SCENERY(k) : ''; sc.classList.add('on'); } }
 function hud() {
-  $('.h-day').innerHTML = `<b>${G.day}일째</b> · ${SLOTS[Math.min(2, G.slot)]}`;
+  $('.h-day').innerHTML = G.side ? '<b>외전</b>' : `<b>${G.day}일째</b> · ${SLOTS[Math.min(2, G.slot)]}`;
   $('.h-hp').textContent = `체력 ${Math.round(G.hp)}`; $('.h-hp').className = 'h-hp' + (G.hp < 30 ? ' low' : '');
   $('.h-hum').textContent = `인간성 ${Math.round(G.hum)}`; $('.h-hum').className = 'h-hum' + (G.hum < 30 ? ' low' : '');
   $('.h-money').textContent = won(G.money);
@@ -233,6 +233,7 @@ async function play(id, pos = 0) {
       if (cmd === 'shake') { shake(); continue; }
       if (cmd === 'game') { const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
       if (cmd === 'done') { G.done[arg] = 1; continue; }
+      if (cmd === 'side') return sideEnd(arg);
     }
   }
   G.done[id] = 1; openMap();
@@ -428,24 +429,43 @@ async function ending(k) {
 }
 
 /* ───────── 저장 · 타이틀 ───────── */
-function save() { store.set(SAVE, { ...G, log: G.log.slice(-40) }); }
+function save() { if (G.side) return; store.set(SAVE, { ...G, log: G.log.slice(-40) }); }
 function title() {
   runTok++; box.className = ''; stageEl.innerHTML = ''; sheet.className = ''; setBg('ash');
   const sv = store.get(SAVE, null), E = store.get(ENDS, {});
   const t = el('div', 'title', `<small>미완의 도시에서 쓰는 이야기</small><h1>잿빛도시</h1><p>바이러스가 지나간 지 3년.<br>살아남은 열 명 중 한 명이 된 정윤호는, 서울로 간다.</p>
     <div class="tb">${sv && sv.scene ? `<button data-x="cont">이어하기 · ${sv.day}일째</button>` : ''}<button data-x="new">처음부터</button></div>
     <div class="tw"><b>이 이야기에는</b> 폭력, 감염과 죽음, 강압적인 관계가 나옵니다. 성적인 장면은 직접 그리지 않고 넘어갑니다.</div>
-    <h4>엔딩 도감 ${Object.keys(E).length} / ${ENDINGS.length}</h4>${endList(E)}`);
+    ${sideList(E)}<h4>엔딩 도감 ${Object.keys(E).length} / ${ENDINGS.length}</h4>${endList(E)}`);
   root.appendChild(t);
   t.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; t.remove();
+    if (b.dataset.x === 'side') return sideStart(b.dataset.k);
     if (b.dataset.x === 'cont') { G = { ...fresh(), ...sv }; hud(); if (G.pos > 0 && G.scene !== 'map') play(G.scene, 0); else openMap(); }
     else { G = fresh(); start(true); } };
 }
 function start() { hud(); play('p1'); }
 
+/* ───────── 외전: 루트 엔딩을 본 캐릭터와 둘만의 이야기 ───────── */
+const SIDES = window.ASH_SIDES || [];
+const sideList = E => { const on = SIDES.filter(x => E[x.need]); return SIDES.length ? `<h4>외전 ${on.length} / ${SIDES.length}</h4><div class="sides">${SIDES.map(x => E[x.need] ? `<button data-x="side" data-k="${x.k}" style="--c:${x.col}"><b>${esc(x.who)}</b><small>${esc(x.t)}</small></button>` : `<button disabled><b>???</b><small>${esc(x.who)} 루트 엔딩 후 열림</small></button>`).join('')}</div>` : ''; };
+function sideStart(k) {
+  const x = SIDES.find(s => s.k === k); if (!x) return title();
+  G = fresh(); G.side = k; G.day = 200; G.money = 50000; G.hp = 100; G.hum = 80;
+  G.met[x.who] = 1; G.rel[x.who] = 80; hud(); play('side_' + k);
+}
+async function sideEnd(k) {
+  runTok++;
+  const x = SIDES.find(s => s.k === k) || SIDES[0];
+  const W = store.get('ash.sides.v1', {}); W[k] = 1; store.set('ash.sides.v1', W);
+  box.className = ''; stageEl.innerHTML = ''; sheet.className = '';
+  const n = el('div', 'endcard', `<small>외전 · ${esc(x.who)}</small><h2 style="color:${x.col}">${esc(x.t)}</h2><p>${esc(x.end).replace(/ ; /g, '<br>')}</p><div class="ebtn"><button data-x="title">타이틀</button></div>`);
+  root.appendChild(n);
+  n.onclick = ev => { if (!ev.target.closest('[data-x]')) return; n.remove(); G = fresh(); const sv = store.get(SAVE, null); if (sv) G = { ...G, ...sv }; title(); };
+}
+
 // 이야기 사건이 끝나면 시간이 흐른다 (지도에서 고른 경우)
 openMap = (function (orig) { return function () { if (advanceAfter) { advanceAfter = false; advance(); } return orig(); }; })(openMap);
 
-window.__ash = { get G() { return G; }, set G(v) { G = v; }, play, openMap, apply, test, GAMES };
+window.__ash = { sideStart, get G() { return G; }, set G(v) { G = v; }, play, openMap, apply, test, GAMES };
 hud(); title();
 })();
