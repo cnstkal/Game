@@ -183,3 +183,7 @@ pre{white-space:pre-wrap;word-break:keep-all;font:inherit;line-height:1.75}
   .fmap{margin-left:18px;width:calc(100% - 18px)}
   .chat~#clues,.os:has(.chat) #clues{display:none}
 }
+
+.pwr{position:relative;display:block}.pwr input{width:100%;padding-right:44px}
+.pwm{-webkit-text-security:disc;text-security:disc}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:6px;font-size:15px;opacity:.7}

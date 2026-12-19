@@ -68,7 +68,7 @@ function login() {
     <form class="lg-box" autocomplete="off">
       <div class="seal">KSC</div><b>S-NET 로그인</b><small>인가된 인원만 접속할 수 있습니다</small>
       <label>사번<input value="R-0927" readonly></label>
-      <label>비밀번호<input type="password" name="pw" placeholder="한글 입력 가능" autofocus></label>
+      <label>비밀번호<span class="pwr"><input type="text" class="pwm" name="pw" placeholder="한글로 입력" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="ko"><button type="button" class="eye" title="보기">👁</button></span></label>
       <p class="hint">비밀번호 힌트: <i>내가 유일하게 싫어하는 것 (2글자)</i></p>
       <p class="err"></p>
       <button>접속</button>
@@ -77,9 +77,10 @@ function login() {
   app.appendChild(l);
   const f = $('form', l);
   f.pw.oninput = () => sfx.key();
+  $('.eye', l).onclick = () => { f.pw.classList.toggle('pwm'); f.pw.focus(); };
   f.onsubmit = e => { e.preventDefault();
     const v = f.pw.value.trim();
-    if (['야근', '야근.', '야 근'].includes(v)) { beep(1046, .1); l.classList.add('ok'); setTimeout(() => { os(); fire('start'); }, 700); return; }
+    if (['야근', '야근.', '야 근', 'dkrms'].includes(v.toLowerCase())) { beep(1046, .1); l.classList.add('ok'); setTimeout(() => { os(); fire('start'); }, 700); return; }
     const JOKE = { '커피': '커피는… 싫어하는 게 아니잖아요. 병원에서 줄이랬을 뿐.', '아메리카노': '그건 사약이죠. 싫은 건 아니고.', '0927': '그건 사번이에요.', '윤호': '…지금 그럴 때가 아니에요.', '정윤호': '…지금 그럴 때가 아니에요.', '박성화': '그 사람이 싫은 건 아니잖아요.', '정우영': '친구예요. 시끄럽긴 해도.', '출근': '거의 정답. 근데 출근은 할 만해요. 문제는 그 뒤죠.', '퇴근': '퇴근은 좋아하죠. 해 본 지 오래돼서 그렇지.' };
     if (JOKE[v]) { sfx.err(); $('.err', l).textContent = JOKE[v]; return; }
     fails++; sfx.err(); f.classList.remove('shk'); void f.offsetWidth; f.classList.add('shk');
@@ -116,7 +117,7 @@ function hud() {
   const badge = { msg: Object.values(S.unread).reduce((a, b) => a + b, 0), mail: S.mails.filter(m => !S.mread[m.id]).length };
   $$('.nav button').forEach(b => { const n = badge[b.dataset.t] || 0; $('em', b).textContent = n || ''; b.classList.toggle('on', b.dataset.t === tab); });
 }
-function toast(t, cls = '') { const n = el('div', 'toast ' + cls, t); $('#toasts').appendChild(n); setTimeout(() => n.remove(), 3200); }
+function toast(t, cls = '') { const box = $('#toasts'); if (!box) return; const n = el('div', 'toast ' + cls, t); box.appendChild(n); setTimeout(() => n.remove(), 3200); }
 
 /* ───── 시간 · 사건 ───── */
 const TIMELINE = [
