@@ -39,7 +39,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 #box .nx{position:absolute;right:14px;bottom:8px;width:8px;height:8px;border-right:2px solid #aaa;border-bottom:2px solid #aaa;transform:rotate(45deg);animation:nx 1s infinite}
 #box.ask .nx{display:none}
 @keyframes nx{50%{transform:rotate(45deg) translate(3px,3px)}}
-#sheet{position:absolute;left:0;right:0;bottom:0;z-index:30;display:none;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+#sheet{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));z-index:30;display:none;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
 #sheet.on{display:block;animation:up .25s}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .ch{display:flex;flex-direction:column;gap:8px}
