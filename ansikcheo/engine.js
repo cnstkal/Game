@@ -8,6 +8,37 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ───────── 아이콘 (직접 그린 벡터) ───────── */
 const P = {
+  thumb: '<path d="M7 10v10H4V10zM9 20h8.2a2 2 0 002-1.6l1.2-6A2 2 0 0018.4 10H14l.8-3.6A1.8 1.8 0 0013 4.2L9 10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  share: '<path d="M14 5l7 6.5-7 6.5v-4c-5 0-8 1.5-10.5 5 .8-5.3 3.8-9.5 10.5-10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  globe: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  bookmark: '<path d="M6 3.5h12v17l-6-4.5-6 4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  dots: '<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.5 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+  bubble: '<path d="M20 11.5a8 8 0 01-11.6 7.1L4 20l1.4-4.2A8 8 0 1120 11.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+  dm: '<path d="M21 3.5L10.5 13.5M21 3.5l-6.5 17-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+  rt: '<path d="M7 18V8h9M13 5l3 3-3 3M17 6v10H8M11 19l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  views: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  home2: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+  homef: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="currentColor"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>',
+  user: '<circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c1.2-4 4-5.5 7.5-5.5s6.3 1.5 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  users: '<circle cx="9" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19.5c.8-3.3 3-4.8 6-4.8s5.2 1.5 6 4.8M15.5 5.8a3.3 3.3 0 010 6.4M17.5 14.9c2 .6 3.1 2.1 3.5 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  sqplus: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  reel: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 8.5h17M9 3.8l2.5 4.7M14.5 3.8L17 8.5M10.5 11.5v5l4-2.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  chev: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  compose: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 00-3-3L5 17z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 6h-8v13" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".0"/>',
+  tabs: '<rect x="3.5" y="7.5" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 4.5h10a2 2 0 012 2v10" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  fwd: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  hash: '<path d="M9.5 4L8 20M16 4l-1.5 16M4.5 9h16M3.5 15h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  emoti: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10.5" r="1.1" fill="currentColor"/><circle cx="15" cy="10.5" r="1.1" fill="currentColor"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  shop: '<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  info: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5M12 7.6v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  video2: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  menu3: '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+
   talk: '<path d="M12 4C7 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20l3.9-2.3c.7.1 1.4.2 2.1.2 5 0 9-3.1 9-7s-4-7-9-7z" fill="currentColor"/>',
   sms: '<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-4 3v-3H4a1 1 0 01-1-1V6a1 1 0 011-1z" fill="currentColor"/><path d="M7 9h10M7 12.5h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>',
   phone: '<path d="M7.2 3.5l2.3 3.8-1.6 1.9a10.5 10.5 0 005 5l1.9-1.6 3.8 2.3-.9 3.2c-.2.6-.8 1-1.4.9C10 18.3 5.7 14 4.9 7.8c-.1-.6.3-1.2.9-1.4l1.4-2.9z" fill="currentColor"/>',
@@ -453,14 +484,24 @@ function chatScreen(app, who) {
   const cutN = tnum(S.date), old = [];
   (window.APPDATA && APPDATA.chats || []).filter(c => c.app === app && c.who === who && c.ch <= S.ch.id)
     .forEach(c => c.list.forEach(([t, f, x]) => { const d = pdt(t); if (tnum(d) < cutN) old.push({ d, who: f === '나' ? '윤호' : f, text: x }); }));
-  old.sort((a, b) => tnum(a.d) - tnum(b.d)).slice(-12).forEach(m => $('.bubbles', n).appendChild(bubble(m.who, m.text, fmtTime(m.d), true)));
-  (S.chats[key] || []).forEach(m => $('.bubbles', n).appendChild(bubble(m.who, m.text, m.time, true)));
+  old.sort((a, b) => tnum(a.d) - tnum(b.d)).slice(-12).forEach(m => addB($('.bubbles', n), bubble(m.who, m.text, fmtTime(m.d), true)));
+  (S.chats[key] || []).forEach(m => addB($('.bubbles', n), bubble(m.who, m.text, m.time, true)));
   n.dataset.key = key;
   return n;
+}
+// 같은 사람이 이어서 보낸 말은 카톡처럼 묶는다: 프사·이름은 첫 말에만, 시간은 마지막 말에만
+function addB(list, b) {
+  const pv = list.lastElementChild;
+  if (pv && pv.classList.contains('bb') && pv.dataset.who === b.dataset.who) {
+    b.classList.add('cont');
+    if (pv.dataset.tm === b.dataset.tm) pv.classList.add('nt');
+  }
+  list.appendChild(b); return b;
 }
 function bubble(who, text, time, old) {
   const me = who === '윤호';
   const b = el('div', 'bb' + (me ? ' me' : '') + (old ? ' old' : ''));
+  b.dataset.who = who; b.dataset.tm = time || '';
   b.innerHTML = `${me ? '' : `<span class="av" style="--c:${colorOf(who)}">${esc(initial(who))}</span>`}<div class="bw">${me ? '' : `<span class="bn">${esc(who)}</span>`}<div class="row"><div class="bt"></div><span class="tm">${time}</span></div></div>`;
   if (old) $('.bt', b).textContent = text;
   return b;
@@ -488,7 +529,7 @@ async function chatLine(step) {
   }
   const b = bubble(me ? '윤호' : step.who, step.text, time);
   $('.bt', b).textContent = step.text;
-  list.appendChild(b); scrollEnd(body);
+  addB(list, b); scrollEnd(body);
   (S.chats[key] = S.chats[key] || []).push({ who: me ? '윤호' : step.who, text: step.text, time });
   await pause(step.text);
 }
@@ -903,7 +944,7 @@ function talkRoom(p, back, pre) {
   swap(n, 'up'); S.mode = 'talk';
   const list = $('.bubbles', n), body = $('.ab-body', n), inp = $('.ib-field', n), form = $('.ib', n);
   const all = talkLoad(); let h = all[p.id] || [];
-  const put = (who, text) => { const b = bubble(who, text, '', true); list.appendChild(b); scrollEnd(body); };
+  const put = (who, text) => { const b = bubble(who, text, '', true); addB(list, b); scrollEnd(body); };
   if (pre && pre.length) { pre.forEach(m => put(m.me ? '윤호' : p.id, m.text)); list.appendChild(el('div', 'sys', '여기부터는 직접 보내는 메시지')); }
   h.forEach(m => put(m.me ? '윤호' : p.id, m.text));
   if (!h.length && !(pre && pre.length)) list.appendChild(el('div', 'sys', aiCfg().key ? `${esc(p.id)}에게 먼저 말을 걸어 보세요.` : 'AI 설정에서 키를 넣어야 답장이 와요.'));
@@ -999,12 +1040,13 @@ function leavePhone() {
 // 지금까지 이야기에서 휴대폰에 쌓인 것들
 function phoneData() {
   const sv = load(), inStory = X.from === 'story' && S.ch;
-  const last = inStory ? S.ch.id : (sv.done ? CHAPTERS.length : (sv.unlocked || 1) - 1);
+  let last = inStory ? S.ch.id : (sv.done ? CHAPTERS.length : (sv.unlocked || 1) - 1);
+  const pre = !inStory && last < 1; if (pre) last = 1; // 아직 1장 전: 이야기 장면 없이 기본 내용만
   const D = { scenes: [], chats: {}, calls: [], posts: {}, year: YEARS[Math.max(1, last)], last: null };
   for (const c of CHAPTERS) {
     if (c.id > last) break;
     const st = c.steps || (c.steps = parse(c.script));
-    const end = inStory && c.id === S.ch.id ? S.i : st.length;
+    const end = pre ? 0 : inStory && c.id === S.ch.id ? S.i : st.length;
     const count = st.filter(x => x.t === 'scene').length;
     let no = 0, cur = null, d = { y: YEARS[c.id], mo: MONTHS[c.id][0], day: 1, h: 12, m: 0 };
     const lastWho = {};
@@ -1138,15 +1180,29 @@ function xChats(D, app) {
     const last = r.list[r.list.length - 1], p = r.persona || (app === '카카오톡' && personaFor(r.who));
     return `<button class="row-it" data-x="o" data-i="${i}"><span class="av" style="--c:${colorOf(r.who)}">${esc(initial(r.who))}</span>
       <span class="rt"><b>${esc(r.who)}${r.group ? ` <i class="gn">${r.group}</i>` : ''}</b><small>${esc(last ? (r.group && last.from && !last.me ? last.from + ': ' : '') + last.text : (p ? p.status : ''))}</small></span>
-      <span class="rr">${last ? `${last.d.mo}월 ${last.d.day}일` : ''}${p ? `<em>대화 가능</em>` : ''}</span></button>`;
+      <span class="rr">${last ? chatWhen(last.d) : ''}${app === '메시지' ? ico('chev', 13) : ''}${p ? `<em>대화 가능</em>` : last && !last.me && app !== '메시지' && hsh(r.who + last.text) % 3 === 0 ? `<i class="badge">${hsh(last.text) % (r.group ? 60 : 4) + 1}</i>` : ''}</span></button>`;
   }).join('') : empty('아직 대화가 없어요');
-  xApp(app, html, 'chats', { title: app === '카카오톡' ? '채팅' : app === '메시지' ? '메시지' : app, on: (x, b) => {
+  const ac = (APP[app] || {}).ic, big = X.year >= 2018;
+  const pre = ac === 'talk' && X.year >= 2022 ? `<div class="kk-ad"><b>톡캘린더</b><span>이번 주 일정을 카톡에서 바로 확인하세요</span><small>AD</small></div>` : ac === 'imsg' && big ? `<div class="ios-search">${ico('search', 15)} 검색</div>` : '';
+  const cn = xApp(app, (big && (ac === 'talk' || ac === 'imsg') ? `<h1 class="bigt">${app === '카카오톡' ? '채팅' : '메시지'}${ac === 'talk' ? `<span>${ico('search', 22)}${ico('talk', 22)}${ico('gear', 22)}</span>` : ''}</h1>` : '') + pre + html, 'chats chats-' + ac, { title: app === '카카오톡' ? '채팅' : app === '메시지' ? '메시지' : app, on: (x, b) => {
     const r = rows[+b.dataset.i]; if (!r) return;
     const back = () => xChats(phoneData(), app);
     const p = !r.group && (r.persona || (app === '카카오톡' && personaFor(r.who)));
     if (p) return talkRoom(p, back, r.list.map(m => ({ me: m.me, text: m.text })));
     xThread(r, back);
   } });
+  if (ac === 'talk' || ac === 'imsg') {
+    const h = $('.ah', cn); h.classList.add('skin');
+    h.innerHTML = `<span class="ab" data-x="home">${ico('back', 20)}<span>${X.year < 2018 ? '편집' : ''}</span></span><span class="at"><b>${big ? '' : app === '카카오톡' ? '채팅' : '메시지'}</b></span><span class="ar">${ac === 'imsg' ? ico('compose', 22) : X.year < 2018 ? ico('plus', 22) : ''}</span>`;
+    if (ac === 'talk') cn.appendChild(tabBar(TABBAR.talk(X.year)));
+  }
+}
+function chatWhen(d) {
+  const n = X.date ? dayDiff(X.date, d) : 9;
+  if (n <= 0) return `${d.h < 12 ? '오전' : '오후'} ${((d.h + 11) % 12) + 1}:${String(d.m || 0).padStart(2, '0')}`;
+  if (n === 1) return '어제';
+  if (X.year >= 2018 && n < 7) return ['일', '월', '화', '수', '목', '금', '토'][new Date(d.y, d.mo - 1, d.day).getDay()] + '요일';
+  return d.y !== (X.date || d).y ? `${d.y}. ${d.mo}. ${d.day}.` : `${d.mo}월 ${d.day}일`;
 }
 function xThread(r, back) {
   const a = APP[r.app] || APP['카카오톡'];
@@ -1154,7 +1210,7 @@ function xThread(r, back) {
   n.innerHTML = `<header class="ah"><span class="ab" data-x="b">${ico('back', 20)}</span><span class="at"><b>${esc(r.who)}</b><small>${esc(r.app)}</small></span><span class="ar"></span></header>
     <div class="ab-body"><div class="bubbles"></div></div><div class="ib"><div class="ib-in ro">이 대화에는 답장할 수 없어요</div></div>`;
   const list = $('.bubbles', n); let day = '';
-  r.list.forEach(m => { const t = fmtD(m.d); if (t !== day) { day = t; list.appendChild(el('div', 'day', t)); } list.appendChild(bubble(m.me ? '윤호' : (m.from || r.who), m.text, fmtTime(m.d), true)); });
+  r.list.forEach(m => { const t = fmtD(m.d); if (t !== day) { day = t; list.appendChild(el('div', 'day', t)); } addB(list, bubble(m.me ? '윤호' : (m.from || r.who), m.text, fmtTime(m.d), true)); });
   swap(n, 'up'); S.mode = 'xapp'; scrollEnd($('.ab-body', n));
   n.addEventListener('click', e => { if (e.target.closest('[data-x=b]')) back(); });
 }
@@ -1188,6 +1244,63 @@ function xNotes(D) {
   } });
 }
 
+
+/* ───────── 그 시절 앱 모양 (피드) ───────── */
+const dayDiff = (a, b) => Math.round((new Date(a.y, a.mo - 1, a.day || 1) - new Date(b.y, b.mo - 1, b.day || 1)) / 864e5);
+const hsh = t => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const HANDLE = { '럭키': 'lucky_official', '정윤호': 'yoonho_j', '윤호': 'yoonho_j', '성화': 'sunghwa.p', '박성화': 'sunghwa.p', '홍중': 'hj_stage', '우영': 'wooyoung_0' };
+const handleOf = t => HANDLE[t] || ['moon', 'blue', 'day', 'sky', 'night', 'cat', 'film', 'lucky'][hsh(t) % 8] + '_' + (hsh(t) % 900 + 100);
+const IGBG = ['room', 'street', 'cafe', 'night', 'park', 'stage', 'city', 'osaka', 'store', 'loft', 'fest', 'izakaya'];
+function ago(d) {
+  const n = X.date ? dayDiff(X.date, d) : 99;
+  return n <= 0 ? '방금' : n < 7 ? `${n}일 전` : `${d.mo}월 ${d.day}일`;
+}
+const num = n => n >= 10000 ? (n / 10000).toFixed(1).replace('.0', '') + '만' : n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + '천' : String(n);
+function feedPost(app, p, i, liked) {
+  const ic = (APP[app] || {}).ic, lines = (p.body || '').split(' ; ');
+  const stat = /좋아요|마음|공감/.test(lines[lines.length - 1]) ? lines.pop() : '';
+  const likeN = +((stat.match(/(?:좋아요|마음|공감)\s*([\d,.]+)/) || [])[1] || '0').replace(/,/g, '') || (hsh(p.title + p.body) % 80 + 3);
+  const cm = p.c || [], who = p.title.split(/\s*—\s*/)[0], av = `<span class="av" style="--c:${colorOf(who)}">${esc(initial(who.split(/\s/)[0]))}</span>`;
+  const cms = cm.length ? `<div class="cmts pre">${cm.map(([a, t]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0])}</span><p><b>${esc(a)}</b>${esc(t)}</p></div>`).join('')}</div>` : '';
+  const mine = p.mine ? ' mine' : '';
+  if (ic === 'fb') return `<article class="post fbp${mine}"><header>${av}<span class="rt"><b>${esc(p.title)}</b><small>${p.d.mo}월 ${p.d.day}일 · ${ico('globe', 11)}</small></span><span class="pm">${ico('dots', 18)}</span></header>
+    <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
+    <div class="ps"><span class="fb-r">${ico('thumb', 10)}</span> ${likeN.toLocaleString()}<span class="ps-r">댓글 ${cm.length || hsh(p.body) % 9}개</span></div>
+    <footer><button data-x="like" data-i="${i}" class="${liked ? 'on' : ''}">${ico('thumb', 18)}<span>좋아요</span></button><button data-x="cm" data-i="${i}">${ico('bubble', 18)}<span>댓글 달기</span></button><button data-x="sh">${ico('share', 18)}<span>공유하기</span></button></footer><div class="cm-slot">${cms}</div></article>`;
+  if (ic === 'snap') {
+    const bg = p.bg || IGBG[hsh(p.title + p.body) % IGBG.length], name = handleOf(who);
+    return `<article class="post igp${mine}"><header><span class="ring">${av}</span><span class="rt"><b>${esc(name)}</b>${p.place ? `<small>${esc(p.place)}</small>` : ''}</span><span class="pm">${ico('dots', 18)}</span></header>
+    <div class="ig-img">${photoArt({ bg, m: p.m }, 'th')}</div>
+    <footer><button data-x="like" data-i="${i}" class="${liked ? 'on' : ''}">${ico(liked ? 'blue' : 'heart', 25)}</button><button data-x="cm" data-i="${i}">${ico('bubble', 24)}</button><button data-x="sh">${ico('dm', 24)}</button><span class="sp"></span><button data-x="sv">${ico('bookmark', 24)}</button></footer>
+    <div class="ig-txt"><b class="ig-like${liked ? ' on' : ''}">좋아요 ${(likeN + (liked ? 1 : 0)).toLocaleString()}개</b><p><b>${esc(name)}</b> ${lines.map(esc).join(' ')}</p>${cm.length ? `<small class="ig-all" data-x="cm" data-i="${i}">댓글 ${cm.length}개 모두 보기</small>` : ''}<small class="ig-ago">${ago(p.d)}</small></div><div class="cm-slot">${cms}</div></article>`;
+  }
+  if (ic === 'bird') {
+    const name = who.startsWith('@') ? who.slice(1) : handleOf(who), x = X.year >= 2023, disp = who.replace(/^@/, '').replace(/_/g, ' ');
+    return `<article class="post twp${mine}">${av}<div class="tw-b"><div class="tw-h"><b>${esc(disp)}</b><span>@${esc(name)} · ${ago(p.d)}</span><span class="pm">${ico('dots', 16)}</span></div>
+    <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>
+    <footer><button data-x="cm" data-i="${i}">${ico('bubble', 17)}<span>${cm.length || ''}</span></button><button data-x="sh">${ico('rt', 17)}<span>${num(hsh(p.body) % 300)}</span></button><button data-x="like" data-i="${i}" class="${liked ? 'on' : ''}">${ico(liked ? 'blue' : 'heart', 17)}<span>${num(likeN)}</span></button>${x ? `<button data-x="sh">${ico('views', 17)}<span>${num(likeN * 23 + 400)}</span></button>` : ''}<button data-x="sv">${ico('share', 17)}</button></footer><div class="cm-slot">${cms}</div></div></article>`;
+  }
+  return `<article class="post${mine}"><header>${av}<span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
+    <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>${stat ? `<div class="ps">${esc(stat)}</div>` : ''}
+    <footer><button data-x="like" data-i="${i}" class="${liked ? 'on' : ''}">${ico('blue', 18)}<span>좋아요</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot">${cms}</div></article>`;
+}
+const FEED_TOP = {
+  fb: () => [`<span class="fb-s">${ico('search', 15)} 검색</span><span class="fb-m">${ico('talk', 22)}</span>`, `<div class="fb-sub"><span>${ico('video2', 16)} 라이브</span><span>${ico('photo', 16)} 사진</span><span>${ico('map', 16)} 체크인</span></div>`],
+  snap: y => [`${y < 2020 ? `<span>${ico('camera', 25)}</span>` : ''}<b class="ig-logo">Instagram</b><span class="sp"></span>${y >= 2020 ? `<span>${ico('heart', 24)}</span>` : ''}<span>${ico('dm', 24)}</span>`, `<div class="ig-st">${['내 스토리', 'sunghwa.p', 'hj_stage', 'lucky_official', 'wooyoung_0', 'daily.log', 'cafe_on'].map((n, k) => `<span class="ig-s"><span class="ring${k ? '' : ' me'}"><span class="av" style="--c:${colorOf(n)}">${esc([...n][0])}</span></span><small>${esc(n)}</small></span>`).join('')}</div>`],
+  bird: y => [`<span class="av sm" style="--c:${COLORS['윤호']}">윤</span><span class="tw-logo">${ico(y >= 2023 ? 'xlogo' : 'bird', 24)}</span><span>${ico('sparkle', 20)}</span>`, y >= 2023 ? '<div class="tw-tabs"><b>추천</b><span>팔로우 중</span></div>' : '<div class="tw-tabs one"><b>홈</b></div>'],
+};
+const TABBAR = {
+  fb: () => ['homef', 'users', 'video2', 'bell', 'menu3'],
+  snap: y => ['homef', 'search', y >= 2021 ? 'reel' : 'sqplus', y >= 2021 ? 'shop' : 'heart', 'user'],
+  bird: y => ['homef', 'search', y >= 2023 ? 'users' : 'bell', y >= 2023 ? 'bell' : 'mail', 'mail'],
+  talk: y => y < 2018 ? ['user', 'talk', 'hash', 'dots'] : y < 2023 ? ['user', 'talk', 'hash', 'shop', 'dots'] : ['user', 'talk', 'video2', 'shop', 'dots'],
+};
+function tabBar(list) {
+  const t = el('nav', 'tabbar');
+  t.innerHTML = list.map((k, j) => `<span class="${j === (list.includes('talk') ? 1 : 0) ? 'on' : ''}">${ico(k, 24)}</span>`).join('');
+  return t;
+}
+
 /* SNS 피드: 좋아요, 댓글, 직접 글쓰기 */
 function xFeed(D, app) {
   const mine = lsGet('ansikcheo.myposts', {})[app] || [];
@@ -1195,18 +1308,16 @@ function xFeed(D, app) {
   const likes = lsGet('ansikcheo.likes', {});
   const pk = p => app + '|' + p.title + '|' + p.body;
   const html = `<form class="compose"><span class="av" style="--c:${COLORS['윤호']}">윤호</span><input name="t" maxlength="120" placeholder="${app === '페이스북' ? '무슨 생각을 하고 계신가요?' : app === '카카오스토리' ? '오늘의 이야기를 남겨보세요' : app === '트위터' ? '무슨 일이 일어나고 있나요?' : '문구를 입력하세요…'}" autocomplete="off"><button>${ico('send', 16)}</button></form>` +
-    (posts.length ? posts.map((p, i) => {
-      const lines = (p.body || '').split(' ; '), stat = /좋아요|마음|공감/.test(lines[lines.length - 1]) ? lines.pop() : '';
-      return `<article class="post${p.mine ? ' mine' : ''}"><header><span class="av" style="--c:${colorOf(p.title)}">${esc(initial(p.title.split(/[\s—]/)[0]))}</span><span class="rt"><b>${esc(p.title)}</b><small>${fmtD(p.d)}</small></span></header>
-        <div class="pb">${lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>${stat ? `<div class="ps">${esc(stat)}</div>` : ''}
-        <footer><button data-x="like" data-i="${i}" class="${likes[pk(p)] ? 'on' : ''}">${ico('blue', 18)}<span>${app === '트위터' ? '마음' : '좋아요'}</span></button><button data-x="cm" data-i="${i}">${ico('talk', 18)}<span>댓글</span></button></footer><div class="cm-slot">${p.c ? `<div class="cmts pre">${p.c.map(([a, t]) => `<div class="cm"><span class="av sm" style="--c:${colorOf(a)}">${esc([...a][0])}</span><p><b>${esc(a)}</b>${esc(t)}</p></div>`).join('')}</div>` : ''}</div></article>`;
-    }).join('') : empty('아직 게시물이 없어요'));
-  const n = xApp(app, html, 'feed feed-' + (APP[app] || {}).ic, { on: (x, b) => {
+    (posts.length ? posts.map((p, i) => feedPost(app, p, i, likes[pk(p)])).join('') : empty('아직 게시물이 없어요'));
+  const ic = (APP[app] || {}).ic, alt = APP[app] && APP[app].alt ? APP[app].alt(X.year) : null;
+  const top = FEED_TOP[ic] ? FEED_TOP[ic](X.year) : null;
+  const n = xApp(app, (top ? top[1] : '') + html, 'feed feed-' + ic + (alt && alt.ic ? ' feed-' + alt.ic : ''), { on: (x, b) => {
     const p = posts[+b.dataset.i]; if (!p) return;
-    if (x === 'like') { const L = lsGet('ansikcheo.likes', {}); L[pk(p)] = !L[pk(p)]; lsSet('ansikcheo.likes', L); b.classList.toggle('on', !!L[pk(p)]); return; }
+    if (x === 'like') { const L = lsGet('ansikcheo.likes', {}); L[pk(p)] = !L[pk(p)]; lsSet('ansikcheo.likes', L); b.classList.toggle('on', !!L[pk(p)]); const h = $('.ig-like', b.closest('.post')); h && h.classList.toggle('on', !!L[pk(p)]); return; }
     if (x === 'cm') {
       const slot = $('.cm-slot', b.closest('.post'));
       if (slot.dataset.ai) return;
+      const pre = $('.cmts.pre', slot); if (pre && getComputedStyle(pre).display === 'none' || pre && pre.classList.contains('open')) { pre.classList.toggle('open'); return; }
       if (!p.mine) return toast(p.c ? `댓글 ${p.c.length}개` : '댓글이 없어요');
       if (!aiCfg().key) return toast('AI 설정에서 키를 넣으면 내 글에 댓글이 달려요');
       slot.dataset.ai = 1;
@@ -1219,6 +1330,8 @@ function xFeed(D, app) {
     if (aiCfg().key) setTimeout(() => { const first = $('.post.mine [data-x=cm]', S.cur); first && first.click(); }, 400);
     else toast('게시했어요');
   } });
+  if (top) { const h = $('.ah', n); h.className = 'ah skin'; h.innerHTML = `<span class="ab" data-x="home">${ico('back', 20)}</span>${top[0]}`; }
+  if (TABBAR[ic]) n.appendChild(tabBar(TABBAR[ic](X.year)));
   return n;
 }
 function xPosts(D, id) {
@@ -1397,14 +1510,35 @@ function xBrowser(D) {
   const hist = AD.history.filter(h => h.ch <= D.lastCh).slice().reverse();
   const sync = AD.synced && D.lastCh >= AD.synced.ch && X.year === 2015;
   const html = `<form class="url"><input name="q" placeholder="검색 또는 웹사이트 주소" autocomplete="off" enterkeyhint="search"></form>
-    ${sync ? `<h3 class="ph-y">다른 기기의 탭</h3><p class="br-dev">${ico('phone', 14)} ${AD.synced.device} · 같은 계정으로 동기화됨</p>${AD.synced.tabs.map(t => `<button class="row-it" data-x="q" data-q="${esc(t)}"><span class="ci web">${ico('web', 16)}</span><span class="rt"><b>${esc(t)}</b><small>열려 있는 탭</small></span></button>`).join('')}` : ''}
+    ${sync ? `<h3 class="ph-y">다른 기기의 탭</h3><p class="br-dev">${ico('phone', 14)} ${AD.synced.device} · 같은 계정으로 동기화됨</p>${AD.synced.tabs.map(t => `<button class="row-it" data-x="q" data-q="${esc(t)}"><span class="ci web">${ico('web', 16)}</span><span class="rt"><b>${esc(t)}</b><small>열려 있는 탭</small></span></button>`).join('')}${(AD.synced.visits || []).length ? `<h3 class="ph-y">${AD.synced.device} 방문 기록</h3>${AD.synced.visits.map((v, i) => `<button class="row-it" data-x="av" data-i="${i}"><span class="ci fav" style="background:${v.c}">${esc(v.t[0])}</span><span class="rt"><b>${esc(v.t)}</b><small>${esc(v.u)} · ${esc(v.when)}</small></span></button>`).join('')}` : ''}` : ''}
     <h3 class="ph-y">방문 기록</h3>${hist.map(h => h.q.slice().reverse().map(q => `<button class="row-it" data-x="q" data-q="${esc(q)}"><span class="ci">${ico('clock', 16)}</span><span class="rt"><b>${esc(q)}</b><small>${h.who === '윤호' ? '이 iPhone' : `${esc(h.who)}의 iPhone에서 동기화`}</small></span></button>`).join('')).join('') || empty('기록이 없어요')}`;
-  xApp('인터넷', html, 'browser', { title: '', on: (x, b) => x === 'q' && xResults(D, b.dataset.q), submit: f => { const q = f.q.value.trim(); q && xResults(D, q); } });
+  sfBar(xApp('인터넷', html, 'browser', { title: '', on: (x, b) => x === 'q' ? xResults(D, b.dataset.q) : x === 'av' && xSite(D, AD.synced.visits[+b.dataset.i]), submit: f => { const q = f.q.value.trim(); q && xResults(D, q); } }));
+}
+function sfBar(n) {
+  const t = el('nav', 'tabbar sf-bar');
+  t.innerHTML = ['back', 'fwd', 'share', 'book', 'tabs'].map((k, j) => `<span class="${j > 1 ? 'on' : ''}">${ico(k, 23)}</span>`).join('');
+  n.appendChild(t); return n;
 }
 function xResults(D, q) {
   const n = (q.length * 97131) % 900000 + 12000;
   const res = [['지식iN', `${q} 알려주세요`, '답변 3개 · 질문자 채택'], ['블로그', `${q} 총정리 (직접 겪어 봄)`, '저도 처음엔 막막했는데요…'], ['카페', `${q} 후기 모음`, '댓글 128 · 조회 2.1만'], ['뉴스', `"${q}" 관련 기사`, '최근 1주']];
   xApp('인터넷', `<form class="url"><input name="q" value="${esc(q)}" autocomplete="off" enterkeyhint="search"></form><p class="br-n">검색결과 약 ${n.toLocaleString()}개</p>${res.map(r => `<div class="res"><small>${r[0]}</small><b>${esc(r[1])}</b><p>${r[2]}</p></div>`).join('')}`, 'browser', { backLabel: '기록', title: '', back: () => xBrowser(phoneData()), submit: f => { const v = f.q.value.trim(); v && xResults(D, v); } });
+}
+
+/* 종호 기기에서 동기화된 성인 사이트: 연령 확인 → 모자이크 색면만 보임 */
+function mosaic(seed, w = 8, h = 6) {
+  let r = seed * 9301 + 49297, o = '';
+  const pal = [['#e8a0a8', '#c76b7a', '#f2c6b4', '#9a4f63'], ['#b7a3e0', '#7d64b8', '#e4c7e8', '#4f3d7a'], ['#f0b48a', '#d07a5a', '#f7d9c2', '#8a4a3a'], ['#9fc7d8', '#5c8fa8', '#d8e8ee', '#3a5a70']][seed % 4];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { r = (r * 9301 + 49297) % 233280; o += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[r % 4]}"/>`; }
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${o}</svg>`;
+}
+function xSite(D, v, ok) {
+  if (!v) return;
+  const back = () => xBrowser(D);
+  if (!ok) return xApp('인터넷', `<div class="url ro">${ico('lock', 12)} ${esc(v.u)}</div><div class="agegate"><div class="ag19">19</div><b>청소년 유해매체물</b><p>이 정보내용은 청소년 유해매체물로서 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」 및 「청소년 보호법」에 따라 19세 미만의 청소년이 이용할 수 없습니다.</p><button class="ag-ok" data-x="ok">19세 이상 · 성인인증</button><button class="ag-no" data-x="no">19세 미만 나가기</button><small>자동 로그인됨 · ${esc(AD.synced.device)}</small></div>`, 'browser site', { title: '', backLabel: '방문 기록', back, on: x => x === 'ok' ? xSite(D, v, 1) : x === 'no' && back() });
+  const items = v.list.map((t, i) => `<div class="mz"><div class="mz-i">${mosaic(i + v.seed)}<span>${String(10 + (i * 7) % 50)}:${String((i * 13) % 60).padStart(2, '0')}</span></div><b>${esc(t)}</b><small>조회 ${((i + 3) * 1733 % 90000 + 1200).toLocaleString()}</small></div>`).join('');
+  xApp('인터넷', `<div class="url ro">${ico('lock', 12)} ${esc(v.u)}</div><div class="site-h" style="background:${v.c}"><b>${esc(v.t)}</b><span>최신 · 인기 · 장르</span></div><div class="mz-g">${items}</div><p class="site-f">마지막 방문 ${esc(v.when)} · ${esc(AD.synced.device)}</p>`, 'browser site', { title: '', backLabel: '방문 기록', back });
+  if (!S.seenAv) { S.seenAv = 1; setTimeout(() => toast('…종호 기록이다. 윤호는 화면을 빨리 넘겼다.'), 600); }
 }
 
 /* 은행 */

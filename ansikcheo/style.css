@@ -662,3 +662,201 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ic.full{background:none!important;padding:0}
 .ic.full svg{display:block;width:100%;height:100%}
 [data-gen=ios26] .ic.full svg{filter:none}
+
+/* 동기화된 성인 사이트: 연령 확인 + 모자이크 */
+.ci.fav{color:#fff;font-weight:800;font-size:13px;border-radius:7px}
+.url.ro{margin:8px 14px;padding:9px 12px;border-radius:10px;background:#eef0f3;font-size:13px;color:#555;display:flex;gap:6px;align-items:center}
+.agegate{margin:18px;padding:26px 20px;border:1px solid #e3e3e3;border-radius:14px;background:#fff;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ag19{width:64px;height:64px;border-radius:50%;border:5px solid #e2231a;color:#e2231a;font-weight:900;font-size:26px;display:grid;place-items:center}
+.agegate b{font-size:17px}.agegate p{font-size:12.5px;color:#666;line-height:1.55}
+.ag-ok,.ag-no{width:100%;padding:12px;border-radius:10px;font-weight:700}.ag-ok{background:#e2231a;color:#fff}.ag-no{background:#f1f1f3;color:#333}
+.agegate small{color:#aaa;font-size:11px}
+.site{background:#111}.site .url.ro{background:#222;color:#aaa}
+.site-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff}.site-h b{font-size:15px}.site-h span{font-size:11.5px;opacity:.7}
+.mz-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.mz{color:#ddd}.mz-i{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;filter:saturate(.9)}.mz-i svg{width:100%;height:100%;display:block}
+.mz-i span{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;padding:1px 4px;border-radius:3px}
+.mz b{display:block;font-size:12.5px;margin-top:5px}.mz small{font-size:11px;color:#888}
+.site-f{color:#666;font-size:11px;text-align:center;padding:10px 0 30px}
+
+/* ═════════ 그 시절 앱 모양 ═════════ */
+.tabbar{flex:none;display:flex;justify-content:space-around;align-items:center;height:50px;padding-bottom:0;background:#fff;border-top:1px solid #e6e6e9;color:#8e8e93}
+[data-era=notch] .tabbar,[data-era=island] .tabbar{height:78px;padding-bottom:26px}
+.tabbar span{display:grid;place-items:center;width:44px;height:40px}
+.tabbar .on{color:#111}
+.ah.skin{display:flex;gap:10px;align-items:center}
+.ah.skin .sp{flex:1}
+
+/* 페이스북 2015-2017 */
+.feed-fb .ah.skin{background:#3b5998;color:#fff;border:0;height:46px}
+.feed-fb .ah.skin .ab{color:#fff}
+.fb-s{flex:1;height:30px;border-radius:5px;background:#2d4373;color:#c3cde6;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:14px}
+.fb-m{color:#fff}
+.fb-sub{display:flex;background:#fff;border-bottom:1px solid #dddfe2;margin-bottom:0}
+.fb-sub span{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;height:38px;font-size:13px;font-weight:600;color:#4b4f56}
+.fb-sub span+span{border-left:1px solid #e9ebee}
+.fb-sub span:nth-child(1){color:#f02849}.fb-sub span:nth-child(2){color:#45bd62}.fb-sub span:nth-child(3){color:#f5533d}
+.feed-fb .compose{border-radius:0;margin:0 0 10px;border-bottom:1px solid #dddfe2}
+.feed-fb .compose input{background:#fff;border-radius:0;padding:0;color:#4b4f56}
+.feed-fb .compose .av{border-radius:3px}
+.fbp{border-top:1px solid #dddfe2;border-bottom:1px solid #dddfe2;padding:12px 12px 0;margin-bottom:10px}
+.fbp header .av{border-radius:3px;width:40px;height:40px}
+.fbp header b{color:#365899;font-size:14.5px;font-weight:700}
+.fbp header small{display:flex;align-items:center;gap:3px;font-size:12px;color:#90949c}
+.post .pm{color:#90949c;margin-left:auto}
+.fbp .pb{font-size:15px;color:#1d2129;padding:10px 0}
+.fbp .ps{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#90949c;border-bottom:1px solid #e5e5e5;padding:6px 0 8px}
+.fb-r{width:16px;height:16px;border-radius:50%;background:#5890ff;color:#fff;display:grid;place-items:center}
+.ps-r{margin-left:auto}
+.fbp footer button{font-size:13px;color:#616770;height:40px}
+.fbp footer button.on{color:#4267b2}
+.fbp footer button svg path{fill:none}
+.fbp footer button.on svg path{fill:none;stroke:#4267b2}
+.fbp .cm-slot .cmts{border-top:1px solid #e5e5e5}
+.fbp .cm p{background:#f2f3f5;border-radius:16px;padding:6px 10px}
+.fbp .cm p b{color:#365899}
+.feed-fb .tabbar .on{color:#4267b2}
+
+/* 카카오스토리 2015 */
+.feed-kstory .post{border-radius:6px;margin:0 10px 10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.feed-kstory .post header b{color:#5b3a14}
+
+/* 인스타그램 2018+ */
+.feed-snap{background:#fff}
+.feed-snap .ah.skin{background:#fff;border-bottom:1px solid #efefef;color:#111;height:48px}
+.feed-snap .ah.skin .ab{color:#111}
+.ig-logo{font-family:'Snell Roundhand','Savoye LET','Brush Script MT',cursive;font-size:29px;font-weight:700;letter-spacing:0;line-height:1;margin-top:2px}
+[data-gen=ios13] .ig-logo{flex:1;text-align:center}
+.ig-st{display:flex;gap:14px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid #efefef;scrollbar-width:none}
+.ig-st::-webkit-scrollbar{display:none}
+.ig-s{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:66px}
+.ig-s small{font-size:11.5px;color:#262626;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ring{display:grid;place-items:center;padding:2.5px;border-radius:50%;background:conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.ring .av{border:2.5px solid #fff;border-radius:50%}
+.ig-s .av{width:58px;height:58px;font-size:18px}
+.ring.me{background:#dbdbdb}
+.feed-snap .compose{display:none}
+.igp{padding:0;margin:0 0 6px;border:0}
+.igp header{padding:9px 12px}
+.igp header .ring{padding:2px}.igp header .av{width:30px;height:30px;font-size:11px;border-width:2px}
+.igp header b{font-size:14px;font-weight:700}.igp header small{font-size:11.5px;color:#262626}
+.ig-img .th{display:block;aspect-ratio:1/1;height:auto}
+.igp footer{display:flex;gap:14px;padding:8px 12px 2px;align-items:center}
+.igp footer button{flex:none;width:auto;height:34px;color:#262626}
+.igp footer .sp{flex:1}
+.igp footer button.on{color:#ed4956}
+.igp footer button svg path{fill:none;stroke:currentColor}
+.igp footer button.on svg path{fill:currentColor}
+.ig-txt{padding:0 12px 6px;font-size:14px;line-height:1.45;color:#262626}
+.ig-txt>b{display:block;font-weight:700;margin-bottom:3px}
+.ig-txt p b{font-weight:700}
+.ig-txt small{display:block;color:#8e8e8e;font-size:13px;margin-top:3px}
+.ig-txt .ig-ago{font-size:11px;margin-top:5px}
+.igp .cm-slot .cmts,.twp .cm-slot .cmts.pre{display:none}
+.igp .cm-slot .cmts.open,.twp .cm-slot .cmts.open{display:block}
+.igp .cm-slot .cmts{padding:0 12px 8px;border:0}
+.feed-snap .tabbar{color:#262626}
+
+/* 트위터 2022 → X 2023+ */
+.feed-bird{background:#fff}
+.feed-bird .ah.skin{background:#fff;color:#1d9bf0;border-bottom:0;justify-content:space-between}
+.feed-bird .ah.skin .ab{color:#0f1419}
+.feed-xlogo .ah.skin,.feed-xlogo .tw-logo{color:#0f1419}
+.tw-logo{position:absolute;left:50%;transform:translateX(-50%)}
+.feed-bird .ah.skin{position:relative}
+.feed-bird .ah.skin .av.sm{width:30px;height:30px;font-size:11px;border-radius:50%}
+.tw-tabs{display:flex;border-bottom:1px solid #eff3f4}
+.tw-tabs b,.tw-tabs span{flex:1;text-align:center;padding:12px 0;font-size:15px;color:#536471}
+.tw-tabs b{color:#0f1419;font-weight:700;position:relative}
+.tw-tabs b::after{content:'';position:absolute;left:50%;bottom:0;width:56px;height:4px;border-radius:2px;background:#1d9bf0;transform:translateX(-50%)}
+.feed-bird .compose{margin:0;border-radius:0;border-bottom:1px solid #eff3f4}
+.feed-bird .compose input{background:#fff;padding:0}
+.twp{display:flex;gap:10px;padding:12px 14px 4px;border-bottom:1px solid #eff3f4;margin:0}
+.twp>.av{width:40px;height:40px;border-radius:50%;font-size:13px}
+.tw-b{flex:1;min-width:0}
+.tw-h{display:flex;align-items:center;gap:4px;font-size:14.5px;white-space:nowrap;overflow:hidden}
+.tw-h b{font-weight:700;color:#0f1419}.tw-h span{color:#536471;overflow:hidden;text-overflow:ellipsis}
+.tw-h .pm{margin-left:auto;flex:none}
+.twp .pb{padding:2px 0 6px;font-size:15px;color:#0f1419}
+.twp footer{display:flex;justify-content:space-between;padding-right:10px}
+.twp footer button{flex:none;width:auto;height:34px;gap:5px;font-size:12.5px;font-weight:400;color:#536471}
+.twp footer button.on{color:#f91880}
+.twp footer button svg path{fill:none;stroke:currentColor}
+.twp footer button.on svg path{fill:currentColor}
+.twp .cm-slot .cmts{border-top:0;margin:0 0 6px}
+.feed-bird .tabbar .on{color:#0f1419}
+
+/* 카카오톡 목록 */
+.chats-talk{background:#fff}
+.chats-talk .ah.skin,.chats-imsg .ah.skin{display:grid;background:#fff;border-bottom:0}
+[data-era=classic] .chats-talk .ah.skin{background:#f7f7f7;border-bottom:1px solid #ddd}
+.chats-talk .ah .ab,.chats-talk .ah .ar{color:#191919}
+.bigt{display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:800;padding:2px 18px 8px;color:#000}
+.chats-talk .bigt{font-size:22px}
+.bigt span{display:flex;gap:16px;color:#191919}
+.chats-talk .row-it{border:0;padding:9px 18px}
+.chats-talk .row-it .av{width:48px;height:48px;border-radius:19px}
+[data-era=classic] .chats-talk .row-it .av{border-radius:18px}
+.chats-talk .rt b{font-size:15.5px;font-weight:600;color:#191919}
+.chats-talk .rt small{font-size:13px;color:#878787}
+.chats-talk .rr{font-size:11.5px;color:#a3a3a3;align-self:flex-start;padding-top:4px}
+.badge{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#f74e4e;color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.kk-ad{display:flex;align-items:center;gap:10px;margin:2px 16px 8px;padding:12px 14px;border-radius:12px;background:#f5f6f8;font-size:13px;color:#555}
+.kk-ad b{color:#191919;flex:none}.kk-ad span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-ad small{font-size:10px;color:#aaa}
+.chats-talk .tabbar .on{color:#191919}
+
+/* iOS 메시지 목록 */
+.chats-imsg{background:#fff}
+.chats-imsg .ah .ab,.chats-imsg .ah .ar{color:#007aff}
+[data-era=classic] .chats-imsg .ah.skin{background:#f7f7f7;border-bottom:1px solid #ccc}
+.ios-search{display:flex;align-items:center;gap:6px;margin:0 16px 8px;height:36px;border-radius:10px;background:#eeeef0;color:#8e8e93;padding:0 10px;font-size:16px}
+.chats-imsg .row-it{align-items:flex-start;padding:10px 16px 10px 14px;border-bottom:.5px solid #e0e0e4}
+.chats-imsg .row-it .av{width:44px;height:44px;background:linear-gradient(#a5abb8,#848b98);font-size:15px}
+[data-gen=ios9] .chats-imsg .row-it .av{display:none}
+[data-gen=ios9] .chats-imsg .row-it{padding-left:26px;position:relative}
+.chats-imsg .rt b{font-size:16px;font-weight:600}
+.chats-imsg .rt small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:14.5px}
+.chats-imsg .rr{flex-direction:row;align-items:center;gap:4px;color:#8e8e93;font-size:14px}
+
+/* 카카오톡 채팅방 */
+.chat-talk{background:#b2c7d9}
+.chat-talk .ah{background:rgba(178,199,217,.96)}
+.chat-talk .bb .bt{position:relative}
+.chat-talk .bb:not(.me) .bt{border-radius:0 13px 13px 13px}
+.chat-talk .bb.me .bt{border-radius:13px 0 13px 13px;background:#fee500}
+[data-gen=ios9] .chat-talk .bb.me .bt,[data-gen=ios13] .chat-talk .bb.me .bt{background:#ffeb33}
+.chat-talk .tm{color:#556677;font-size:10px}
+.chat-talk .av{border-radius:15px}
+.chat-talk .ib{background:#fff}
+.chat-talk .ib-in{border-radius:20px;background:#f5f5f5}
+[data-era=classic] .chat-talk .ib-in{border-radius:4px;background:#fff;border:1px solid #d5d5d5}
+[data-era=classic] .chat-talk .ib-send{width:auto;height:34px;border-radius:4px;padding:0 12px;background:#ffeb33}
+[data-era=classic] .chat-talk .ib-send svg{display:none}
+[data-era=classic] .chat-talk .ib-send::after{content:'전송';font-size:14px;font-weight:600;color:#3c1e1e}
+.chat-talk .ib-send{background:#fee500;color:#3c1e1e}
+
+/* iOS 메시지 방 */
+.chat-imsg .bb.me .bt{background:#34c759}
+[data-gen=ios9] .chat-imsg .bb.me .bt{background:linear-gradient(#7ae86d,#2fcb4e)}
+[data-gen=ios9] .chat-imsg .bt{background:#e5e5ea}
+.chat-imsg .tm{display:none}
+.chat-imsg .bb .av,.chat-imsg .bn{display:none}
+.chat-imsg .day{font-size:11px;color:#8e8e93;font-weight:600}
+
+/* 사파리 */
+.browser .sf-bar{color:#007aff;justify-content:space-around}
+.browser .sf-bar span:not(.on){color:#b8c4d6}
+.browser.site .sf-bar{background:#1c1c1e;border-color:#2c2c2e}
+.site .ah{background:#1c1c1e;color:#fff;border-color:#2c2c2e}
+.browser .url input{text-align:center}
+[data-gen=ios17] .browser .url,[data-gen=ios26] .browser .url{order:9}
+.xapp.feed{padding:54px 0 0;gap:0}
+[data-era=classic] .xapp.feed{padding-top:22px}
+
+.bb.cont{margin-top:-4px}
+.bb.cont .av{visibility:hidden;height:0}
+.bb.cont .bn{display:none}
+.bb.nt .tm{visibility:hidden}
+.chat-talk .bb.cont .bt{border-radius:13px}
+.chat-talk .at small,.chat-imsg .at small{display:none}
+.chat-imsg .bb.cont{margin-top:-6px}
