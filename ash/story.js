@@ -741,6 +741,8 @@ S.climax = `
 * [종호>=22] 빈민가로 간다 > end_glut
 * [여상>=25] 보건소 문을 두드린다 > end_sloth
 * [hum>=65, item:백신 연구자료, item:배달부 통행증] 물자 통로로 성벽 안에 들어가 백신을 꺼낸다 > end_true
+* [deep>=5, hum>=55] 일곱 명 모두에게 연락한다 > end_seven
+* [hum>=70, item:할머니의 담요] 담요를 챙겨, 반대쪽 문으로 나간다 > end_home
 * 아무 데도 가지 않는다 > end_ash
 `;
 S.end_pride = `
@@ -768,6 +770,7 @@ S.end_wrath = `
 다음 날, 윤호의 팔에도 완장이 채워졌다.
 ~ 나를 지켜 준 폭력이, 이제 내 손에 있다.
 @if met:홍중 > end_wrath_x
+@if flag:hong_deep > end_d_wrath
 @ending wrath
 `;
 S.end_greed = `
@@ -1253,11 +1256,13 @@ window.ASH_EVENTS.push(
 S.end_pride_x = `
 밤마다 성화는 윤호에게만 제 이름을 부르게 했다. 성화, 하고 부르면 그는 처음 보는 얼굴로 웃었다.
 ~ 비 오는 날이면, 그는 내 손을 놓지 않는다. 젖지 않게.
+@if flag:sung_deep > end_d_pride
 @ending pride
 `;
 
 S.end_lust_x = `
 가끔 산은 옥상에 올라가 벽을 봤다. 눈을 뜬 채로. 그럴 때만, 윤호는 그 옆에 앉았다.
+@if flag:san_deep > end_d_lust
 @ending lust
 `;
 
@@ -1268,20 +1273,24 @@ S.end_wrath_x = `
 
 S.end_greed_x = `
 민기는 더 이상 아무것도 팔지 않았다. 대신 매일 아침 밥을 지었다. 값을 매기지 않는 것들로.
+@if flag:mingi_deep > end_d_greed
 @ending greed
 `;
 
 S.end_envy_x = `
 우영은 매주 그 빈 아파트에 배달을 갔다. 이제는 윤호가 뒤에 탔다. 둘이서 초인종을 눌렀다.
+@if flag:woo_deep > end_d_envy
 @ending envy
 `;
 
 S.end_glut_x = `
 종호는 자기 그릇을 비우지 않았다. 매주 윤호의 피를 뽑는 날에는, 하루 종일 아무것도 먹지 않았다.
+@if flag:jong_deep > end_d_glut
 @ending glut
 `;
 
 S.end_sloth_x = `
 가끔 여상은 낡은 노트를 펼쳤다가, 다시 덮었다. 언젠가는, 하고 중얼거리면서.
+@if flag:yeo_deep > end_d_sloth
 @ending sloth
 `;

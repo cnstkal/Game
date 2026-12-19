@@ -30,7 +30,7 @@ const BGS = {
   hotel: ['#1a1610', '#a08a50', '호텔'], cold: ['#0e1418', '#3a4a58', '어딘가 추운 곳'], clinic: ['#dfe8ea', '#9ab8c0', '보건소'],
   slum: ['#1e1a14', '#5a4a30', '빈민가'], guard: ['#141418', '#5a2a2a', '친위대 본부'], wall: ['#2a2a2a', '#c0c0c0', '성벽'],
   depot: ['#1a2420', '#3a8a70', '배달 터미널'], night: ['#0a0a12', '#2a2a40', '밤'], ash: ['#0a0a0a', '#4a4a4a', '재'],
-  dawn: ['#2a2430', '#c09080', '새벽'], field: ['#3a3a2a', '#a0a070', '고향 들판'],
+  dawn: ['#2a2430', '#c09080', '새벽'], market: ['#2a2218', '#c8904a', '암시장'], river: ['#1a242a', '#7aa0b0', '한강'], field: ['#3a3a2a', '#a0a070', '고향 들판'],
 };
 
 /* ───────── 상태 ───────── */
@@ -87,10 +87,10 @@ function test(cond) {
     return neg ? !r : r;
   });
 }
-const val = k => k === 'money' ? G.money : k === 'hp' ? G.hp : k === 'hum' ? G.hum : k === 'day' ? G.day : k === 'slot' ? G.slot : (G.rel[k] ?? 0);
+const val = k => k === 'deep' ? Object.keys(G.flags).filter(f => f.endsWith('_deep')).length : k === 'money' ? G.money : k === 'hp' ? G.hp : k === 'hum' ? G.hum : k === 'day' ? G.day : k === 'slot' ? G.slot : (G.rel[k] ?? 0);
 function condLabel(cond) {
   return cond.split(',').map(s => s.trim()).map(c => {
-    let m; if ((m = c.match(/^(.+?)>=(\d+)$/))) return `${m[1] === 'hum' ? '인간성' : m[1] === 'money' ? '돈' : m[1] === 'hp' ? '체력' : m[1]} ${m[1] === 'money' ? won(+m[2]) : m[2]} 이상`;
+    let m; if ((m = c.match(/^(.+?)>=(\d+)$/))) return `${m[1] === 'deep' ? '깊은 이야기' : m[1] === 'hum' ? '인간성' : m[1] === 'money' ? '돈' : m[1] === 'hp' ? '체력' : m[1]} ${m[1] === 'money' ? won(+m[2]) : m[2]} 이상`;
     if (c.startsWith('item:')) return `「${c.slice(5)}」 필요`; if (c.startsWith('flag:') || c.startsWith('done:')) return '아직 모르는 것이 있다'; if (c.startsWith('!')) return '지금은 안 된다';
     return c;
   }).join(' · ');
@@ -258,6 +258,8 @@ const LOCS = [
   { k: 'ring', n: '지하 격투장', x: 82, y: 72, open: () => G.flags.ring, desc: '민기 · 베팅' },
   { k: 'club', n: '클럽', x: 86, y: 40, open: () => G.flags.club, desc: '산의 구역' },
   { k: 'hotel', n: '호텔', x: 70, y: 20, open: () => G.flags.hotel, desc: '성화' },
+  { k: 'market', n: '암시장', x: 62, y: 66, open: () => G.day >= 3, desc: '물건 · 소문' },
+  { k: 'river', n: '강변', x: 37, y: 38, open: () => G.day >= 5 || !!G.done.e_burnday, desc: '이름을 두고 오는 곳' },
   { k: 'wall', n: '성벽', x: 50, y: 8, open: () => G.flags.wallseen, desc: '출입증 없이는 못 들어간다' },
 ];
 function advance() { G.slot++; if (G.slot > 2) { G.slot = 0; G.day++; G.hp = Math.min(100, G.hp + 8); } hud(); }
