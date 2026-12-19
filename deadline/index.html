@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>작가님 마감은 하셔야죠</title>
+<meta name="theme-color" content="#141418">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../_vn/style.css">
+<style>:root{--accent:#ff5f8f;--chap1:#4a2236;--bg1:#33202b}</style>
+</head>
+<body>
+<main id="stage">
+  <div id="fitbox">
+    <div id="phone">
+      <div id="screen" data-sb="light">
+        <div id="view"></div>
+        <div id="rain"></div>
+        <div id="sb"><span id="sbTime">9:41</span><span class="sb-r"><svg viewBox="0 0 18 12" width="17" height="11" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><span>5G</span><span class="bat"><i></i></span></span></div>
+        <div class="island"></div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+  </div>
+  <nav id="ctl" hidden>
+    <button data-c="title"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 11l8-6.5 8 6.5v8a1 1 0 01-1 1h-4.5v-5h-5v5H5a1 1 0 01-1-1z" fill="currentColor"/></svg>처음</button>
+    <button data-c="auto"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 5l7 7-7 7M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>자동</button>
+    <button data-c="phone"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>폰</button>
+  </nav>
+</main>
+<script>
+window.GAME = {
+  id: 'deadline',
+  title: '작가님 마감은 하셔야죠',
+  owner: '정윤호의 휴대폰',
+  tagline: '익명의 성인 BL 작가 유유, 키 186. 경험이 없어 데이트 앱에 키를 175로 적었다. 자료 조사였는데.',
+  titleBg: 'desk', titleMotif: 'tablet', wallpaper: 'motel',
+  dmName: '하트링', toonApp: '밤툰',
+  colors: { '성화': '#e0603a', 'mars': '#e0603a', '편집자': '#3f7fd0', '홍중': '#6b8f3a', '우영': '#2f9e7a', '의사': '#5a8fb0' },
+  apps: [
+    { id: '밤툰', ic: 'star', c: '#1b1b22', fg: '#ff5f8f', kind: '웹툰', title: '밤툰 작가 홈', items: [
+      ['일요일엔 그대와 (완결)', '작가 유유 · 성인 BL · 관심 41만 · 3년 연재'],
+      ['크루얼 로맨스', '작가 유유 · 성인 BL · 연재 준비 중'],
+      ['[공지] 작가 정산 안내', '이번 달 정산 예정일은 25일입니다.'],
+      ['[이벤트] 완결 기념 전 회차 무료', '「일요일엔 그대와」 정주행 이벤트 진행 중'],
+    ]},
+    { id: '하트링', ic: 'heart', c: '#ff3f7a', kind: '메모', title: '하트링 내 프로필', items: [
+      ['yh', '26 ; 175 (수정됨: 186 → 182 → 178 → 175) ; 그림 그려요'],
+      ['좋아요 받은 수', '186일 때: 0 ; 182일 때: 1 (광고) ; 175일 때: 1 (mars)'],
+    ]},
+    { id: '팬레터', ic: 'pen', c: '#fff4e8', fg: '#e0603a', kind: '댓글', title: '팬레터함', items: [
+      ['유유님께', '월요병치료제::작가님 덕분에 3년 동안 일요일이 기다려졌어요 ; 유유님사랑해::작가님 키 작고 귀여운 누나일 것 같아요 ; 익명::신작 언제 나와요? 기다릴게요'],
+      ['완결 축하', '문틀장인::배경 투시 공부하다가 작가님 웹툰 보게 됐어요 ; ㅇㅇ::외전 제발'],
+    ]},
+  ],
+  defaultChats: [
+    { app: '톡', room: '담당 편집자', list: [['편집자', '작가님 마지막 화 원고 확인했어요!'], ['편집자', '3년 동안 정말 고생 많으셨어요 ㅠㅠ'], ['나', '감사합니다'], ['편집자', '다음 주에 신작 얘기 한번 해요~']] },
+    { app: '톡', room: '홍중', list: [['홍중', '완결 축하한다 작가님'], ['홍중', '우영이가 정주행 3번 했대'], ['나', '그거 비밀이라니까'], ['홍중', '우영이만 알아 ㅋㅋ'], ['홍중', '가게 한번 와 라떼 공짜']] },
+    { app: '톡', room: '엄마', list: [['엄마', '요즘도 회사 다니니'], ['나', '응 프리랜서'], ['엄마', '무슨 그림 그리는지 한번 보여줘'], ['나', '나중에']] },
+  ],
+  defaultPhotos: [
+    { m: 'tablet', bg: 'desk', cap: '「일요일엔 그대와」 최종화 마감 직후.', d: '2026년 3월' },
+    { m: 'cake', bg: 'cafe', cap: '홍중네 가게. 완결 기념 케이크. 우영이 초를 꽂아 줬다.', d: '2026년 3월' },
+  ],
+  defaultMemos: [
+    ['작업 규칙', '마감 3일 전부터 배달 금지 ; 손목 스트레칭 1시간마다 ; 얼굴 공개 절대 금지'],
+    ['독자들이 생각하는 유유', '작고 귀여운 누나 (아님) ; 연애 고수 (아님) ; 고양이 키움 (안 키움)'],
+  ],
+};
+</script>
+<script src="story.js"></script>
+<script src="../_vn/engine.js"></script>
+</body>
+</html>
