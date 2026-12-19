@@ -237,6 +237,23 @@ const IMGANIM = {
     for (let i = 0; i < 3; i++) P.r(66 + Math.round(Math.sin(t / 500 + i) * 2), 296 + i * 4, 10 - i * 2, 1, 'rgba(255,190,100,.3)');
     for (let i = 0; i < 2; i++) P.r(136 + Math.round(Math.sin(t / 600 + i) * 2), 286 + i * 4, 9, 1, 'rgba(255,190,100,.25)');
   },
+  room: (P, t) => {
+    const fl = ((t / 100 | 0) % 67 === 4) ? .5 : 1;
+    P.glow(146, 145, 22, '#ffc070', (.16 + .05 * Math.sin(t / 420)) * fl); P.glow(144, 188, 12, '#ffd8a0', .10 * fl);
+    P.glow(60, 134, 13, '#ff60e0', .14 + .06 * Math.sin(t / 330)); P.glow(127, 132, 13, '#60a0ff', .14 + .05 * Math.sin(t / 470 + 1)); P.glow(73, 149, 7, '#ff60e0', .15);
+    for (const [wx, wy, ph] of [[59, 110, 0], [116, 117, 1.3], [132, 104, 2.1], [124, 124, 3.4], [66, 124, 4.2]]) if (Math.sin(t / 1300 + ph * 5) > -.3) P.r(wx, wy, 1, 2, '#8aa8ff');
+    if ((t / 700 | 0) % 2) P.p(57, 103, '#ff3030');
+    for (let i = 0; i < 6; i++) { const k = (t / 40 + i * 31) % 70; P.p(140 + Math.sin(k / 9 + i) * 8, 150 - k * .5, `rgba(255,220,160,${.5 - k / 160})`); }
+  },
+  shop: (P, t) => {
+    const fl = ((t / 90 | 0) % 53 === 7) ? .4 : 1;
+    P.glow(98, 143, 34, '#60a0ff', (.12 + .05 * Math.sin(t / 400)) * fl);
+    for (const [wx, wy, ph] of [[42, 73, 0], [97, 82, 1], [154, 92, 2]]) P.glow(wx, wy, 12, '#bcd8ff', .10 + .04 * Math.sin(t / 900 + ph));
+    P.glow(78, 210, 38, '#8ab4ff', (.07 + .03 * Math.sin(t / 700)) * fl);
+    const an = t / 160; for (let q = 0; q < 4; q++) { const a = an + q * 1.571; P.r(153 + Math.cos(a) * 6, 61 + Math.sin(a) * 6, 2, 1, 'rgba(160,160,185,.55)'); }
+    for (let i = 0; i < 30; i++) { const y = ((t / 1000) * (130 + (i % 4) * 30) + i * 61) % 330 - 4, x = (i * 71 + y * .12) % 184; P.r(x, y, 1, 3, 'rgba(170,195,240,.2)'); }
+    for (let i = 0; i < 5; i++) P.r(30 + ((i * 37 + t / 60) % 120), 282 + i * 6 + Math.round(Math.sin(t / 500 + i)), 8 + i * 2, 1, 'rgba(140,180,255,.25)');
+  },
 };
 
 /* ───── 화면에 붙이기 ───── */
