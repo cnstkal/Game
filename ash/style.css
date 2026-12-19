@@ -167,3 +167,9 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .loc.ev2 i{background:#e8a0c0;animation:pin2 1.8s infinite}
 .loc.ev2 b::after{content:" ♥";color:#f0a0c8}
 @keyframes pin2{0%{box-shadow:0 0 0 0 #e8a0c088}100%{box-shadow:0 0 0 10px #e8a0c000}}
+
+/* 선택지로 빨리감기 */
+#ff{position:absolute;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;display:none;padding:7px 13px;border:1px solid #fff4;border-radius:18px;background:#000b;color:#e8e4dc;font-size:13px;font-weight:700;backdrop-filter:blur(6px)}
+#box.on:not(.ask) ~ #ff,#app:has(.big) #ff{display:block}
+#ff:active{transform:scale(.96)}
+#ff.busy{opacity:.55;pointer-events:none}

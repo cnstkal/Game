@@ -128,6 +128,7 @@ root.innerHTML = `
   <main id="stage"></main>
   <section id="box"><div class="who"></div><p class="txt"></p><i class="nx"></i></section>
   <div id="sheet"></div>
+  <button id="ff" title="다음 선택지까지 빨리 넘기기">⏩ 선택지로</button>
   <div id="toasts"></div>`;
 const bg = $('#bg'), box = $('#box'), stageEl = $('#stage'), sheet = $('#sheet');
 
@@ -162,13 +163,13 @@ function portrait(who) {
   return `<div class="pt" style="--c:${c.col}"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="22"/><path d="M8 120c4-34 22-50 42-50s38 16 42 50z"/></svg><span>${c.sin}</span></div>`;
 }
 
-let tapRes = null, skip = false;
+let tapRes = null, skip = false, ff = false;
 const tap = () => new Promise(r => { tapRes = r; });
 box.addEventListener('click', () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } });
 let typing = false;
 async function type(p, text) {
   typing = true; skip = false; p.textContent = '';
-  for (let i = 0; i < text.length; i++) { if (skip) { p.textContent = text; break; } p.textContent += text[i]; await wait(text[i] === ' ' ? 6 : 20); }
+  for (let i = 0; i < text.length; i++) { if (skip || ff) { p.textContent = text; break; } p.textContent += text[i]; await wait(text[i] === ' ' ? 6 : 20); }
   typing = false;
 }
 async function say(kind, who, text) {
@@ -178,11 +179,23 @@ async function say(kind, who, text) {
   stageEl.innerHTML = CAST[who] ? portrait(who) : '';
   logLine(kind, who, text);
   await type($('.txt', box), text);
+  if (ff) { await wait(25); return; }
   await tap();
 }
+// 선택지(또는 지도·미니게임·카드·엔딩)가 나올 때까지 대사를 자동으로 넘긴다
+function fastForward() {
+  const bigEl = $('.big', root);
+  if (ff || (!bigEl && (!box.classList.contains('on') || box.classList.contains('ask')))) return;
+  ff = true; skip = true; $('#ff').classList.add('busy');
+  if (bigEl) bigEl.click();
+  if (tapRes) { const r = tapRes; tapRes = null; r(); }
+}
+function stopFF() { ff = false; skip = false; const b = $('#ff'); if (b) b.classList.remove('busy'); }
+$('#ff').addEventListener('click', e => { e.stopPropagation(); fastForward(); });
 function logLine(kind, who, text) { G.log.push([kind, who, text]); if (G.log.length > 80) G.log.shift(); }
 
 async function choose(step) {
+  stopFF();
   return new Promise(res => {
     box.className = 'on ask'; $('.who', box).innerHTML = ''; $('.txt', box).textContent = step.q;
     sheet.innerHTML = `<div class="ch">${step.opts.map((o, i) => { const ok = test(o.cond); return `<button data-i="${i}" ${ok ? '' : 'disabled'}><span>${esc(o.label)}</span>${!ok ? `<small>${esc(condLabel(o.cond))}</small>` : ''}</button>`; }).join('')}</div>`;
@@ -204,7 +217,7 @@ async function play(id, pos = 0) {
     if (s.t === 'say') { await say(s.who === '윤호' ? 'me' : 'say', s.who, s.text); continue; }
     if (s.t === 'think') { await say('think', '', s.text); continue; }
     if (s.t === 'narr') { await say('narr', '', s.text); continue; }
-    if (s.t === 'big') { await big(s.text); continue; }
+    if (s.t === 'big') { if (ff) continue; await big(s.text); continue; }
     if (s.t === 'choice') {
       const o = await choose(s); apply(o.fx);
       if (o.target && o.target !== '.') return play(o.target);
@@ -212,6 +225,8 @@ async function play(id, pos = 0) {
     }
     if (s.t === 'cmd') {
       const { cmd, arg } = s;
+      if (['map', 'sleep', 'ending', 'card', 'game'].includes(cmd)) stopFF();
+      if (cmd === 'fade' && ff) continue;
       if (cmd === 'goto') return play(arg);
       if (cmd === 'if') { const [c, t] = arg.split(' > '); if (test(c)) return play(t.trim()); continue; }
       if (cmd === 'map') { G.done[id] = 1; return openMap(); }
@@ -411,7 +426,7 @@ async function ending(k) {
 /* ───────── 저장 · 타이틀 ───────── */
 function save() { store.set(SAVE, { ...G, log: G.log.slice(-40) }); }
 function title() {
-  runTok++; box.className = ''; stageEl.innerHTML = ''; sheet.className = ''; setBg('ash');
+  runTok++; stopFF(); box.className = ''; stageEl.innerHTML = ''; sheet.className = ''; setBg('ash');
   const sv = store.get(SAVE, null), E = store.get(ENDS, {});
   const t = el('div', 'title', `<small>미완의 도시에서 쓰는 이야기</small><h1>잿빛도시</h1><p>바이러스가 지나간 지 3년.<br>살아남은 열 명 중 한 명이 된 정윤호는, 서울로 간다.</p>
     <div class="tb">${sv && sv.scene ? `<button data-x="cont">이어하기 · ${sv.day}일째</button>` : ''}<button data-x="new">처음부터</button></div>
@@ -425,7 +440,7 @@ function title() {
 function start() { hud(); play('p1'); }
 
 // 이야기 사건이 끝나면 시간이 흐른다 (지도에서 고른 경우)
-openMap = (function (orig) { return function () { if (advanceAfter) { advanceAfter = false; advance(); } return orig(); }; })(openMap);
+openMap = (function (orig) { return function () { stopFF(); if (advanceAfter) { advanceAfter = false; advance(); } return orig(); }; })(openMap);
 
 window.__ash = { get G() { return G; }, set G(v) { G = v; }, play, openMap, apply, test, GAMES };
 hud(); title();
