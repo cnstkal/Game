@@ -163,3 +163,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 #scn .steam{animation:stm 3s ease-in-out infinite}@keyframes stm{50%{transform:translateY(-8px);opacity:.1}}
 #scn .beam{animation:beam 3s ease-in-out infinite alternate;transform-origin:200px 0}@keyframes beam{to{transform:rotate(14deg)}}
 #scn .bulb{animation:bl2 4s infinite}@keyframes bl2{0%,90%,100%{opacity:1}92%{opacity:.2}94%{opacity:1}96%{opacity:.3}}
+
+.loc.ev2 i{background:#e8a0c0;animation:pin2 1.8s infinite}
+.loc.ev2 b::after{content:" ♥";color:#f0a0c8}
+@keyframes pin2{0%{box-shadow:0 0 0 0 #e8a0c088}100%{box-shadow:0 0 0 10px #e8a0c000}}

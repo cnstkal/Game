@@ -10,13 +10,13 @@ const won = n => (n < 0 ? '-' : '') + '₩' + Math.abs(Math.round(n)).toLocaleSt
 
 /* ───────── 사람들 ───────── */
 const CAST = {
-  성화: { sin: '교만', col: '#d4a84a', job: '실장 · 마약 유통 조직 우두머리', line: '가진 건 다 내 거고, 갖고 싶은 것도 내 거야.' },
-  우영: { sin: '질투', col: '#4ac9a0', job: '배달부 · 정보 전달', line: '형 어디 갔었는지 나 다 알아.' },
-  홍중: { sin: '분노', col: '#d9483b', job: '친위대 대장', line: '질서는 맞아야 지켜진다.' },
-  여상: { sin: '나태', col: '#8fb0d8', job: '보건소 의사', line: '여기선 아무것도 안 해도 돼요.' },
-  민기: { sin: '탐욕', col: '#5a8ad9', job: '지하 격투장 간판 · 암거래', line: '공짜는 없어. 밥도, 나도.' },
-  종호: { sin: '폭식', col: '#9a6ad0', job: '빈민가의 주인', line: '배고픈 사람은 뭐든 삼켜.' },
-  산: { sin: '색욕', col: '#e05a9a', job: '클럽 관리인 · 유흥구역의 주인', line: '웃는 얼굴이 제일 무섭다던데.' },
+  성화: { sin: '교만', col: '#d4a84a', job: '29세 · 실장 · 마약 유통 조직 우두머리', line: '가진 건 다 내 거고, 갖고 싶은 것도 내 거야.' },
+  우영: { sin: '질투', col: '#4ac9a0', job: '27세 · 배달부 · 정보 전달', line: '너 어디 갔었는지 나 다 알아.' },
+  홍중: { sin: '분노', col: '#d9483b', job: '29세 · 친위대 대장', line: '질서는 맞아야 지켜진다.' },
+  여상: { sin: '나태', col: '#8fb0d8', job: '27세 · 보건소 의사', line: '여기선 아무것도 안 해도 돼요.' },
+  민기: { sin: '탐욕', col: '#5a8ad9', job: '27세 · 지하 격투장 간판 · 암거래', line: '공짜는 없어. 밥도, 나도.' },
+  종호: { sin: '폭식', col: '#9a6ad0', job: '24세 · 빈민가의 주인', line: '배고픈 사람은 뭐든 삼켜.' },
+  산: { sin: '색욕', col: '#e05a9a', job: '27세 · 클럽 관리인 · 유흥구역의 주인', line: '웃는 얼굴이 제일 무섭다던데.' },
 };
 const SIN_ORDER = ['성화', '우영', '홍중', '여상', '민기', '종호', '산'];
 const NPC = { 사장: '#a08a6a', 부동산: '#8a8a8a', 친위대원: '#6a6a6a', 취객: '#7a6a5a', 남자: '#7a7a7a', 직원: '#6a6a7a', 아이: '#b0a080', '???': '#555' };
@@ -260,10 +260,11 @@ function openMap() {
   if (G.day >= 14 && !G.done.climax) return play('climax');
   if (G.hp <= 0) return play('collapse');
   const pinned = (window.ASH_EVENTS || []).filter(e => !G.done[e.id] && test(e.cond) && e.p >= 5).map(e => e.loc);
+  const soft = (window.ASH_EVENTS || []).filter(e => !G.done[e.id] && test(e.cond) && (e.p || 0) < 5).map(e => e.loc);
   const m = el('div', 'map', `<div class="map-h"><b>서울 · ${G.day}일째 ${SLOTS[G.slot]}</b><small>어디로 갈까 · 한 곳에 가면 시간이 흐른다</small></div>
     <div class="map-b"><svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M22 70L38 58L54 34L72 56L82 72M38 58L52 78M38 58L14 42L30 24L54 34L70 20L50 8M72 56L86 40L70 20"/></svg>
-    ${LOCS.map(l => { const o = l.open(); const ev = o && pinned.includes(l.k);
-      return `<button class="loc${o ? '' : ' lock'}${ev ? ' ev' : ''}" data-k="${l.k}" style="left:${l.x}%;top:${l.y}%" ${o ? '' : 'disabled'}><i></i><b>${o ? l.n : '???'}</b>${o ? `<small>${l.desc}</small>` : ''}</button>`; }).join('')}</div>`);
+    ${LOCS.map(l => { const o = l.open(); const ev = o && pinned.includes(l.k), ev2 = o && !ev && soft.includes(l.k);
+      return `<button class="loc${o ? '' : ' lock'}${ev ? ' ev' : ''}${ev2 ? ' ev2' : ''}" data-k="${l.k}" style="left:${l.x}%;top:${l.y}%" ${o ? '' : 'disabled'}><i></i><b>${o ? l.n : '???'}</b>${o ? `<small>${l.desc}</small>` : ''}</button>`; }).join('')}</div>`);
   sheet.innerHTML = ''; sheet.className = '';
   stageEl.innerHTML = ''; stageEl.appendChild(m);
   m.onclick = e => { const b = e.target.closest('.loc'); if (!b || b.disabled) return; go(b.dataset.k); };

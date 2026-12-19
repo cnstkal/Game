@@ -130,6 +130,10 @@ const TIMELINE = [
   { at: 270, id: 'kuk2', run: () => { if (!S.decision) addMail('m_kuk2'); } },
   { at: 300, id: 'vital', run: () => { if (!flag('yunho_on')) { toast('⚠ A-03 폭주 지수 상승 0.31 → 0.58', 'red'); sfx.alarm(); S.flags.rising = 1; } } },
   { at: 330, id: 'kuk3', run: () => { if (!S.decision) addMail('m_kuk3'); } },
+  { at: 175, id: 'bleed', run: () => { if (!flag('yunho_on')) trigger('s_bleed'); } },
+  { at: 250, id: 'wmid', run: () => trigger('w_mid') },
+  { at: 280, id: 'dust', run: () => { toast('⚠ K-0419 잔류 분진 재결집 징후 · 매립지 북측', 'red'); sfx.alarm(); if (!flag('yunho_on')) trigger('h_dust'); } },
+  { at: 315, id: 'mlate', run: () => { if (!flag('mingi_go') && !flag('yunho_on')) trigger('m_late'); } },
 ];
 function fire(id) { const ev = TIMELINE.find(e => e.id === id); if (ev && !S.fired[id]) { S.fired[id] = 1; ev.run(); } }
 function tick(min) {
@@ -570,6 +574,7 @@ function ending(k) {
   if (k === 'kill') sfx.alarm(); else beep(660, .4, 'triangle');
   let extra = '';
   if (k === 'return' || k === 'true') extra = flag('mingi_go') ? '\n\n민기는 의무실 침대 옆에 앉아 손만 잡고 있었다. 윤호가 먼저 말했다. "괜찮아." 처음으로.' : '\n\n가이딩은 아직 약물이다. 민기와는 아직, 눈을 못 마주친다.';
+  if (k === 'return' || k === 'true') extra = '\n\n배수로 입구에서, 성화는 헬기에서 하지 못한 대답을 했다. "아니. 너는 도구 아니야."\n윤호는 대답 대신 성화의 옆구리에 손을 댔다. 피가 얼어서 멈췄다.' + extra;
   if (k === 'true' && flag('hong_testify')) extra += '\n\n청문회 첫 증인은 김홍중이었다. "저는 4분간 죽어 있었습니다."';
   if (k === 'free' && flag('told')) extra = '\n\n그는 떠나기 전에 알았다. 자기가 왜 그렇게 됐는지. 그래서, 돌아오지 않았다.';
   const o = el('div', 'endc', `<div class="ec-in"><small>ENDING · ${D.ENDINGS.indexOf(e) + 1}</small><h2 style="color:${e.col}">${esc(e.t)}</h2><pre>${esc(e.body + extra)}</pre>
