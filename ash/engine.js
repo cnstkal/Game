@@ -165,7 +165,11 @@ function portrait(who, still) {
   return `<div class="pt" style="--c:${c.col}"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="22"/><path d="M8 120c4-34 22-50 42-50s38 16 42 50z"/></svg><span>${c.sin}</span></div>`;
 }
 
-let tapRes = null, skip = false, skipOn = false;
+let tapRes = null, skip = false, skipOn = false, curKey = '';
+// 한 번 본 대사 기록(회차를 넘어 유지) — 스킵은 본 대사만 넘기고 처음 보는 대사에서 멈춘다
+let SEEN = new Set(); try { SEEN = new Set(JSON.parse(localStorage.getItem('ash_seen') || '[]')); } catch (e) {}
+let seenDirty = false; const markSeen = k => { if (k && !SEEN.has(k)) { SEEN.add(k); seenDirty = true; } };
+setInterval(() => { if (seenDirty) { seenDirty = false; try { localStorage.setItem('ash_seen', JSON.stringify([...SEEN])); } catch (e) {} } }, 1500);
 function setSkip(v) { skipOn = v; const b = $('#skipb'); if (b) { b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; } if (v && tapRes) advanceDlg(); }
 const tap = () => new Promise(r => { tapRes = r; });
 const advanceDlg = () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } };
@@ -180,7 +184,9 @@ async function type(p, text) {
   typing = false;
 }
 async function say(kind, who, text) {
+  if (skipOn && !SEEN.has(curKey)) setSkip(false);
   if (skipOn) { logLine(kind, who, text); await wait(0); return; }
+  const myKey = curKey;
   box.className = 'on ' + kind; const w = $('.who', box);
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
   w.innerHTML = who ? `<b style="color:${who === '윤호' ? '#e8e4dc' : col}">${esc(who)}</b>${CAST[who] && !G.met[who] ? '' : CAST[who] ? `<small>${CAST[who].sin}</small>` : ''}` : '';
@@ -192,6 +198,7 @@ async function say(kind, who, text) {
   if (skipOn) { await wait(0); return; }
   await type($('.txt', box), text);
   if (pix && who) pix.talk(who, false);
+  markSeen(myKey);
   await tap();
 }
 function logLine(kind, who, text) { G.log.push([kind, who, text]); if (G.log.length > 80) G.log.shift(); }
@@ -213,7 +220,7 @@ async function play(id, pos = 0) {
   G.scene = id; const steps = scene(id);
   for (let i = pos; i < steps.length; i++) {
     if (my !== runTok) return;
-    G.pos = i; const s = steps[i];
+    G.pos = i; const s = steps[i]; curKey = id + ':' + i;
     if (s.t === 'bg') { setBg(s.bg); place(s.place); await wait(200); continue; }
     if (s.t === 'fx') { apply(s.fx); continue; }
     if (s.t === 'say') { await say(s.who === '윤호' ? 'me' : 'say', s.who, s.text); continue; }
