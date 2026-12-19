@@ -117,3 +117,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .en.got{border-left-color:var(--c)}
 .en b{display:block;font-size:15.5px}.en small{color:#8a8a96;font-size:13px;line-height:1.5}
 #app:has(#cover.titlev) .hb,#app:has(#cover.endv) .hb{display:none}
+.gatev{background:#000;align-items:center}
+.gate{max-width:380px;text-align:center}
+.g19{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:5px solid #d0303a;display:grid;place-items:center;font-size:38px;font-weight:900;color:#fff}
+.gate h2{font-size:22px;margin-bottom:12px}
+.gate p{color:#b8b8c2;line-height:1.7;font-size:15px;word-break:keep-all}
+.gate .gw{color:#8a8a96;font-size:13.5px;margin:10px 0 26px}
+.gate .tb button:first-child{background:#8a1f28;border-color:#d0303a}

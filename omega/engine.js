@@ -249,6 +249,16 @@ addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { if 
 function save() { store.set(SAVE, { scene: G.scene, V: G.V, bg: G.bg, place: G.place, chap: G.chap, log: G.log.slice(-40) }); }
 function title() {
   tok++; tapRes = null; sheet.className = ''; panelEl.className = ''; box.className = '';
+  if (!store.get('omega.adult', false)) {
+    setBg('black');
+    cover.innerHTML = `<div class="gate"><div class="g19">19</div><h2>청소년 이용불가</h2>
+      <p>이 게임은 <b>만 19세 이상</b>만 이용할 수 있습니다.</p>
+      <p class="gw">성적 묘사 · 폭력과 유혈 · 차별, 감금, 생식 강요 등 심리적으로 불편할 수 있는 내용이 포함되어 있습니다.</p>
+      <div class="tb"><button data-g="y">만 19세 이상입니다</button><button data-g="n">나가기</button></div></div>`;
+    cover.className = 'on titlev gatev';
+    cover.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g === 'y') { store.set('omega.adult', true); cover.onclick = null; title(); } else location.href = '../'; };
+    return;
+  }
   const sv = store.get(SAVE, null), got = store.get(ENDS, {});
   setBg('street'); G.V.rain = 1; $('#chap').textContent = ''; $('#place').textContent = '';
   cover.innerHTML = `<div class="title">
