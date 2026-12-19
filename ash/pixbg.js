@@ -183,6 +183,12 @@ function decodeImg(d) {
 }
 const IMG = () => window.ASH_PIXIMG || {};
 const glowy = (P, cx, cy, r, c, a) => P.glow(cx, cy, r, c, a);
+const rainFx = (P, t, n, a = .22, x0 = 0, x1 = 184, y0 = -6, y1 = 326, c = '185,200,240') => { for (let i = 0; i < n; i++) { const sp = 130 + (i % 5) * 32, hh = y1 - y0, y = y0 + ((t / 1000) * sp + i * 47) % hh, x = x0 + (i * 53 + (y - y0) * .13) % (x1 - x0); P.r(x, y, 1, 3 + (i % 2), `rgba(${c},${a + (i % 3) * .05})`); } };
+const ecgFx = (P, t, x, y, w, h, bg, c) => { P.r(x, y, w, h, bg); const my = y + (h >> 1); for (let i = 0; i < w; i++) { const ph = (i + (t / 110 | 0)) % w, k = Math.round(w / 2), yy = my + (ph === k ? -(h >> 1) + 1 : ph === k + 1 ? (h >> 1) - 1 : ph === k - 1 ? 1 : 0); P.r(x + i, yy, 1, 1, i < 3 ? 'rgba(80,200,170,.4)' : c); } };
+const smokeFx = (P, t, bx, by, ph, n = 7, rgb = '195,170,170', hmax = 50) => { for (let i = 0; i < n; i++) { const k = (t / 90 + i * (hmax / n) + ph) % hmax; P.r(bx + Math.sin(k / 6 + i + ph) * 3 + k * .12, by - k, 2 + k / 16, 2 + k / 22, `rgba(${rgb},${Math.max(0, .42 - k / (hmax * 2.2))})`); } };
+const emberFx = (P, t, bx, by, n = 8, hmax = 40, w = 10) => { for (let i = 0; i < n; i++) { const k = (t / 45 + i * 11) % hmax; P.p(bx + ((i * 7) % w) - w / 2 + Math.sin(k / 5 + i) * 3, by - k, ['#ffd060', '#ff8030', '#e04020'][i % 3]); } };
+const beam = (P, ox, oy, tx, ty, grow, len, al, rgb = '235,230,245') => { const a0 = Math.atan2(ty - oy, tx - ox), nx = -Math.sin(a0), ny = Math.cos(a0); for (let r = 3; r < len; r++) { const hw = 1 + r * grow, cx = ox + Math.cos(a0) * r, cy = oy + Math.sin(a0) * r; for (let w = -hw; w <= hw; w++) P.r(cx + nx * w, cy + ny * w, 1, 1, `rgba(${rgb},${al * (1 - r / (len * 1.15))})`); } };
+const dip = (t, per, at, w = 1) => { const q = (t / 90 | 0) % per; return q >= at && q < at + w; };
 const IMGANIM = {
   home0: (P, t) => {
     P.glow(82, 100, 16, '#ffc080', .10 + .04 * Math.sin(t / 700));
@@ -253,6 +259,97 @@ const IMGANIM = {
     const an = t / 160; for (let q = 0; q < 4; q++) { const a = an + q * 1.571; P.r(153 + Math.cos(a) * 6, 61 + Math.sin(a) * 6, 2, 1, 'rgba(160,160,185,.55)'); }
     for (let i = 0; i < 30; i++) { const y = ((t / 1000) * (130 + (i % 4) * 30) + i * 61) % 330 - 4, x = (i * 71 + y * .12) % 184; P.r(x, y, 1, 3, 'rgba(170,195,240,.2)'); }
     for (let i = 0; i < 5; i++) P.r(30 + ((i * 37 + t / 60) % 120), 282 + i * 6 + Math.round(Math.sin(t / 500 + i)), 8 + i * 2, 1, 'rgba(140,180,255,.25)');
+  },
+  depot: (P, t) => {
+    const f1 = dip(t, 61, 5, 2) ? .35 : 1, f2 = dip(t, 47, 20, 1) ? .4 : 1;
+    P.glow(148, 28, 26, '#60ffa0', (.13 + .04 * Math.sin(t / 300)) * f1); P.glow(176, 76, 20, '#60ffa0', (.12 + .03 * Math.sin(t / 380)) * f2); P.glow(176, 95, 22, '#40ff90', .07);
+    if ((t / 600 | 0) % 2) P.glow(110, 155, 4, '#ff2020', .7);
+    P.glow(60, 182, 9, '#d0ecff', .13 + .05 * Math.sin(t / 700));
+    rainFx(P, t, 26, .2, 0, 47, 44, 115, '170,195,240');
+    for (let i = 0; i < 4; i++) P.r(150 + Math.round(Math.sin(t / 600 + i)) * 2, 240 + i * 9, 3, 7, `rgba(90,255,160,${.12 - i * .02})`);
+  },
+  gangnam: (P, t) => {
+    const nz = dip(t, 31, 6, 2) ? .35 : 1;
+    P.glow(29, 94, 24, '#ff50d0', (.15 + .06 * Math.sin(t / 400)) * nz); P.glow(140, 111, 24, '#40e0ff', .13 + .05 * Math.sin(t / 520 + 1));
+    if ((t / 800 | 0) % 3) P.glow(150, 147, 11, '#40ffe0', .3); P.glow(122, 29, 16, '#ff50e0', .12 + .06 * Math.sin(t / 260));
+    P.glow(94, 110, 10, '#ff4080', .16 + .06 * Math.sin(t / 300)); P.glow(117, 102, 10, '#ff4080', .16 + .06 * Math.sin(t / 340 + 2));
+    P.glow(62, 116, 9, '#ffd890', .09 + .03 * Math.sin(t / 500)); P.glow(131, 179, 9, '#ffd890', .08);
+    rainFx(P, t, 70, .2, 0, 184, -6, 326, '180,170,240');
+    for (let i = 0; i < 4; i++) P.r(((t / 70) + i * 50) % 200 - 20, 232 + i * 6, 26, 1, 'rgba(170,120,210,.09)');
+    for (let i = 0; i < 6; i++) P.r(80 + Math.round(Math.sin(t / 420 + i)) * 2 + (i % 2) * 40, 252 + i * 10, 14 + (i % 3) * 4, 1, i % 2 ? 'rgba(80,230,255,.28)' : 'rgba(255,90,210,.3)');
+  },
+  ring: (P, t) => {
+    for (const [x, y, r, ph] of [[120, 53, 18, 0], [89, 54, 9, 1], [153, 55, 9, 2], [74, 62, 8, 3], [159, 62, 8, 4]]) P.glow(x, y, r, '#ffe0a0', .15 + .05 * Math.sin(t / 500 + ph));
+    for (let i = 0; i < 14; i++) { const k = (t / 60 + i * 13) % 90; P.p(100 + ((i * 29) % 36) + Math.sin(k / 8 + i) * 3, 62 + k, `rgba(255,235,200,${.45 - k / 220})`); }
+    for (const [x, y, ph] of [[30, 94, 0], [43, 98, 1.4], [156, 147, 2.2], [21, 146, 3], [52, 152, 4]]) if (Math.sin(t / 700 + ph * 4) > -.5) P.glow(x, y, 7, '#ff4890', .22);
+    P.glow(151, 105, 22, '#c080ff', .12 + .05 * Math.sin(t / 200)); if (dip(t, 23, 4)) P.r(138, 104 + (t / 90 % 7 | 0), 26, 1, 'rgba(255,255,255,.35)');
+    P.glow(57, 273, 14, '#ff60a0', .1 + .04 * Math.sin(t / 600));
+  },
+  grill: (P, t) => {
+    P.glow(127, 38, 16, '#ffc070', .10 + .03 * Math.sin(t / 400)); P.glow(172, 79, 10, '#ffc070', .09); P.glow(119, 119, 7, '#ffc070', .08);
+    for (const [gx, gy, r, ph] of [[36, 177, 13, 0], [103, 166, 9, 2], [143, 202, 15, 4]]) { P.glow(gx, gy, r, '#ff6a30', .22 + .10 * Math.sin(t / 160 + ph)); smokeFx(P, t, gx, gy - 4, ph, 7, '195,165,165', 62); }
+    if ((t / 900 | 0) % 3) P.glow(25, 120, 8, '#ff3060', .22);
+  },
+  club: (P, t) => {
+    P.glow(120, 69, 22, '#b080ff', .13 + .05 * Math.sin(t / 300));
+    for (let i = 0; i < 16; i++) { const a = i * .9 + t / 700, r = 8 + (i % 4) * 4; if (Math.sin(t / 130 + i * 3) > .2) P.p(120 + Math.cos(a) * r, 69 + Math.sin(a) * r * .9, '#f0e8ff'); }
+    const C = ['255,80,230', '90,240,255', '170,80,255'];
+    for (let i = 0; i < 3; i++) beam(P, 59 + i * 22, 135 + i * 15, 59 + i * 22 + Math.cos(t / 800 + i * 2) * 120, 135 + i * 15 - 40 + Math.sin(t / 800 + i * 2) * 50, .01, 130, .22, C[i]);
+    for (const [x, y, c, ph] of [[42, 43, '#c070ff', 0], [65, 43, '#7080ff', 1.5], [151, 25, '#c070ff', 3]]) P.glow(x, y, 8, c, .10 + .05 * Math.sin(t / 250 + ph));
+    for (let i = 0; i < 9; i++) { const x = 30 + (i % 3) * 32 + (i / 3 | 0) * 4, y = 200 + (i / 3 | 0) * 9; if (Math.sin(t / 220 + i * 2.1) > .45) P.r(x, y, 22, 4, `rgba(${C[i % 3]},.2)`); }
+    P.glow(4, 222, 7, '#ff70e0', .22); P.glow(156, 230, 8, '#ff70e0', .22); P.glow(142, 132, 14, '#b070ff', .1 + .05 * Math.sin(t / 350));
+  },
+  hotel: (P, t) => {
+    P.glow(130, 29, 42, '#ffe0a0', .13 + .03 * Math.sin(t / 500));
+    for (let i = 0; i < 12; i++) if (Math.sin(t / 240 + i * 5.3) > .55) P.p(105 + (i * 17) % 52, 8 + (i * 13) % 46, '#fff6d8');
+    P.glow(145, 210, 6, '#ffc070', .12 + .05 * Math.sin(t / 130)); P.glow(26, 147, 13, '#ffd090', .08 + .02 * Math.sin(t / 600)); P.glow(129, 199, 5, '#ffb050', .1);
+    if ((t / 800 | 0) % 3) P.glow(71, 124, 7, '#ff5090', .26); if ((t / 1100 | 0) % 2) P.glow(167, 140, 8, '#ff60d0', .24);
+    for (let i = 0; i < 6; i++) if (Math.sin(t / 900 + i * 4) > 0) P.r(60 + (i * 23) % 110, 108 + (i * 11) % 50, 1, 2, '#70b0ff');
+    rainFx(P, t, 26, .16, 46, 180, 53, 168, '170,150,230');
+    P.r(24 + Math.round(Math.sin(t / 700)) * 2, 283, 8, 1, 'rgba(255,200,130,.28)'); P.r(145 + Math.round(Math.sin(t / 800)) * 2, 270, 10, 1, 'rgba(255,200,130,.28)');
+  },
+  cold: (P, t) => {
+    const f = dip(t, 57, 9, 2) ? .4 : 1;
+    P.glow(148, 39, 16, '#60b0ff', (.10 + .03 * Math.sin(t / 400)) * f); P.glow(53, 138, 12, '#60b0ff', .09 * f); P.glow(175, 108, 12, '#60b0ff', .14); P.glow(57, 71, 18, '#a0a0ff', .1 + .04 * Math.sin(t / 700)); P.glow(142, 208, 14, '#80c0ff', .12);
+    for (let i = 0; i < 70; i++) { const y = ((t / 1000) * (22 + (i % 4) * 9) + i * 41) % 330 - 5, x = (i * 67 + Math.sin(t / 900 + i) * 5) % 184; P.r(x, y, 1 + (i % 7 === 0 ? 1 : 0), 1, `rgba(225,238,255,${.5 + (i % 3) * .1})`); }
+    for (let i = 0; i < 4; i++) P.r(((t / 90) + i * 55) % 210 - 20, 214 + i * 8, 28, 2, 'rgba(160,190,230,.08)');
+  },
+  clinic: (P, t) => {
+    P.glow(86, 97, 22, '#fff8e0', .12 + .04 * Math.sin(t / 700));
+    if (dip(t, 71, 6)) P.r(0, 0, 180, 320, 'rgba(60,70,110,.18)');
+    P.glow(61, 19, 16, '#e0ecff', .1); P.glow(161, 6, 14, '#e0ecff', .1);
+    ecgFx(P, t, 54, 134, 17, 12, '#0c2022', '#58f0c0');
+    const d = (t / 1200) % 1; P.r(46, 124 + (d * 4 | 0), 1, 1, '#a8d8ff');
+    for (let i = 0; i < 5; i++) { const k = (t / 50 + i * 17) % 60; P.p(80 + Math.sin(k / 8 + i) * 10, 110 + k, `rgba(255,255,255,${.35 - k / 200})`); }
+    P.r(90 + Math.round(Math.sin(t / 900)) * 3, 268, 24, 1, 'rgba(255,255,255,.2)');
+  },
+  slum: (P, t) => {
+    const f = .24 + .08 * Math.sin(t / 110) + .04 * Math.sin(t / 47);
+    P.glow(24, 196, 28, '#ff8030', f);
+    for (let i = 0; i < 9; i++) { const k = (t / 60 + i * 5) % 14; const w = 18 - k * .9; P.r(24 - w / 2 + Math.sin(t / 90 + i) * 1.5, 200 - k, Math.max(2, w * .55), 2, ['#ffe080', '#ffb040', '#ff7020', '#e04020'][Math.min(3, k / 4 | 0)]); }
+    emberFx(P, t, 24, 180, 10, 46, 16);
+    P.glow(142, 136, 17, '#ffc070', .22 + .05 * Math.sin(t / 340) - (dip(t, 83, 3) ? .12 : 0)); P.glow(178, 150, 12, '#ffb050', .18 + .05 * Math.sin(t / 500));
+    P.glow(26, 35, 14, '#ff60d0', .14 + .06 * Math.sin(t / 400)); P.glow(157, 18, 14, '#ff60d0', .13 + .05 * Math.sin(t / 460 + 1));
+    for (let i = 0; i < 4; i++) P.r(141 + Math.round(Math.sin(t / 500 + i)) * 2, 252 + i * 13, 6, 1, 'rgba(255,190,110,.3)');
+    smokeFx(P, t, 25, 176, 2, 5, '150,130,130', 36);
+  },
+  guard: (P, t) => {
+    const on = !dip(t, 47, 4, 2);
+    if (on) P.glow(125, 36, 24, '#c0e0ff', .13 + .03 * Math.sin(t / 300)); else P.r(0, 0, 180, 320, 'rgba(0,0,10,.28)');
+    P.glow(46, 147, 13, '#ffc080', .12 + .04 * Math.sin(t / 380) - (dip(t, 61, 9) ? .12 : 0));
+    P.glow(4, 100, 15, '#ff3070', .16 + .06 * Math.sin(t / 450));
+    P.r(52 + Math.round(Math.sin(t / 800)) * 3, 279, 14, 1, 'rgba(255,170,110,.3)'); P.r(110 + Math.round(Math.sin(t / 700 + 1)) * 3, 284, 12, 1, 'rgba(200,225,255,.3)');
+    for (let i = 0; i < 6; i++) { const k = (t / 60 + i * 23) % 100; P.p(40 + Math.sin(k / 9 + i) * 9 + i * 4, 140 - k * .3, `rgba(255,210,150,${.4 - k / 280})`); }
+  },
+  wall: (P, t) => {
+    beam(P, 125, 45, 50 + Math.sin(t / 1500) * 6, 70, .09, 84, .06 + .04 * Math.sin(t / 500));
+    beam(P, 48, 77, 10 + Math.sin(t / 1300 + 1) * 5, 92, .09, 44, .06 + .04 * Math.sin(t / 560));
+    const on = (t / 600 | 0) % 2;
+    for (const [x, y, ph] of [[128, 25, 0], [162, 13, 1], [98, 71, 0], [38, 70, 1]]) if ((((t / 600) | 0) + ph) % 2) P.glow(x, y, 4, '#ff2020', .7);
+    P.glow(133, 213, 10, '#ff2030', .25 + .12 * Math.sin(t / 350)); if (on) P.glow(17, 278, 5, '#ff2020', .5);
+    P.glow(104, 103, 14, '#fff0d0', .1 + .04 * Math.sin(t / 420)); P.glow(23, 128, 11, '#fff0d0', .1); P.glow(138, 39, 8, '#ffd890', .16);
+    P.glow(94, 227, 14, '#fff0d0', .15 + .04 * Math.sin(t / 500 + 1) - (dip(t, 79, 5) ? .1 : 0)); P.glow(156, 239, 11, '#fff0d0', .14); P.glow(177, 224, 11, '#fff0d0', .14);
+    rainFx(P, t, 40, .18, 0, 184, -6, 326, '175,185,225');
   },
 };
 
