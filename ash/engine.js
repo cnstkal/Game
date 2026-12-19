@@ -259,6 +259,10 @@ const LOCS = [
   { k: 'club', n: '클럽', x: 86, y: 40, open: () => G.flags.club, desc: '산의 구역' },
   { k: 'hotel', n: '호텔', x: 70, y: 20, open: () => G.flags.hotel, desc: '성화' },
   { k: 'market', n: '암시장', x: 62, y: 66, open: () => G.day >= 3, desc: '물건 · 소문' },
+  { k: 'street', n: '밤거리', x: 47, y: 48, open: () => true, desc: '걷기 · 구경' },
+  { k: 'gate', n: '검문소', x: 10, y: 86, open: () => G.day >= 2, desc: '경비 · 탐조등' },
+  { k: 'quar', n: '격리소', x: 8, y: 58, open: () => G.day >= 2, desc: '검진 · 휴식' },
+  { k: 'realty', n: '부동산', x: 30, y: 88, open: () => true, desc: '전단 · 노인' },
   { k: 'river', n: '강변', x: 37, y: 38, open: () => G.day >= 5 || !!G.done.e_burnday, desc: '이름을 두고 오는 곳' },
   { k: 'wall', n: '성벽', x: 50, y: 8, open: () => G.flags.wallseen, desc: '출입증 없이는 못 들어간다' },
 ];
@@ -287,8 +291,10 @@ async function go(k) {
   const ev = nextEvent(k);
   if (ev) { G.done[ev.id] = 1; advanceAfter = true; return play(ev.id); }
   // 가끔은 길에서 무슨 일이 생긴다
-  const rnd = (window.ASH_RANDOM || []).filter(r => (r.loc === k || r.loc === '*') && !G.done[r.id] && test(r.cond));
-  if (rnd.length && Math.random() < .3) { const r = rnd[Math.floor(Math.random() * rnd.length)]; G.done[r.id] = 1; advanceAfter = true; return play(r.id); }
+  G.rday = G.rday || {};
+  const fresh2 = r => r.rep ? !(G.rday[r.id] >= G.day - 1) : !G.done[r.id]; // 반복 사건은 이틀에 한 번까지
+  const rnd = (window.ASH_RANDOM || []).filter(r => (r.loc === k || r.loc === '*') && fresh2(r) && test(r.cond));
+  if (rnd.length && Math.random() < .45) { const r = rnd[Math.floor(Math.random() * rnd.length)]; if (r.rep) G.rday[r.id] = G.day; else G.done[r.id] = 1; advanceAfter = true; return play(r.id); }
   // 일거리 / 소소한 일
   const acts = (window.ASH_ACTS || {})[k] || [];
   const avail = acts.filter(a => test(a.cond));
