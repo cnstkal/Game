@@ -144,7 +144,7 @@ const bg = $('#bg'), box = $('#box'), stageEl = $('#stage'), sheet = $('#sheet')
   requestAnimationFrame(f);
 })();
 
-function setBg(k) { const b = BGS[k] || BGS.street; bg.style.background = `radial-gradient(ellipse at 50% 30%, ${b[1]}88, transparent 70%), linear-gradient(180deg, ${b[0]}, #050505)`; bg.dataset.k = k;
+function setBg(k) { if (window.ASH_PIXBG && ASH_PIXBG.has(k)) { bg.style.background = '#000'; bg.dataset.k = k; ASH_PIXBG.set(bg, k); const sc = $('#scn'); sc.dataset.k = k; sc.innerHTML = ''; return; } const b = BGS[k] || BGS.street; bg.style.background = `radial-gradient(ellipse at 50% 30%, ${b[1]}88, transparent 70%), linear-gradient(180deg, ${b[0]}, #050505)`; bg.dataset.k = k;
   const sc = $('#scn'); if (sc.dataset.k !== k) { sc.dataset.k = k; sc.classList.remove('on'); void sc.offsetWidth; sc.innerHTML = window.ASH_SCENERY ? window.ASH_SCENERY(k) : ''; sc.classList.add('on'); } }
 function hud() {
   $('.h-day').innerHTML = `<b>${G.day}일째</b> · ${SLOTS[Math.min(2, G.slot)]}`;
