@@ -12,7 +12,7 @@ const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m 
 const avOf = (k, c) => (c && c.av) || k[k.length - 1];
 
 /* ───── 글씨 크기 (가 / 가+ / 가++) ───── */
-const FS_LV = [1, 1.14, 1.3];
+const FS_LV = [1.15, 1.3, 1.45];
 let fsLv = +store.get('sentinel.fs', 0); if (!(fsLv >= 0 && fsLv < FS_LV.length)) fsLv = 0;
 const fsLabel = () => `Aa<small>${['', '+', '++'][fsLv]}</small>`;
 const applyFs = () => { document.documentElement.style.setProperty('--fs', FS_LV[fsLv]); $$('[data-fs]').forEach(b => { b.innerHTML = fsLabel(); }); };
@@ -31,7 +31,7 @@ const sfx = { msg: () => { beep(1046, .07); setTimeout(() => beep(1318, .09), 70
   err: () => beep(180, .2, 'square', .04), key: () => beep(1400, .02, 'square', .015), alarm: () => { beep(520, .25, 'sawtooth', .05); setTimeout(() => beep(520, .25, 'sawtooth', .05), 320); buzz([200, 100, 200]); } };
 
 /* ───── 상태 ───── */
-const fresh = () => ({ t: D.START, clues: {}, flags: {}, read: {}, th: {}, unread: {}, fired: {}, mails: [], mread: {}, posts: [], bp: [], probe: {}, sim: 0, admin: false, unlocked: {}, decision: null, log: [] });
+const fresh = () => ({ t: D.START, clues: {}, flags: {}, read: {}, th: {}, unread: {}, fired: {}, mails: [], mread: {}, posts: [], bp: [], probe: {}, sim: 0, admin: false, unlocked: {}, decision: null, log: [], noti: [], brief: 0 });
 let S = fresh();
 const save = () => store.set(SAVE, S);
 const has = k => !!S.clues[k];
@@ -108,11 +108,13 @@ function os() {
     <header class="top">
       <div class="brand"><span class="seal sm">KSC</span><b>S-NET</b></div>
       <div class="clock"><b id="clk"></b><small id="dl"></small></div>
+      <button id="bell" title="알림함">🔔<b></b></button>
       <button id="wait" title="10분 기다리기">⏳</button>
       ${fsBtn()}
       <button id="snd">${mute ? '🔇' : '🔊'}</button>
       <div class="prog" id="pbar"><i></i></div>
     </header>
+    <div id="obj"></div>
     <nav class="nav">${TABS.map(([k, n, i, sh]) => `<button data-t="${k}"><i>${i}</i><span class="l">${n}</span><span class="s">${sh}</span><em></em></button>`).join('')}</nav>
     <main id="main"></main>
     <div id="clues"><button id="cbtn">단서 <b>0</b></button></div>
@@ -122,7 +124,10 @@ function os() {
   $('#wait').onclick = () => { tick(10); toast('10분이 지났다'); if (tab === 'home' && !$('.modal')) PAGES.home($('#main')); };
   $('#snd').onclick = e => { mute = !mute; store.set('sentinel.mute', mute); e.target.textContent = mute ? '🔇' : '🔊'; };
   $('#cbtn').onclick = cluePanel;
+  $('#bell').onclick = notiPanel;
+  $('#obj').onclick = e => { if (e.target.closest('[data-ow]')) { $('#wait').click(); return; } openGo($('#obj').dataset.go); };
   hud(); go(tab);
+  if (!S.brief) briefing();
 }
 function hud() {
   if (!$('#clk')) return;
@@ -135,11 +140,89 @@ function hud() {
   $('#cbtn b').textContent = Object.keys(S.clues).length;
   const badge = { msg: Object.values(S.unread).reduce((a, b) => a + b, 0), mail: S.mails.filter(m => !S.mread[m.id]).length, board: S.bp.filter(i => !S.read['lp' + i]).length };
   $$('.nav button').forEach(b => { const n = badge[b.dataset.t] || 0; $('em', b).textContent = n || ''; b.classList.toggle('on', b.dataset.t === tab); });
+  bell(); objBar(); const os = $('.os'); if (os) os.classList.toggle('inchat', tab === 'msg' && !!curThread);
 }
-function toast(t, cls = '') { const box = $('#toasts'); if (!box) return; const n = el('div', 'toast ' + cls, t); box.appendChild(n); setTimeout(() => n.remove(), 3200); }
+function briefing() {
+  S.brief = 1; save();
+  modal(`<div class="md-h"><b>접속 안내</b></div>
+    <ol class="brief"><li><b>화면 위 「지금 할 일」만 따라가세요.</b><span>막히면 「이동 ›」을 누르면 해당 화면으로 갑니다.</span></li>
+    <li><b>모든 행동에는 시간이 듭니다.</b><span>06:00이 되면 억제가 자동 집행됩니다. 상단 막대가 남은 시간이에요.</span></li>
+    <li><b>알림은 🔔에 모입니다.</b><span>한꺼번에 와도 놓치지 않아요. 눌러서 바로 이동할 수 있어요.</span></li>
+    <li><b>단서는 📎로 첨부해 보냅니다.</b><span>누구에게 무엇을 보내느냐에 따라 이야기가 달라집니다.</span></li></ol>
+    <button class="btn" data-close>시작하기</button>`, 'brf');
+}
+
+/* ───── 알림: 한 번에 하나만 · 몰리면 요약 · 전부 🔔 알림함에 보관 ───── */
+const NOTI_KIND = { msg: ['✉', '메시지'], mail: ['@', '메일'], clue: ['🔎', '단서'], red: ['⚠', '경보'], board: ['#', '대나무숲'] };
+let tBatch = [], tTimer = 0, tHide = 0;
+function toast(t, cls = '', go = null) {
+  if (NOTI_KIND[cls]) { S.noti = S.noti || []; S.noti.unshift({ t: hm(S.t), h: t, c: cls, go, r: 0 }); if (S.noti.length > 80) S.noti.length = 80; }
+  tBatch.push({ t, cls, go }); clearTimeout(tTimer); tTimer = setTimeout(flushToast, 350); bell();
+}
+function flushToast() {
+  const b = tBatch; tBatch = []; if (!b.length) return;
+  const logged = b.filter(x => NOTI_KIND[x.cls]);
+  let it;
+  if (b.length === 1) it = b[0];
+  else if (logged.length <= 1) it = logged[0] || b[b.length - 1];
+  else {
+    const cnt = {}; logged.forEach(x => { cnt[x.cls] = (cnt[x.cls] || 0) + 1; });
+    const red = logged.find(x => x.cls === 'red');
+    it = { t: `${red ? `⚠ ${red.t}<br>` : ''}<b>새 알림 ${logged.length}건</b> <span class="tsum">${Object.entries(cnt).map(([k, n]) => `${NOTI_KIND[k][0]} ${NOTI_KIND[k][1]} ${n}`).join(' · ')}</span><small>눌러서 알림함 보기</small>`, cls: red ? 'red' : 'sum', go: '__noti' };
+  }
+  const box = $('#toasts'); if (!box) return;
+  box.innerHTML = ''; clearTimeout(tHide);
+  const n = el('button', 'toast ' + it.cls, (NOTI_KIND[it.cls] && it.go !== '__noti' ? `<i class="ti">${NOTI_KIND[it.cls][0]}</i>` : '') + it.t); box.appendChild(n);
+  n.onclick = () => { n.remove(); openGo(it.go || (NOTI_KIND[it.cls] ? '__noti' : null)); };
+  tHide = setTimeout(() => { n.classList.add('out'); setTimeout(() => n.remove(), 300); }, it.cls === 'red' || it.cls === 'sum' ? 4200 : 3000);
+}
+function bell() { const b = $('#bell'); if (!b) return; const n = (S.noti || []).filter(x => !x.r).length; $('b', b).textContent = n || ''; b.classList.toggle('has', !!n); }
+function notiPanel() {
+  const list = S.noti || [];
+  const md = modal(`<div class="md-h"><b>🔔 알림함 <small class="mute">${list.length}건</small></b><button data-close>닫기</button></div>
+    ${list.length ? `<div class="nl">${list.map((x, i) => `<button class="ni k-${x.c}${x.r ? '' : ' un'}" data-i="${i}"><i>${NOTI_KIND[x.c][0]}</i><span>${x.h}</span><time>${x.t}</time></button>`).join('')}</div>` : '<p class="mute">아직 알림이 없다.</p>'}
+    <p class="mute tip">알림을 누르면 해당 화면으로 이동합니다.</p>`);
+  list.forEach(x => { x.r = 1; }); save(); bell();
+  md.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; md.remove(); openGo(list[+b.dataset.i].go); });
+}
+function openGo(g) {
+  if (!g || !$('.os')) return; $$('.modal').forEach(x => x.remove());
+  if (g === '__noti') return notiPanel();
+  if (g === 'clues') return cluePanel();
+  const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1);
+  if (k === 'msg') { const c = D.CONTACTS[v]; curThread = c && (!c.hidden || flag(c.hidden)) ? v : null; if (curThread) S.unread[v] = 0; return go('msg'); }
+  if (k === 'mail') { go('mail'); return renderMail($('#main'), v); }
+  if (k === 'lg') { go('lg'); return lgYunho($('#main')); }
+  if (k === 'doc') return openDoc(v);
+  if (k === 'tab') return go(v);
+}
+
+/* ───── 지금 할 일 (한 줄 가이드) ───── */
+const CHAPTERS = ['', '찾기', '지키기', '만나기'];
+function steps() {
+  const sRead = !!(S.th['박성화'] && S.th['박성화'].log.length && !S.unread['박성화']);
+  return [
+    { ch: 1, t: '박성화 대위의 메시지 읽기', sub: '메신저에 와 있다', go: 'msg:박성화', ok: sRead },
+    { ch: 1, t: '정윤호의 라이프 가더 기록 열기', sub: '라이프 가더 → 정윤호 카드', go: 'lg:y', ok: has('lost') },
+    { ch: 1, t: '관리자 권한으로 원시 로그 열기', sub: '비밀번호 단서: 문서함의 전산팀 정비 일지 + 홈의 개소일 공지', go: 'lg:y', ok: has('raw') },
+    { ch: 1, t: '현장 지도에서 위치 찾기', sub: '세 중계탑의 원이 모두 지나는 칸에 수습반 파견', go: 'tab:map', ok: has('loc') },
+    { ch: 1, t: '박성화 대위에게 위치 보내기', sub: '메신저 → 박성화 → 📎 단서 첨부 → 「추정 위치」', go: 'msg:박성화', ok: flag('sent_loc') },
+    { ch: 2, t: '국장의 억제 승인 요청에 답하기', sub: '반려하려면 근거 2개: ① 생존 증거 + ② 부당 근거', go: 'mail:m_kuk1', ok: !!S.decision, wait: !S.fired.kuk1, waitT: '03:00쯤 국장 메일이 온다' },
+    { ch: 3, t: '정윤호와 이야기하기', sub: '마지막 선택은 지금까지 모은 것에 따라 달라진다', go: 'msg:정윤호', ok: false, wait: !flag('yunho_on'), waitT: flag('sent_loc') ? '수색대가 F6로 이동 중 · ⏳로 시간을 보낼 수 있다' : '먼저 정윤호를 찾아야 한다' },
+  ];
+}
+function curStep() { const st = steps(); return st.find(s => !s.ok && !s.wait) || st.find(s => !s.ok) || null; }
+function objBar() {
+  const o = $('#obj'); if (!o) return;
+  const s = curStep(); if (!s) { o.innerHTML = ''; return; }
+  const st = steps(), done = st.filter(x => x.ok).length;
+  o.innerHTML = `<span class="oc">${s.ch}장 · ${CHAPTERS[s.ch]}</span><div class="ot"><b>${esc(s.t)}</b><small>${esc(s.wait ? s.waitT : s.sub)}</small></div><span class="onum">${done}/${st.length}</span>${s.wait ? `<button data-ow>⏳ 10분</button>` : `<button data-og>이동 ›</button>`}`;
+  o.dataset.go = s.go;
+}
+
 
 /* ───── 시간 · 사건 ───── */
-const latePost = i => { if (S.bp.includes(i)) return; S.bp.push(i); toast(`# 대나무숲 · 새 글 — ${esc(D.LATE_POSTS[i].t)}`, 'mail'); save(); hud(); if (tab === 'board' && !$('.post')) renderBoard($('#main')); };
+const latePost = i => { if (S.bp.includes(i)) return; S.bp.push(i); toast(`대나무숲 새 글 · ${esc(D.LATE_POSTS[i].t)}`, 'board', 'tab:board'); save(); hud(); if (tab === 'board' && !$('.post')) renderBoard($('#main')); };
 const TIMELINE = [
   { at: 0, id: 'start', run: () => { addMail('m_sys'); addMail('m_cafe'); trigger('s1'); } },
   { at: 145, id: 'c1', run: () => trigger('c1') },
@@ -161,16 +244,16 @@ const TIMELINE = [
   { at: 255, id: 'bp2', run: () => latePost(2) },
   { at: 265, id: 'hwoo', run: () => trigger('h_woo') },
   { at: 270, id: 'kuk2', run: () => { if (!S.decision) addMail('m_kuk2'); } },
-  { at: 280, id: 'dust', run: () => { toast('⚠ K-0419 잔류 분진 재결집 징후 · 매립지 북측', 'red'); sfx.alarm(); if (!flag('yunho_on')) trigger('h_dust'); } },
+  { at: 280, id: 'dust', run: () => { toast('K-0419 잔류 분진 재결집 징후 · 매립지 북측', 'red', 'tab:home'); sfx.alarm(); if (!flag('yunho_on')) trigger('h_dust'); } },
   { at: 285, id: 'med', run: () => addMail('m_med') },
   { at: 290, id: 'sice', run: () => { if (!flag('yunho_on')) trigger('s_ice'); } },
   { at: 295, id: 'bp3', run: () => latePost(3) },
-  { at: 300, id: 'vital', run: () => { if (!flag('yunho_on')) { toast('⚠ A-03 폭주 지수 상승 0.31 → 0.58', 'red'); sfx.alarm(); S.flags.rising = 1; } } },
+  { at: 300, id: 'vital', run: () => { if (!flag('yunho_on')) { toast('A-03 폭주 지수 상승 0.31 → 0.58', 'red', 'lg:y'); sfx.alarm(); S.flags.rising = 1; } } },
   { at: 310, id: 'wlate', run: () => { if (!flag('yunho_on')) trigger('w_late'); } },
   { at: 315, id: 'mlate', run: () => { if (!flag('mingi_go') && !flag('yunho_on')) trigger('m_late'); } },
   { at: 325, id: 'bp4', run: () => latePost(4) },
   { at: 330, id: 'kuk3', run: () => { if (!S.decision) addMail('m_kuk3'); } },
-  { at: 345, id: 'last', run: () => { if (!S.decision && !flag('yunho_on')) { toast('⚠ 억제 집행 15분 전', 'red'); sfx.alarm(); } } },
+  { at: 345, id: 'last', run: () => { if (!S.decision && !flag('yunho_on')) { toast('억제 집행 15분 전', 'red', 'mail:m_kuk1'); sfx.alarm(); } } },
 ];
 function fire(id) { const ev = TIMELINE.find(e => e.id === id); if (ev && !S.fired[id]) { S.fired[id] = 1; ev.run(); } }
 function tick(min) {
@@ -210,7 +293,7 @@ async function say(who, msgs, opt = {}) {
   }
   typingQ[who]--;
   sfx.msg();
-  if (!(tab === 'msg' && curThread === who)) toast(`<b>${esc(who)}</b> ${esc(String(msgs[msgs.length - 1]).replace(/\[img:\w+\]/, '사진'))}`, 'msg');
+  if (!(tab === 'msg' && curThread === who)) toast(`<b>${esc(who)}</b> ${esc(String(msgs[msgs.length - 1]).replace(/\[img:\w+\]/, '사진'))}`, 'msg', 'msg:' + who);
   save(); hud(); if (tab === 'msg') renderMsg();
 }
 function replyOpts(who) {
@@ -300,7 +383,7 @@ function bubble(l, groupNext, groupPrev) {
 /* ───── 단서 ───── */
 function gain(k) {
   if (S.clues[k]) return; S.clues[k] = S.t; sfx.clue();
-  toast(`🔎 단서 획득 · <b>${esc(D.CLUES[k].n)}</b>`, 'clue'); hud(); save();
+  toast(`단서 획득 · <b>${esc(D.CLUES[k].n)}</b>`, 'clue', 'clues'); hud(); save();
   const b = $('#cbtn'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
 }
 function modal(html, cls = '') {
@@ -311,32 +394,60 @@ function modal(html, cls = '') {
 function cluePanel() {
   const ks = Object.keys(S.clues);
   modal(`<div class="md-h"><b>단서 ${ks.length} / ${Object.keys(D.CLUES).length}</b><button data-close>닫기</button></div>
-    ${ks.length ? ks.map(k => `<div class="cl"><b>${esc(D.CLUES[k].n)}</b><p>${esc(D.CLUES[k].d)}</p><small>${hm(S.clues[k])} 획득</small></div>`).join('') : '<p class="mute">아직 아무것도 없다.</p>'}
+    ${ks.length ? clueList(ks, false) : '<p class="mute">아직 아무것도 없다.</p>'}
     <p class="mute tip">단서는 메신저·메일에 📎로 첨부할 수 있어요. 누구에게 무엇을 보내느냐에 따라 반응이 달라집니다.</p>`);
 }
 function pickClue(cb, filter) {
   const ks = Object.keys(S.clues).filter(k => !filter || filter(k));
   const m = modal(`<div class="md-h"><b>무엇을 첨부할까</b><button data-close>취소</button></div>
-    ${ks.length ? ks.map(k => `<button class="cl pick" data-k="${k}"><b>${esc(D.CLUES[k].n)}</b><p>${esc(D.CLUES[k].d)}</p></button>`).join('') : '<p class="mute">첨부할 단서가 없다.</p>'}`);
+    ${ks.length ? clueList(ks, true) : '<p class="mute">첨부할 단서가 없다.</p>'}`);
   m.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; m.remove(); cb(b.dataset.k); });
 }
 
 /* ───── 페이지 ───── */
 function go(t) { tab = t; if (t !== 'msg') curThread = null; const m = $('#main'); m.onclick = null; m.scrollTop = 0; hud(); PAGES[t](m); }
+function stepper() {
+  const st = steps(), cur = curStep();
+  let ch = 0, h = '';
+  st.forEach(s => { if (s.ch !== ch) { ch = s.ch; h += `<p class="stc">${ch}장 · ${CHAPTERS[ch]}</p>`; }
+    const now = !!cur && s.t === cur.t;
+    h += `<button class="stp${s.ok ? ' ok' : ''}${now ? ' now' : ''}" ${s.ok || s.wait ? '' : `data-go="${s.go}"`}><i>${s.ok ? '✓' : now ? '▶' : '·'}</i><span><b>${esc(s.t)}</b>${now ? `<small>${esc(s.wait ? s.waitT : s.sub)}</small>` : ''}</span></button>`; });
+  return `<div class="stl">${h}</div>`;
+}
+function knowSum() {
+  const L = [];
+  L.push(['정윤호', flag('yunho_on') ? '발견됨. 박성화 대위의 단말로 대화할 수 있다.' : has('loc') ? 'F6 구 성수 정수장 배수로에 있을 가능성이 높다.' : has('vitals') ? '살아 있다. 01:52 기준 안정적. 위치는 아직 모른다.' : has('lost') ? '23:14에 라이프 가더 신호가 끊겼다. 생사 불명.' : '실종. 군복만 발견됐다.']);
+  const left = D.DEADLINE - S.t;
+  L.push(['국장', S.decision === 'reject' ? '억제를 보류했다. 06:00까지 귀환하지 않으면 탈영 수배.' : S.decision ? '억제를 승인했다.' : S.fired.kuk1 ? `최종 억제 승인을 요구 중. 회신이 없으면 ${Math.floor(left / 60)}시간 ${left % 60}분 뒤 자동 집행.` : '정윤호를 "이탈"로 몰아가는 중이라고 한다.']);
+  const g = clueGroups();
+  L.push(['근거', `생존 증거 ${g.alive.length}개 · 부당 근거 ${g.unjust.length}개${g.alive.length && g.unjust.length ? ' — <span class="amber">반려할 수 있다</span>' : ''}`]);
+  if (has('spring')) L.push(['진실', '정윤호의 발현은 사고가 아니었다. 「프로젝트 늦은 봄」.']);
+  else if (has('hong')) L.push(['진실', '최종 억제는 처음이 아니다. 김홍중 대령이 받은 적이 있다.']);
+  return L.map(([k, v]) => `<p class="row kn"><span>${k}</span><b>${v}</b></p>`).join('');
+}
+function sideGoals() {
+  const G = [
+    [has('hong'), '김홍중 대령의 과거 알아내기', '본인이 비밀번호를 알려 준다'],
+    [has('spring'), '가려진 프로젝트의 정체 밝히기', '회의록의 열람 코드 규칙 + 인사 DB'],
+    [flag('leaked'), '진실을 센터 밖으로 알리기', '대나무숲, 또는 기자의 메일 주소'],
+    [flag('mom_msg'), '어머니의 말 전해 듣기', '민원 메일 이후 어머니와 대화'],
+    [flag('mingi_go'), '송민기 중위를 움직이기', '그에게 필요한 건 근거와 용기'],
+    [flag('woo_key'), '현장 지휘관 키 받기', '정우영에게 억제 프로토콜을 보여 주면'],
+  ];
+  return `<div class="sg">${G.map(([ok, t, h]) => `<p class="${ok ? 'ok' : ''}"><i>${ok ? '★' : '☆'}</i><span><b>${t}</b>${ok ? '' : `<small>${h}</small>`}</span></p>`).join('')}</div>`;
+}
+const UNJUST_SET = ['hong', 'report', 'spring', 'mingi', 'counsel', 'consent', 'mom', 'shred'];
+const CLUE_CAT = [['alive', '① 생존 증거', '반려 근거 ①'], ['unjust', '② 억제 부당 근거', '반려 근거 ②'], ['where', '위치 · 현장', ''], ['etc', '기록 · 사람', '']];
+const catOf = k => k === 'vitals' ? 'alive' : UNJUST_SET.includes(k) ? 'unjust' : ['loc', 'water', 'jacket', 'raw', 'lost'].includes(k) ? 'where' : 'etc';
+function clueGroups(keys = Object.keys(S.clues)) { const g = { alive: [], unjust: [], where: [], etc: [] }; keys.forEach(k => g[catOf(k)].push(k)); return g; }
+function clueList(keys, pick, sel = []) {
+  const g = clueGroups(keys);
+  return CLUE_CAT.filter(([c]) => g[c].length).map(([c, n, tag]) => `<p class="cg">${n}</p>${g[c].map(k => `<${pick ? 'button' : 'div'} class="cl${pick ? ' pick' : ''}${sel.includes(k) ? ' on' : ''} c-${c}" data-k="${k}"><b>${esc(D.CLUES[k].n)}${tag ? `<em>${tag}</em>` : ''}</b><p>${esc(D.CLUES[k].d)}</p>${!pick && S.clues[k] ? `<small>${hm(S.clues[k])} 획득</small>` : ''}</${pick ? 'button' : 'div'}>`).join('')}`).join('');
+}
 const firstRead = (k, min = 3) => { if (!S.read[k]) { S.read[k] = 1; tick(min); } };
 const PAGES = {
   home(m) {
-    const todo = [
-      ['박성화 대위의 메시지 확인', S.th['박성화'] && S.th['박성화'].log.length && !S.unread['박성화']],
-      ['정윤호의 라이프 가더 기록 확인', has('lost')],
-      ['원시 로그 열람 (관리자 권한)', has('raw')],
-      ['정윤호의 위치 추정', has('loc')],
-      ['수색 인력에게 위치 전달', flag('sent_loc')],
-      ['보호자(어머니) 문의 확인', S.mails.some(x => x.id === 'm_mom') ? !!S.mread.m_mom : null],
-      ['국장의 억제 승인 요청에 답하기', !!S.decision || !S.fired.kuk1 ? (S.decision ? true : null) : false],
-      ['정윤호와 이야기하기', flag('yunho_on')],
-    ].filter(x => x[1] !== null);
-    const sit = D.SITREP.filter(s => s.at <= S.t && !(s.unless && flag(s.unless))).slice(-6).reverse();
+    const sit = D.SITREP.filter(s => s.at <= S.t && !(s.unless && flag(s.unless))).slice(-4).reverse();
     const lv = S.t >= 300 ? 4 : S.t >= 220 ? 3 : 2;
     const st = {
       sung: flag('yunho_on') ? '<span class="amber">정윤호 발견 · 대기</span>' : flag('sent_loc') ? '<span class="amber">F6 이동 중</span>' : '<span class="amber">현장 수색 중</span>',
@@ -347,7 +458,7 @@ const PAGES = {
     m.innerHTML = `<h2 class="pg">상황판 <small>${hm(S.t)} 기준</small></h2>
     <div class="alert"><b>긴급</b> K-0419(50m급, 지능형) 토벌 완료 01:05 · <b class="red">A-03 정윤호 일병 실종</b> · 라이프 가더 신호 소실 23:14</div>
     <div class="grid2">
-      <section class="card"><h3>할 일</h3>${todo.map(([t, ok]) => `<p class="todo${ok ? ' ok' : ''}">${ok ? '☑' : '☐'} ${t}</p>`).join('')}<p class="mute">막히면 메신저의 최 연구원에게 물어보세요.</p></section>
+      <section class="card"><h3>진행 단계</h3>${stepper()}<p class="mute">막히면 메신저의 <b>최 연구원</b>에게 「뭐부터 해야 할까요?」</p></section>
       <section class="card"><h3>출동 현황</h3>
         <p class="row"><span>박성화 대위</span><b>${st.sung}</b></p>
         <p class="row"><span>김홍중 대령</span><b>${st.hong}</b></p>
@@ -355,14 +466,16 @@ const PAGES = {
         <p class="row"><span>송민기 중위</span><b>${st.min}</b></p>
         <p class="row"><span>정윤호 일병</span><b class="red">${flag('yunho_on') ? '발견' : 'MIA'}</b></p></section>
     </div>
-    <section class="card"><h3>상황 보고</h3>${sit.map(s => `<div class="sit"><time>${hm(s.at)}</time><span>${esc(s.t)}</span></div>`).join('')}</section>
+    <section class="card"><h3>지금까지 알게 된 것</h3>${knowSum()}</section>
+    <section class="card"><h3>선택 목표 <small class="mute">엔딩이 달라집니다</small></h3>${sideGoals()}</section>
+    <section class="card"><h3>상황 보고 <small class="mute">최근 4건</small></h3>${sit.map(s => `<div class="sit"><time>${hm(s.at)}</time><span>${esc(s.t)}</span></div>`).join('')}</section>
     <section class="card"><h3>공지</h3>
       <button class="ln" data-d="d_notice">[공지] 센터 개소 12주년 — 기념 떡은 3층 휴게실에</button>
       <button class="ln" data-d="d_menu">[식당] 이번 주 식단 — 금요일 냉면 개시</button>
       <p class="ln">[보안] 라이프 가더 임의 조작 시 징계 (전산팀)</p>
       <p class="ln">[교육] 40m급 이상 지능형 개체 대응 교범 개정 예정</p></section>
     <section class="card kaiju"><h3>괴수 경보 레벨</h3><div class="kl lv${lv}"><i></i></div><p class="mute">현재 ${lv}단계 · ${lv === 2 ? '해안 매립지 잔류 분진 정리 중' : lv === 3 ? '저온 구역 확대, 분진 이동 관측' : '분진 재결집 징후 · 매립지 북측 경계'}</p></section>`;
-    m.onclick = e => { const b = e.target.closest('[data-d]'); if (b) { tab = 'docs'; hud(); openDoc(b.dataset.d); } };
+    m.onclick = e => { const g = e.target.closest('[data-go]'); if (g) return openGo(g.dataset.go); const b = e.target.closest('[data-d]'); if (b) { tab = 'docs'; hud(); openDoc(b.dataset.d); } };
   },
   msg() { renderMsg(); },
   lg(m) {
@@ -538,7 +651,7 @@ const MAILS = {
   m_rej: { from: '국장', t: 'RE: [반려] A-03 최종 억제', b: '…자료 확인했습니다.\n억제는 보류합니다. 단, 06:00까지 귀환이 확인되지 않으면 A-03은 탈영 수배로 전환됩니다.\n그리고 이 건은 기록에 남습니다. 연구원님 이름으로.' },
   m_press: { from: '서울일보 사회부', t: 'RE: 제보 감사합니다', b: '자료 확인했습니다. 사실이라면… 아니, 사실이네요. 홍중 대령 측에서도 연락이 왔습니다.\n05:50 온라인 속보로 나갑니다. 제보자 보호는 약속합니다.' },
 };
-function addMail(id) { if (S.mails.find(m => m.id === id)) return; S.mails.unshift({ id, t: hm(S.t) }); sfx.mail(); toast(`✉ 새 메일 · ${esc(MAILS[id].t)}`, 'mail'); save(); hud(); if (tab === 'mail' && !$('.mv')) renderMail($('#main')); }
+function addMail(id) { if (S.mails.find(m => m.id === id)) return; S.mails.unshift({ id, t: hm(S.t) }); sfx.mail(); toast(`새 메일 · ${esc(MAILS[id].t)}`, 'mail', 'mail:' + id); save(); hud(); if (tab === 'mail' && !$('.mv')) renderMail($('#main')); }
 function renderMail(m, open) {
   if (open) {
     const ml = MAILS[open]; S.mread[open] = 1; if (ml.clue) gain(ml.clue); hud(); save();
@@ -559,7 +672,8 @@ function rejectFlow(m, open) {
   const sel = [];
   const draw = () => { const mm = $('.modal.rej'); if (mm) mm.remove();
     const md = modal(`<div class="md-h"><b>반려 사유 첨부 (${sel.length}/2)</b><button data-close>취소</button></div>
-      ${Object.keys(S.clues).map(k => `<button class="cl pick${sel.includes(k) ? ' on' : ''}" data-k="${k}"><b>${esc(D.CLUES[k].n)}</b><p>${esc(D.CLUES[k].d)}</p></button>`).join('')}
+      <p class="mute">① 생존 증거 1개 + ② 부당 근거 1개를 고르세요.</p>
+      ${clueList(Object.keys(S.clues), true, sel)}
       <button class="btn" data-send ${sel.length === 2 ? '' : 'disabled'}>반려 회신 보내기</button>`, 'rej');
     md.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { const k = b.dataset.k; const i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (sel.length < 2) sel.push(k); draw(); }
       if (e.target.closest('[data-send]')) { md.remove(); tick(5);
@@ -572,7 +686,7 @@ function rejectFlow(m, open) {
   };
   draw();
 }
-function addMailOnce(id, ml) { MAILS[id + S.t] = ml; S.mails.unshift({ id: id + S.t, t: hm(S.t) }); sfx.mail(); toast(`✉ ${esc(ml.t)}`, 'mail'); save(); hud(); }
+function addMailOnce(id, ml) { MAILS[id + S.t] = ml; S.mails.unshift({ id: id + S.t, t: hm(S.t) }); sfx.mail(); toast(`${esc(ml.t)}`, 'mail', 'mail:' + id + S.t); save(); hud(); }
 function compose(m) {
   const known = S.read.board_press;
   const md = modal(`<div class="md-h"><b>새 메일</b><button data-close>취소</button></div>

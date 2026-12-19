@@ -111,7 +111,7 @@ function apply(fx) {
       if (k === 'money') { G.money += d; floatStat(d > 0 ? `+${won(d)}` : won(d), d > 0 ? 'up' : 'down'); }
       else if (k === 'hp') { G.hp = Math.max(0, Math.min(100, G.hp + d)); floatStat(`체력 ${d > 0 ? '+' : ''}${d}`, d > 0 ? 'up' : 'down'); if (d < 0) shake(); }
       else if (k === 'hum') { G.hum = Math.max(0, Math.min(100, G.hum + d)); floatStat(`인간성 ${d > 0 ? '+' : ''}${d}`, d > 0 ? 'hum' : 'down'); }
-      else if (k in G.rel) { G.rel[k] = Math.max(0, Math.min(100, G.rel[k] + d)); G.met[k] = 1; floatStat(`${k} ${d > 0 ? '♦' : '◇'}${d > 0 ? '+' : ''}${d}`, 'rel', CAST[k].col); }
+      else if (k in G.rel) { G.rel[k] = Math.max(0, Math.min(100, G.rel[k] + d)); G.met[k] = 1; if (window.ASH_PIX) ASH_PIX.react(k, d > 0 ? 'up' : 'shake'); floatStat(`${k} ${d > 0 ? '♦' : '◇'}${d > 0 ? '+' : ''}${d}`, 'rel', CAST[k].col); }
     }
   });
   hud();
@@ -156,15 +156,22 @@ function hud() {
 function goalPing() { const g = $('#goal'); g.classList.remove('ping'); void g.offsetWidth; g.classList.add('ping'); }
 function floatStat(t, cls, col) { const f = el('div', 'fstat ' + cls, esc(t)); if (col) f.style.color = col; $('#toasts').appendChild(f); setTimeout(() => f.remove(), 2200); }
 function toast(t, cls = '') { const f = el('div', 'toast ' + cls, esc(t)); $('#toasts').appendChild(f); setTimeout(() => f.remove(), 2600); }
-function shake() { root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
-function portrait(who) {
+function shake() { if (window.ASH_PIX) ASH_PIX.reactAll('hit'); root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
+function portrait(who, still) {
   const c = CAST[who]; if (!c) return '';
+  const sp = window.ASH_SPRITES && window.ASH_SPRITES[who];
+  if (sp && still) return `<div class="pt pix" style="--c:${c.col}"><img src="${sp.url}" alt="${esc(who)}" width="${sp.w}" height="${sp.h}"></div>`;
+  if (sp) return `<div class="pt pix live" style="--c:${c.col}"><div data-pix="${esc(who)}"></div></div>`;
   return `<div class="pt" style="--c:${c.col}"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="22"/><path d="M8 120c4-34 22-50 42-50s38 16 42 50z"/></svg><span>${c.sin}</span></div>`;
 }
 
 let tapRes = null, skip = false;
 const tap = () => new Promise(r => { tapRes = r; });
-box.addEventListener('click', () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } });
+const advanceDlg = () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } };
+// 대사창뿐 아니라 화면 어디를 눌러도 대사가 넘어간다 (버튼·메뉴·선택지·패널은 제외)
+root.addEventListener('click', e => { if (!box.classList.contains('on') || box.classList.contains('ask')) return;
+  if (e.target.closest('button, a, input, #hud, #sheet, .big, .card, .pn')) return; advanceDlg(); });
+addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && box.classList.contains('on') && !box.classList.contains('ask') && !sheet.classList.contains('on')) { e.preventDefault(); advanceDlg(); } });
 let typing = false;
 async function type(p, text) {
   typing = true; skip = false; p.textContent = '';
@@ -175,9 +182,13 @@ async function say(kind, who, text) {
   box.className = 'on ' + kind; const w = $('.who', box);
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
   w.innerHTML = who ? `<b style="color:${who === '윤호' ? '#e8e4dc' : col}">${esc(who)}</b>${CAST[who] && !G.met[who] ? '' : CAST[who] ? `<small>${CAST[who].sin}</small>` : ''}` : '';
-  stageEl.innerHTML = CAST[who] ? portrait(who) : '';
+  const pix = window.ASH_PIX;
+  if (!(who && CAST[who] && stageEl.dataset.who === who && stageEl.querySelector('.pt'))) { stageEl.innerHTML = CAST[who] ? portrait(who) : ''; stageEl.dataset.who = who || ''; if (pix) pix.mount(stageEl); }
+  if (pix && who) pix.line(who, text);
   logLine(kind, who, text);
+  if (pix && who) pix.talk(who, true);
   await type($('.txt', box), text);
+  if (pix && who) pix.talk(who, false);
   await tap();
 }
 function logLine(kind, who, text) { G.log.push([kind, who, text]); if (G.log.length > 80) G.log.shift(); }
@@ -387,7 +398,7 @@ function panel(title, html) {
 }
 function remember() { sheet._wasAsk = sheet.className === 'on'; sheet._ask = sheet._wasAsk ? sheet.innerHTML : ''; sheet._askClick = sheet._wasAsk ? sheet.onclick : null; }
 $('#bRel').onclick = () => { remember(); panel('일곱 개의 죄', SIN_ORDER.map(k => { const c = CAST[k], m = G.met[k];
-  return `<div class="rel${m ? '' : ' unk'}" style="--c:${c.col}">${portrait(k)}<div><b>${m ? k : '???'} <small>${c.sin}</small></b><p>${m ? c.job : '아직 만나지 않았다'}</p>${m ? `<i class="rb"><i style="width:${G.rel[k]}%"></i></i><em>${relWord(G.rel[k])}</em>` : ''}</div></div>`; }).join('')); };
+  return `<div class="rel${m ? '' : ' unk'}" style="--c:${c.col}">${portrait(k, true)}<div><b>${m ? k : '???'} <small>${c.sin}</small></b><p>${m ? c.job : '아직 만나지 않았다'}</p>${m ? `<i class="rb"><i style="width:${G.rel[k]}%"></i></i><em>${relWord(G.rel[k])}</em>` : ''}</div></div>`; }).join('')); };
 const relWord = v => v >= 60 ? '벗어날 수 없다' : v >= 40 ? '깊이 얽혔다' : v >= 20 ? '신경 쓰인다' : v > 0 ? '스쳐 지나감' : '무관심';
 $('#bBag').onclick = () => { remember(); panel('가방', `<p class="bag-m">${won(G.money)}</p>${G.items.length ? G.items.map(i => `<div class="it"><b>${esc(i)}</b><small>${esc((window.ASH_ITEMS || {})[i] || '')}</small></div>`).join('') : '<p class="emp">비어 있다</p>'}`); };
 $('#bMenu').onclick = () => { remember(); const E = store.get(ENDS, {}); panel('메뉴', `<div class="menu"><button data-x="title">타이틀로</button><button data-x="new">처음부터</button></div><h4>엔딩 도감 ${Object.keys(E).length} / ${ENDINGS.length}</h4>${endList(E)}<h4>지난 대화</h4><div class="lg">${G.log.slice(-30).map(l => `<p class="${l[0]}">${l[1] ? `<b>${esc(l[1])}</b> ` : ''}${esc(l[2])}</p>`).join('')}</div>`); };
