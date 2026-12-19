@@ -122,7 +122,7 @@ const root = $('#app');
 root.innerHTML = `
   <canvas id="ash"></canvas>
   <div id="bg"></div><div id="scn"></div><div id="vig"></div>
-  <header id="hud"><span class="h-day"></span><span class="h-st"><b class="h-hp"></b><b class="h-hum"></b><b class="h-money"></b></span><button id="bRel">관계</button><button id="bBag">가방</button><button id="bMenu">≡</button></header>
+  <header id="hud"><span class="h-day"></span><span class="h-st"><b class="h-hp"></b><b class="h-hum"></b><b class="h-money"></b></span><button id="bRel">관계</button><button id="bBag">가방</button><button id="bMenu">≡</button></header><button id="skipb" type="button">▶▶ 스킵</button>
   <div id="goal"></div>
   <div id="place"></div>
   <main id="stage"></main>
@@ -165,7 +165,8 @@ function portrait(who, still) {
   return `<div class="pt" style="--c:${c.col}"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="22"/><path d="M8 120c4-34 22-50 42-50s38 16 42 50z"/></svg><span>${c.sin}</span></div>`;
 }
 
-let tapRes = null, skip = false;
+let tapRes = null, skip = false, skipOn = false;
+function setSkip(v) { skipOn = v; const b = $('#skipb'); if (b) { b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; } if (v && tapRes) advanceDlg(); }
 const tap = () => new Promise(r => { tapRes = r; });
 const advanceDlg = () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } };
 // 대사창뿐 아니라 화면 어디를 눌러도 대사가 넘어간다 (버튼·메뉴·선택지·패널은 제외)
@@ -187,6 +188,7 @@ async function say(kind, who, text) {
   if (pix && who) pix.line(who, text);
   logLine(kind, who, text);
   if (pix && who) pix.talk(who, true);
+  if (skipOn) { $('.txt', box).textContent = text; await wait(70); if (pix && who) pix.talk(who, false); return; }
   await type($('.txt', box), text);
   if (pix && who) pix.talk(who, false);
   await tap();
@@ -194,6 +196,7 @@ async function say(kind, who, text) {
 function logLine(kind, who, text) { G.log.push([kind, who, text]); if (G.log.length > 80) G.log.shift(); }
 
 async function choose(step) {
+  setSkip(false);
   return new Promise(res => {
     box.className = 'on ask'; $('.who', box).innerHTML = ''; $('.txt', box).textContent = step.q;
     sheet.innerHTML = `<div class="ch">${step.opts.map((o, i) => { const ok = test(o.cond); return `<button data-i="${i}" ${ok ? '' : 'disabled'}><span>${esc(o.label)}</span>${!ok ? `<small>${esc(condLabel(o.cond))}</small>` : ''}</button>`; }).join('')}</div>`;
@@ -231,7 +234,7 @@ async function play(id, pos = 0) {
       if (cmd === 'card') { const [t, b] = arg.split('|'); await card(t.trim(), (b || '').trim()); continue; }
       if (cmd === 'fade') { await fade(); continue; }
       if (cmd === 'shake') { shake(); continue; }
-      if (cmd === 'game') { const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
+      if (cmd === 'game') { setSkip(false); const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
       if (cmd === 'done') { G.done[arg] = 1; continue; }
       if (cmd === 'side') return sideEnd(arg);
     }
@@ -239,9 +242,9 @@ async function play(id, pos = 0) {
   G.done[id] = 1; openMap();
 }
 function place(name) { const p = $('#place'); p.textContent = name; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
-async function big(text) { const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => b.onclick = r); b.classList.add('out'); await wait(400); b.remove(); }
+async function big(text) { setSkip(false); const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => b.onclick = r); b.classList.add('out'); await wait(400); b.remove(); }
 async function fade() { const f = el('div', 'fade'); root.appendChild(f); await wait(900); f.classList.add('out'); await wait(700); f.remove(); }
-async function card(t, b) {
+async function card(t, b) { setSkip(false);
   const c = el('div', 'card', `<div class="cd"><small>${esc(t)}</small><p>${esc(b).replace(/ ; /g, '<br>')}</p><button>확인</button></div>`);
   root.appendChild(c); await new Promise(r => $('button', c).onclick = r); c.remove();
 }
@@ -272,7 +275,7 @@ function sleep() { G.slot = 0; G.day++; G.hp = Math.min(100, G.hp + 25); hud(); 
 function nextEvent(loc) {
   return (window.ASH_EVENTS || []).filter(e => e.loc === loc && !G.done[e.id] && test(e.cond)).sort((a, b) => (b.p || 0) - (a.p || 0))[0];
 }
-function openMap() {
+function openMap() { setSkip(false);
   runTok++; save(); box.className = ''; stageEl.innerHTML = ''; setBg('night'); hud();
   // 마지막 날: 잿빛의 밤
   if (G.day >= 14 && !G.done.climax) return play('climax');
@@ -409,13 +412,14 @@ function remember() { sheet._wasAsk = sheet.className === 'on'; sheet._ask = she
 $('#bRel').onclick = () => { remember(); panel('일곱 개의 죄', SIN_ORDER.map(k => { const c = CAST[k], m = G.met[k];
   return `<div class="rel${m ? '' : ' unk'}" style="--c:${c.col}">${portrait(k, true)}<div><b>${m ? k : '???'} <small>${c.sin}</small></b><p>${m ? c.job : '아직 만나지 않았다'}</p>${m ? `<i class="rb"><i style="width:${G.rel[k]}%"></i></i><em>${relWord(G.rel[k])}</em>` : ''}</div></div>`; }).join('')); };
 const relWord = v => v >= 60 ? '벗어날 수 없다' : v >= 40 ? '깊이 얽혔다' : v >= 20 ? '신경 쓰인다' : v > 0 ? '스쳐 지나감' : '무관심';
+$('#skipb').onclick = () => setSkip(!skipOn);
 $('#bBag').onclick = () => { remember(); panel('가방', `<p class="bag-m">${won(G.money)}</p>${G.items.length ? G.items.map(i => `<div class="it"><b>${esc(i)}</b><small>${esc((window.ASH_ITEMS || {})[i] || '')}</small></div>`).join('') : '<p class="emp">비어 있다</p>'}`); };
 $('#bMenu').onclick = () => { remember(); const E = store.get(ENDS, {}); panel('메뉴', `<div class="menu"><button data-x="title">타이틀로</button><button data-x="new">처음부터</button></div><h4>엔딩 도감 ${Object.keys(E).length} / ${ENDINGS.length}</h4>${endList(E)}<h4>지난 대화</h4><div class="lg">${G.log.slice(-30).map(l => `<p class="${l[0]}">${l[1] ? `<b>${esc(l[1])}</b> ` : ''}${esc(l[2])}</p>`).join('')}</div>`); };
 
 /* ───────── 엔딩 ───────── */
 const ENDINGS = window.ASH_ENDINGS || [];
 const endList = E => `<div class="ends">${ENDINGS.map(e => `<div class="en${E[e.k] ? ' got' : ''}" style="--c:${e.col}"><b>${E[e.k] ? esc(e.t) : '???'}</b><small>${E[e.k] ? esc(e.sin) : esc(e.hint)}</small></div>`).join('')}</div>`;
-async function ending(k) {
+async function ending(k) { setSkip(false);
   runTok++;
   const e = ENDINGS.find(x => x.k === k) || ENDINGS[0];
   const E = store.get(ENDS, {}); const first = !E[k]; E[k] = 1; store.set(ENDS, E);
