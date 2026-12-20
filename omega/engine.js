@@ -115,7 +115,8 @@ function prep(s) {
   const rgb = (x, y) => { const i = idx(x, y); return i < 0 ? null : hexRgb(s.pal[i]); };
   const dark = c => c && c[0] + c[1] + c[2] < 170, skinish = c => c && c[0] > 120 && c[0] - c[1] > 18 && c[0] - c[2] > 25;
   const shut = [];
-  for (const [xa, ya, xb, yb] of s.eyes) {
+  if (s.blink) s.blink.forEach(([x, y, i]) => shut.push([x, y, i < 0 ? null : hexRgb(s.pal[i])]));
+  else for (const [xa, ya, xb, yb] of s.eyes) {
     const mid = (xa + xb) / 2, half = (xb - xa) / 2;
     for (let x = xa; x <= xb; x++) {
       if (dark(rgb(x, ya - 3)) && dark(rgb(x, yb + 3))) continue; // 눈을 가로지르는 머리카락은 남긴다
@@ -139,10 +140,11 @@ function porDraw(now) {
   const s = SPR[por.who]; if (!s || !por.cv) return;
   const x = por.cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(s.base, 0, 0);
   if (now > por.blinkAt) { por.blinkEnd = now + 120; por.blinkAt = now + (Math.random() < .2 ? 280 : 2200 + Math.random() * 3000); }
-  if (now < por.blinkEnd) for (const [px, py, c] of s.shut) { x.fillStyle = `rgb(${c})`; x.fillRect(px, py, 1, 1); }
+  if (now < por.blinkEnd) for (const [px, py, c] of s.shut) { if (!c) { x.clearRect(px, py, 1, 1); continue; } x.fillStyle = `rgb(${c})`; x.fillRect(px, py, 1, 1); }
   if (por.talk && Math.floor(now / 140) % 2 === 0) { const [mx, my, mw] = s.mouth; x.fillStyle = '#5a2e2c'; x.fillRect(mx - (mw >> 1) + 1, my, mw - 2, 1); x.fillStyle = '#8a4a44'; x.fillRect(mx - (mw >> 1) + 2, my + 1, mw - 4, 1); }
   requestAnimationFrame(porDraw);
 }
+window.__setPor = w => setPor(w);
 function setPor(w) {
   const p = $('#por');
   if (w === por.who || (!SPR[w] && !por.who)) return;
@@ -159,6 +161,7 @@ function setBg(k, place) {
   $('.win', bgEl).style.opacity = b[4] ? 1 : 0;
   const n = $('.neon', bgEl); n.textContent = b[2]; n.style.color = b[3]; n.style.textShadow = b[3] ? `0 0 8px ${b[3]}, 0 0 28px ${b[3]}, 0 0 60px ${b[3]}88` : 'none';
   bgEl.dataset.k = k;
+  if (window.OMEGA_PIXBG && OMEGA_PIXBG.has(k)) { OMEGA_PIXBG.set(bgEl, k); bgEl.classList.add('px'); }
   G.place = place || b[5]; const p = $('#place'); p.textContent = G.place; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
 }
 /* 비 */
@@ -188,11 +191,11 @@ async function type(t) {
   typing = false; box.classList.remove('typing');
 }
 async function show(kind, w, t) {
-  if (w && kind === 'say') setPor(w);
+  if (w && (kind === 'say' || kind === 'me')) setPor(w);
   box.className = 'on ' + kind; who.textContent = w || ''; who.style.color = w ? colOf(w) : '';
   box.style.setProperty('--c', w ? colOf(w) : 'transparent');
   G.log.push([kind, w, t]); if (G.log.length > 120) G.log.shift();
-  por.talk = kind === 'say' && w === por.who; await type(t); por.talk = false; await tap();
+  por.talk = (kind === 'say' || kind === 'me') && w === por.who; await type(t); por.talk = false; await tap();
 }
 async function bigText(t) {
   box.className = ''; const b = $('#big'); b.textContent = t; b.classList.add('on');
