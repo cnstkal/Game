@@ -129,3 +129,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 #bg canvas.pix{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;image-rendering:crisp-edges}
 #bg.px .win,#bg.px .neon{display:none}
+#skipb{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));z-index:9;padding:6px 12px;border:1px solid #fff3;border-radius:16px;background:#000a;color:#ddd;font-size:13px}
+#skipb.on{background:#a8843a;border-color:#a8843a;color:#fff}
+#cover.titlev~#skipb,#cover.endv~#skipb,#cover.gatev~#skipb{display:none}

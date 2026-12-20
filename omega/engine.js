@@ -104,7 +104,7 @@ root.innerHTML = `
 <div id="por"></div><div id="stage"><div id="big"></div><div id="cardv"></div></div>
 <div id="box"><div id="who"></div><div id="txt"></div><i id="nx">▼</i></div>
 <div id="sheet"></div><div id="toasts"></div><div id="flash"></div>
-<div id="panel"></div><div id="cover"></div>`;
+<div id="panel"></div><div id="cover"></div><button id="skipb" type="button">▶▶ 스킵</button>`;
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
 /* ── 도트 초상: 눈 깜빡임 · 말할 때 입 ── */
@@ -183,7 +183,14 @@ function shake() { root.classList.remove('shake'); void root.offsetWidth; root.c
 function flash(c = '#fff') { const f = $('#flash'); f.style.background = c; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 
 let tapRes = null, typing = false, skip = false;
-const tap = () => new Promise(r => { tapRes = r; });
+/* 스킵: 이미 본 줄은 빠르게 넘기고, 선택지·안 본 줄에서 멈춘다 */
+let SEEN = new Set(); try { SEEN = new Set(JSON.parse(localStorage.getItem('omega.seen.v1') || '[]')); } catch (e) {}
+let seenDirty = false, skipOn = false;
+const markSeen = k => { if (!SEEN.has(k)) { SEEN.add(k); seenDirty = true; } };
+setInterval(() => { if (seenDirty) { seenDirty = false; try { localStorage.setItem('omega.seen.v1', JSON.stringify([...SEEN])); } catch (e) {} } }, 1500);
+function setSkip(v) { skipOn = v; const b = $('#skipb'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (v && tapRes) advance(); }
+$('#skipb').onclick = e => { e.stopPropagation(); setSkip(!skipOn); };
+const tap = () => new Promise(r => { if (skipOn) return r(); tapRes = r; });
 function advance() { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } }
 async function type(t) {
   typing = true; skip = false; txt.textContent = ''; box.classList.add('typing');
@@ -235,6 +242,13 @@ async function play(id, pos = 0) {
   for (let i = pos; i < st.length; i++) {
     if (my !== tok) return;
     const x = st[i]; if (!test(x.cond)) continue;
+    const key = id + ':' + i, seen = SEEN.has(key);
+    if (skipOn && ['say', 'think', 'nar', 'big', 'chap'].includes(x.k) || skipOn && x.k === 'cmd' && (x.c === 'card' || x.c === 'wait')) {
+      if (seen) { if (x.k === 'chap') { G.chap = x.t; $('#chap').textContent = x.t; } if (x.k === 'say' || x.k === 'think' || x.k === 'nar') { G.log.push([x.k === 'think' ? 'think' : x.k === 'nar' ? 'nar' : (x.who === '윤호' ? 'me' : 'say'), x.who || '', x.t]); if (G.log.length > 120) G.log.shift(); } continue; }
+      setSkip(false);
+    }
+    if (x.k === 'ask' || x.k === 'cmd' && x.c === 'end') setSkip(false);
+    if (['say', 'think', 'nar', 'big', 'chap'].includes(x.k) || x.k === 'cmd' && (x.c === 'card' || x.c === 'wait')) markSeen(key);
     if (x.k === 'bg') setBg(x.bg, x.place);
     else if (x.k === 'chap') await chapter(x.t, x.sub);
     else if (x.k === 'say') await show(x.who === '윤호' ? 'me' : 'say', x.who, x.t);
@@ -288,6 +302,7 @@ function endList(fromEnd) {
 }
 
 root.addEventListener('click', e => {
+  if (e.target.closest('#skipb')) return;
   const h = e.target.closest('[data-h]');
   if (h) { e.stopPropagation(); const k = h.dataset.h; if (k === 'stat') statPanel(); else if (k === 'log') logPanel(); else if (confirm('타이틀로 돌아갈까요? 진행은 마지막 장면부터 이어집니다.')) title(); return; }
   if (e.target.closest('#sheet,#panel,#cover')) { if (cover.classList.contains('chap')) advance(); return; }
@@ -298,7 +313,7 @@ addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { if 
 /* ── 저장 / 타이틀 ── */
 function save() { store.set(SAVE, { scene: G.scene, V: G.V, bg: G.bg, place: G.place, chap: G.chap, log: G.log.slice(-40) }); }
 function title() {
-  tok++; tapRes = null; sheet.className = ''; panelEl.className = ''; box.className = '';
+  tok++; tapRes = null; setSkip(false); sheet.className = ''; panelEl.className = ''; box.className = '';
   if (!store.get('omega.adult', false)) {
     setBg('black');
     cover.innerHTML = `<div class="gate"><div class="g19">19</div><h2>청소년 이용불가</h2>
