@@ -14,6 +14,7 @@ const SC = window.OMEGA_SCENES, ENDINGS = window.OMEGA_ENDINGS;
 
 /* ── 사람 ── */
 const COL = { 성화: '#c9a24a', 윤호: '#9ec4ee', 민기: '#e0703a', 도현: '#b0b0b8', 지호: '#c0504a', 한박사: '#7fc0b8', 수진: '#9ad07a', 태원: '#b88ad8', 사장: '#a89878', 비서: '#8a8a96' };
+const POR = { 성화: 'img/seonghwa.png' };
 const colOf = w => COL[w] || `hsl(${[...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 25% 60%)`;
 const STATS = [['sh', '박성화', '#c9a24a'], ['mg', '송민기', '#e0703a']];
 
@@ -101,13 +102,22 @@ const root = $('#app');
 root.innerHTML = `
 <div id="bg"><div class="sky"></div><div class="win"></div><div class="neon"></div><div class="fog"></div><canvas id="rain"></canvas></div>
 <div id="hud"><span id="chap"></span><span id="place"></span><span class="hb"><button data-h="stat">관계</button><button data-h="log">기록</button><button data-h="menu">메뉴</button></span></div>
-<div id="stage"><div id="big"></div><div id="cardv"></div></div>
+<div id="por"></div><div id="stage"><div id="big"></div><div id="cardv"></div></div>
 <div id="box"><div id="who"></div><div id="txt"></div><i id="nx">▼</i></div>
 <div id="sheet"></div><div id="toasts"></div><div id="flash"></div>
 <div id="panel"></div><div id="cover"></div>`;
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
+let porWho = '';
+function setPor(w) {
+  const p = $('#por'); const src = POR[w] || '';
+  if (w === porWho || (!src && !porWho)) return;
+  porWho = src ? w : '';
+  if (!src) { p.classList.remove('on'); return; }
+  p.classList.remove('on'); void p.offsetWidth; p.style.backgroundImage = `url(${src})`; p.classList.add('on');
+}
 function setBg(k, place) {
+  if (k !== G.bg) setPor('');
   const b = BG[k] || BG.street; G.bg = k;
   $('.sky', bgEl).style.background = `radial-gradient(ellipse at 70% 20%, ${b[3] || b[1]}30, transparent 60%), linear-gradient(180deg, ${b[0]} 0%, ${b[1]} 100%)`;
   $('.win', bgEl).style.opacity = b[4] ? 1 : 0;
@@ -142,6 +152,7 @@ async function type(t) {
   typing = false; box.classList.remove('typing');
 }
 async function show(kind, w, t) {
+  if (w && kind === 'say') setPor(w);
   box.className = 'on ' + kind; who.textContent = w || ''; who.style.color = w ? colOf(w) : '';
   box.style.setProperty('--c', w ? colOf(w) : 'transparent');
   G.log.push([kind, w, t]); if (G.log.length > 120) G.log.shift();
