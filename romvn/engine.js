@@ -272,6 +272,7 @@ function pick(a) {
 // 얼굴 잘라 쓰기: fx 왼쪽 여백, fw 너비, ar 세로 비율 (캐릭터 그림 크기 기준)
 function crop(name, face = '기본', { fx = .12, fw = .76, ar = 1.13, bg = '#cfd8e6' } = {}) {
   const s = SPR[name], c = newCv(10, 10); if (!s) return c;
+  const m = s.m || 0, W = s.w - m * 2; fx = (W * fx + m) / s.w; fw = W * fw / s.w;
   c.width = Math.round(s.w * fw); c.height = Math.min(s.h, Math.round(c.width * ar));
   const g = c.getContext('2d'), d = () => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); } if (s.face) g.drawImage(s.face[face].n, -Math.round(s.w * fx), 0); };
   if (s.face) d(); else s.ready.then(d); return c;

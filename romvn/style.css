@@ -26,7 +26,8 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #cover.titlev~#skipb,#cover.endv~#skipb,#cover.game~#skipb{display:none}
 #app:has(#cover.titlev) #hud,#app:has(#cover.endv) #hud,#app:has(#cover.game) #hud{display:none}
 
-#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 176px);width:min(92vw,430px,58vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
+#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 194px);width:min(93%,440px,60vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
+.reason #por{width:min(95%,520px,62vh)}.reason #por .emo{right:18%;width:12%}
 #por canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 #por .emo{position:absolute;right:9%;top:4%;width:15%;transform-origin:20% 100%;animation:emo .32s steps(5) both}
 @keyframes emo{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
@@ -34,7 +35,7 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 @keyframes hop{40%{transform:translateY(-3.4%)}70%{transform:translateY(.8%)}}
 #por.on{opacity:1;transform:translate(-50%,0)}
 
-#box{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 44px);min-height:142px;padding:18px 20px 26px;border-radius:var(--r);background:var(--paper);border:var(--bd);box-shadow:0 8px 28px #1c162c40;z-index:4;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
+#box{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);min-height:142px;padding:18px 20px 26px;border-radius:var(--r);background:var(--paper);border:var(--bd);box-shadow:0 8px 28px #1c162c40;z-index:4;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
 .hanako #box{box-shadow:5px 5px 0 #1d1a24}
 #box.on{opacity:1;transform:none}
 #who{font-weight:800;font-size:15.5px;margin-bottom:5px}
@@ -138,5 +139,5 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .hanako .ti{border-top:4px solid #1d1a24}
 .hanako .ta canvas{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);image-rendering:pixelated}
 .hanako .ta .half{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}.hanako .ta .half2{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
-@media(max-height:620px){#por{width:44vh;bottom:150px}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}.ta{height:30vh}}
+@media(max-height:620px){#por,.reason #por{width:44vh;bottom:124px}.reason #por{width:58vh}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}.ta{height:30vh}}
 @media(prefers-reduced-motion:reduce){#app.shake,#flash.on,#por canvas{animation:none!important}}

@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const FAST = /[?&]fast/.test(location.search);
 const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
 const store = { get: (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const SAVE = 'cage.save.v1', ENDS = 'cage.ends.v1';
+const SAVE = 'cage.save.v1', ENDS = 'cage.ends.v1', SEENK = 'cage.seen.v1';
 const SC = window.CAGE_SCENES, ENDINGS = window.CAGE_ENDINGS;
 
 /* ── 사람 ── */
@@ -17,25 +17,8 @@ const COL = { 성화: '#d0454c', 윤호: '#8fb4e8', 민기: '#e08a3a', 우영: '
 const colOf = w => COL[w] || `hsl(${[...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 25% 60%)`;
 const STATS = [['sh', '박성화', '#d0454c'], ['mg', '송민기', '#e08a3a'], ['wy', '정우영', '#5fc7a0']];
 
-/* ── 배경: [위, 아래, 네온 글자, 네온 색, 창문] ── */
-const BG = {
-  pier: ['#0a1220', '#1d2a3a', '碼頭', '#7fb0ff', 0, '부두'],
-  street: ['#0b0d18', '#2a1430', '九龍', '#ff4f9a', 1, '새장 · 거리'],
-  market: ['#140c08', '#4a2a14', '街市', '#ffa040', 1, '웻마켓'],
-  mansion: ['#0c1410', '#1f2e24', '福樂', '#7dffb0', 1, '복락맨션'],
-  room: ['#120e0a', '#3a2a18', '', '', 0, '9층 B호'],
-  lantern: ['#14060a', '#5a1018', '紅燈', '#ff3040', 1, '홍등루'],
-  hollow: ['#0a0505', '#3a0c0c', '地下', '#ff5a3a', 0, '구덩이'],
-  pharmacy: ['#071214', '#1a3a40', '藥房', '#60e8e0', 0, '약방'],
-  ninth: ['#05080e', '#141e30', '九樓', '#8ab0ff', 0, '9층'],
-  roof: ['#0a1022', '#2a2442', '', '', 1, '옥상'],
-  tea: ['#140f06', '#4a3410', '茶樓', '#ffcc60', 0, '찻집'],
-  qiao: ['#100618', '#3a1450', '喬', '#d070ff', 0, '차오 마담의 방'],
-  fire: ['#1a0602', '#8a2a08', '火', '#ffb040', 1, '불타는 거리'],
-  busan: ['#1a1e24', '#4a5058', '', '', 0, '부산항'],
-  dawn: ['#1a2440', '#c08080', '', '', 1, '새벽'],
-  black: ['#000', '#000', '', '', 0, ''],
-};
+/* ── 배경 이름 (그림은 pixbg.js) ── */
+const BG = { pier: '부두', street: '새장 · 거리', market: '웻마켓', mansion: '복락맨션', room: '9층 B호', lantern: '홍등루', hollow: '구덩이', pharmacy: '약방', ninth: '9층', roof: '옥상', tea: '찻집', qiao: '차오 마담의 방', fire: '불타는 거리', busan: '부산항', dawn: '새벽', black: '' };
 
 /* ── 대본 해석 ── */
 function parse(src) {
@@ -98,21 +81,26 @@ function apply(fx) {
 /* ── 화면 ── */
 const root = $('#app');
 root.innerHTML = `
-<div id="bg"><div class="sky"></div><div class="win"></div><div class="neon"></div><div class="fog"></div><canvas id="rain"></canvas></div>
+<div id="bg"><div class="fog"></div><canvas id="rain"></canvas></div><div id="por"></div>
 <div id="hud"><span id="chap"></span><span id="place"></span><span class="hb"><button data-h="stat">관계</button><button data-h="log">기록</button><button data-h="menu">메뉴</button></span></div>
 <div id="stage"><div id="big"></div><div id="cardv"></div></div>
 <div id="box"><div id="who"></div><div id="txt"></div><i id="nx">▼</i></div>
 <div id="sheet"></div><div id="toasts"></div><div id="flash"></div>
-<div id="panel"></div><div id="cover"></div>`;
+<div id="panel"></div><div id="cover"></div><button id="skipb" type="button">▶▶ 스킵</button>`;
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
 function setBg(k, place) {
-  const b = BG[k] || BG.street; G.bg = k;
-  $('.sky', bgEl).style.background = `radial-gradient(ellipse at 70% 20%, ${b[3] || b[1]}30, transparent 60%), linear-gradient(180deg, ${b[0]} 0%, ${b[1]} 100%)`;
-  $('.win', bgEl).style.opacity = b[4] ? 1 : 0;
-  const n = $('.neon', bgEl); n.textContent = b[2]; n.style.color = b[3]; n.style.textShadow = b[3] ? `0 0 8px ${b[3]}, 0 0 28px ${b[3]}, 0 0 60px ${b[3]}88` : 'none';
-  bgEl.dataset.k = k;
-  G.place = place || b[5]; const p = $('#place'); p.textContent = G.place; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
+  if (k !== G.bg) setPor('');
+  G.bg = k; bgEl.dataset.k = k; CAGE_PIXBG.set(bgEl, k);
+  G.place = place || BG[k] || ''; const p = $('#place'); p.textContent = G.place; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
+}
+/* ── 도트 초상 ── 말하는 사람을 띄운다. 그림이 없는 사람이 말하면 비운다 */
+const SPR = window.CAGE_SPR || {}, por = window.__por = { who: '' };
+for (const [k, s] of Object.entries(SPR)) { s.el = (s.b ? ['', '_b'] : ['']).map((v, i) => { const m = new Image(); m.src = `spr/${s.src}${v}.webp`; m.alt = i ? '' : k; if (i) { m.className = 'bl'; m.style.left = s.b[0] / s.w * 100 + '%'; m.style.top = s.b[1] / s.h * 100 + '%'; m.onload = () => { m.style.width = m.naturalWidth / s.w * 100 + '%'; }; } return m; }); }
+function setPor(w) {
+  if (!SPR[w]) w = ''; if (w === por.who) return; por.who = w; const p = $('#por');
+  p.classList.remove('on'); if (!w) return;
+  p.replaceChildren(...SPR[w].el); void p.offsetWidth; p.classList.add('on');
 }
 /* 비 */
 const cv = $('#rain'), cx = cv.getContext('2d'); let drops = [];
@@ -120,7 +108,7 @@ function rsz() { cv.width = innerWidth; cv.height = innerHeight; drops = Array.f
 addEventListener('resize', rsz); rsz();
 (function rain() {
   cx.clearRect(0, 0, cv.width, cv.height);
-  if (G.V.rain !== 0 && G.bg !== 'room' && G.bg !== 'black') {
+  if (G.V.rain !== 0 && CAGE_PIXBG.outdoor(G.bg)) {
     cx.strokeStyle = 'rgba(180,200,230,.28)'; cx.lineWidth = 1; cx.beginPath();
     for (const d of drops) { cx.moveTo(d.x, d.y); cx.lineTo(d.x - 2, d.y + d.l); d.y += d.v; d.x -= .6; if (d.y > cv.height) { d.y = -20; d.x = Math.random() * cv.width; } }
     cx.stroke();
@@ -128,12 +116,20 @@ addEventListener('resize', rsz); rsz();
   requestAnimationFrame(rain);
 })();
 
-function floatStat(t, k, d) { const c = (STATS.find(s => s[0] === k) || [])[2] || (k === 'dark' ? '#9a7aaa' : '#d8d8d8'); const f = el('div', 'fstat' + (d < 0 ? ' dn' : ''), esc(t)); f.style.color = c; $('#toasts').appendChild(f); setTimeout(() => f.remove(), 2200); }
+function floatStat(t, k, d) { const c = (STATS.find(s => s[0] === k) || [])[2] || (k === 'dark' ? '#9a7aaa' : '#d8d8d8'); const f = el('div', 'fstat' + (d < 0 ? ' dn' : ''), esc(t)); f.style.color = c; const T = $('#toasts'); T.appendChild(f); while (T.children.length > 3) T.firstChild.remove(); setTimeout(() => f.remove(), 2200); }
 function shake() { root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
 function flash(c = '#fff') { const f = $('#flash'); f.style.background = c; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 
 let tapRes = null, typing = false, skip = false;
-const tap = () => new Promise(r => { tapRes = r; });
+/* 스킵: 이미 본 줄은 빠르게 넘기고, 선택지·안 본 줄에서 멈춘다 */
+let SEEN = new Set(store.get(SEENK, [])), seenDirty = false, skipOn = false;
+const markSeen = k => { if (!SEEN.has(k)) { SEEN.add(k); seenDirty = true; } };
+const flushSeen = () => { if (seenDirty) { seenDirty = false; store.set(SEENK, [...SEEN]); } };
+setInterval(flushSeen, 1500); addEventListener('pagehide', flushSeen);
+function setSkip(v) { skipOn = v; const b = $('#skipb'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (v && tapRes) advance(); }
+$('#skipb').onclick = e => { e.stopPropagation(); setSkip(!skipOn); };
+const STOP = x => ['say', 'think', 'nar', 'big', 'chap'].includes(x.k) || x.k === 'cmd' && ['card', 'wait'].includes(x.c);
+const tap = () => new Promise(r => { if (skipOn) return r(); tapRes = r; });
 function advance() { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } }
 async function type(t) {
   typing = true; skip = false; txt.textContent = ''; box.classList.add('typing');
@@ -141,6 +137,7 @@ async function type(t) {
   typing = false; box.classList.remove('typing');
 }
 async function show(kind, w, t) {
+  if (w) setPor(w);
   box.className = 'on ' + kind; who.textContent = w || ''; who.style.color = w ? colOf(w) : '';
   box.style.setProperty('--c', w ? colOf(w) : 'transparent');
   G.log.push([kind, w, t]); if (G.log.length > 120) G.log.shift();
@@ -184,6 +181,13 @@ async function play(id, pos = 0) {
   for (let i = pos; i < st.length; i++) {
     if (my !== tok) return;
     const x = st[i]; if (!test(x.cond)) continue;
+    const key = id + ':' + i;
+    if (skipOn && STOP(x)) {
+      if (SEEN.has(key)) { if (x.k === 'chap') { G.chap = x.t; $('#chap').textContent = x.t; } if (x.t && x.k !== 'chap' && x.k !== 'big') { G.log.push([x.k === 'say' && x.who === '윤호' ? 'me' : x.k, x.who || '', x.t]); if (G.log.length > 120) G.log.shift(); } continue; }
+      setSkip(false);
+    }
+    if (x.k === 'ask' || x.k === 'cmd' && x.c === 'end') setSkip(false);
+    if (STOP(x)) markSeen(key);
     if (x.k === 'bg') setBg(x.bg, x.place);
     else if (x.k === 'chap') await chapter(x.t, x.sub);
     else if (x.k === 'say') await show(x.who === '윤호' ? 'me' : 'say', x.who, x.t);
@@ -208,8 +212,8 @@ async function play(id, pos = 0) {
   }
 }
 async function ending(k) {
-  const E = ENDINGS.find(e => e.k === k); const got = store.get(ENDS, {}); got[k] = Date.now(); store.set(ENDS, got); localStorage.removeItem(SAVE);
-  box.className = '';
+  const E = ENDINGS.find(e => e.k === k); const got = store.get(ENDS, {}); got[k] = Date.now(); store.set(ENDS, got); localStorage.removeItem(SAVE); flushSeen();
+  box.className = ''; setPor('');
   cover.innerHTML = `<div class="end" style="--c:${E.col}"><small>${E.secret ? 'SECRET ENDING' : 'ENDING ' + E.k}</small><b>${esc(E.t)}</b><p>${esc(E.line)}</p>
   <div class="eb"><button data-e="title">처음으로</button><button data-e="list">엔딩 목록</button></div></div>`;
   cover.className = 'on endv';
@@ -239,6 +243,7 @@ function endList(fromEnd) {
 root.addEventListener('click', e => {
   const h = e.target.closest('[data-h]');
   if (h) { e.stopPropagation(); const k = h.dataset.h; if (k === 'stat') statPanel(); else if (k === 'log') logPanel(); else if (confirm('타이틀로 돌아갈까요? 진행은 막이 시작된 장면부터 이어집니다.')) title(); return; }
+  if (e.target.closest('#skipb')) return;
   if (e.target.closest('#sheet,#panel,#cover')) { if (cover.classList.contains('chap')) advance(); return; }
   advance();
 });
@@ -247,10 +252,10 @@ addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { if 
 /* ── 저장 / 타이틀 ── */
 function save() { store.set(SAVE, { scene: G.scene, V: G.V, bg: G.bg, place: G.place, chap: G.chap, log: G.log.slice(-40) }); }
 function title() {
-  tok++; tapRes = null; sheet.className = ''; panelEl.className = ''; box.className = '';
+  tok++; tapRes = null; setSkip(false); sheet.className = ''; panelEl.className = ''; box.className = '';
   const sv = store.get(SAVE, null), got = store.get(ENDS, {});
-  setBg('street'); G.V.rain = 1; $('#chap').textContent = ''; $('#place').textContent = '';
-  cover.innerHTML = `<div class="title">
+  setPor(''); setBg('street'); G.V.rain = 1; $('#chap').textContent = ''; $('#place').textContent = '';
+  cover.innerHTML = `<div class="ta"><img class="t2" src="spr/yunho.webp" alt=""><img class="t1" src="spr/seonghwa.webp" alt=""></div><div class="title">
     <small>홍콩 누아르 · 분기형 이야기</small>
     <h1>새장</h1><p class="sub">사람을 삼키는 도시</p>
     <p class="tag">비 내리는 구룡의 미로, 사람들이 '새장'이라 부르는 구역.<br>갈 곳 없는 사내가 그 안으로 들어간다. 나가는 문은, 아직 아무도 찾지 못했다.</p>
