@@ -21,10 +21,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* HUD */
 #hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),12px) 14px 10px;font-size:13px;color:#9a9aa6;z-index:5;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent)}
-#chap{font-weight:700;color:#d8d8e0}
-#place{opacity:0}#place.on{animation:pl 4s forwards}
+#chap{font-weight:700;color:#d8d8e0;flex:none}
+#place{opacity:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#place.on{animation:pl 4s forwards}
 @keyframes pl{0%{opacity:0}10%,80%{opacity:1}100%{opacity:.55}}
-.hb{margin-left:auto;display:flex;gap:6px}
+.hb{margin-left:auto;display:flex;gap:6px;flex:none}
 .hb button{padding:6px 11px;border:1px solid #ffffff22;border-radius:99px;background:#00000066;font-size:12.5px;backdrop-filter:blur(6px)}
 
 /* 대사 */
