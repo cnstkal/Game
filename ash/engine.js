@@ -111,7 +111,7 @@ function apply(fx) {
       if (k === 'money') { G.money += d; floatStat(d > 0 ? `+${won(d)}` : won(d), d > 0 ? 'up' : 'down'); }
       else if (k === 'hp') { G.hp = Math.max(0, Math.min(100, G.hp + d)); floatStat(`체력 ${d > 0 ? '+' : ''}${d}`, d > 0 ? 'up' : 'down'); if (d < 0) shake(); }
       else if (k === 'hum') { G.hum = Math.max(0, Math.min(100, G.hum + d)); floatStat(`인간성 ${d > 0 ? '+' : ''}${d}`, d > 0 ? 'hum' : 'down'); }
-      else if (k in G.rel) { G.rel[k] = Math.max(0, Math.min(100, G.rel[k] + d)); G.met[k] = 1; if (window.ASH_PIX) ASH_PIX.react(k, d > 0 ? 'up' : 'shake'); floatStat(`${k} ${d > 0 ? '♦' : '◇'}${d > 0 ? '+' : ''}${d}`, 'rel', CAST[k].col); }
+      else if (k in G.rel) { G.rel[k] = Math.max(0, Math.min(100, G.rel[k] + d)); G.met[k] = 1; floatStat(`${k} ${d > 0 ? '♦' : '◇'}${d > 0 ? '+' : ''}${d}`, 'rel', CAST[k].col); }
     }
   });
   hud();
@@ -156,10 +156,9 @@ function hud() {
 function goalPing() { const g = $('#goal'); g.classList.remove('ping'); void g.offsetWidth; g.classList.add('ping'); }
 function floatStat(t, cls, col) { const f = el('div', 'fstat ' + cls, esc(t)); if (col) f.style.color = col; $('#toasts').appendChild(f); setTimeout(() => f.remove(), 2200); }
 function toast(t, cls = '') { const f = el('div', 'toast ' + cls, esc(t)); $('#toasts').appendChild(f); setTimeout(() => f.remove(), 2600); }
-function shake() { if (window.ASH_PIX) ASH_PIX.reactAll('hit'); root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
+function shake() { root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
 function portrait(who, still) {
-  const c = CAST[who]; if (!c) return '';
-  const sp = window.ASH_SPRITES && window.ASH_SPRITES[who];
+  const sp = window.ASH_SPRITES && window.ASH_SPRITES[who], c = CAST[who] || (sp && { col: '#e8e4dc' }); if (!c) return '';
   if (sp && still) return `<div class="pt pix" style="--c:${c.col}"><img src="${sp.url}" alt="${esc(who)}" width="${sp.w}" height="${sp.h}"></div>`;
   if (sp) return `<div class="pt pix live" style="--c:${c.col}"><div data-pix="${esc(who)}"></div></div>`;
   return `<div class="pt" style="--c:${c.col}"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="22"/><path d="M8 120c4-34 22-50 42-50s38 16 42 50z"/></svg><span>${c.sin}</span></div>`;
@@ -191,13 +190,10 @@ async function say(kind, who, text) {
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
   w.innerHTML = who ? `<b style="color:${who === '윤호' ? '#e8e4dc' : col}">${esc(who)}</b>${CAST[who] && !G.met[who] ? '' : CAST[who] ? `<small>${CAST[who].sin}</small>` : ''}` : '';
   const pix = window.ASH_PIX;
-  if (!(who && CAST[who] && stageEl.dataset.who === who && stageEl.querySelector('.pt'))) { stageEl.innerHTML = CAST[who] ? portrait(who) : ''; stageEl.dataset.who = who || ''; if (pix) pix.mount(stageEl); }
-  if (pix && who) pix.line(who, text);
+  if (!(who && stageEl.dataset.who === who && stageEl.querySelector('.pt'))) { stageEl.innerHTML = portrait(who); stageEl.dataset.who = who || ''; if (pix) pix.mount(stageEl); }
   logLine(kind, who, text);
-  if (pix && who) pix.talk(who, true);
   if (skipOn) { await wait(0); return; }
   await type($('.txt', box), text);
-  if (pix && who) pix.talk(who, false);
   markSeen(myKey);
   await tap();
 }
