@@ -9,11 +9,13 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 #hud{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#000d,#0000);font-size:14px}
 .h-day{flex:none;color:#aaa}.h-day b{color:#fff;font-size:16px}
 .h-st{flex:1;display:flex;gap:8px;justify-content:center;font-variant-numeric:tabular-nums}
+.h-day,.h-st b,#hud button{white-space:nowrap;flex:none}
+@media(max-width:460px){#hud{flex-wrap:wrap;row-gap:3px}.h-day{margin-right:auto}.h-st{order:9;flex:0 0 100%;justify-content:flex-start;gap:12px}#app #goal{top:calc(70px + env(safe-area-inset-top))}#app #box.ask{top:calc(114px + env(safe-area-inset-top))}#app #place{top:calc(122px + env(safe-area-inset-top))}}
 .h-st b{font-weight:600;color:#cfc8bc}.h-st b.low{color:#e05050;animation:blink 1s infinite}
 .h-money{color:#d4b870!important}
 #hud button{padding:5px 9px;border:1px solid #fff3;border-radius:6px;background:#0006;font-size:14px}
 @keyframes blink{50%{opacity:.4}}
-#goal{position:absolute;top:calc(46px + env(safe-area-inset-top));left:12px;right:12px;z-index:19;font-size:14px;color:#bbb;line-height:1.4}
+#goal{position:absolute;top:calc(46px + env(safe-area-inset-top));left:12px;right:104px;z-index:19;font-size:14px;color:#bbb;line-height:1.4}
 #goal b{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:4px;background:#c0503a;color:#fff;font-size:12.5px}
 #goal.ping{animation:ping 1.4s}
 @keyframes ping{0%{transform:translateX(-8px);opacity:0;color:#fff}30%{transform:none;opacity:1;color:#fff}}
@@ -42,7 +44,8 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 #sheet{position:absolute;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));z-index:30;display:none;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
 #sheet.on{display:block;animation:up .25s}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
-.ch{display:flex;flex-direction:column;gap:8px}
+.ch{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 316px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.ch button{flex:none}.ch:has(button:nth-child(6)) button:disabled{order:1}
 .ch button{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid #fff3;border-radius:10px;background:#141414ee;font-size:17px;transition:.15s}
 .ch button:not(:disabled):hover,.ch button:not(:disabled):active{background:#2a1e1a;border-color:#c0503a}
 .ch button span::before{content:"▸ ";color:#c0503a}
