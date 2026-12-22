@@ -332,7 +332,7 @@ function claw() {
   });
 }
 
-new MutationObserver(() => { const t = $('#toasts'), r = $$('.rtoast', t), f = $$('.fstat', t); r.slice(0, -2).concat(f.slice(0, -2)).forEach(e => e.remove()); }).observe($('#toasts'), { childList: true });
+new MutationObserver(() => { const t = $('#toasts'), r = $$('.rtoast', t), f = $$('.fstat', t); r.slice(0, -1).concat(f.slice(0, -2)).forEach(e => e.remove()); }).observe($('#toasts'), { childList: true });
 
 /* ── 실행 ── */
 let tok = 0;

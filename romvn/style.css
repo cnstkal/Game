@@ -26,8 +26,8 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #cover.titlev~#skipb,#cover.endv~#skipb,#cover.game~#skipb{display:none}
 #app:has(#cover.titlev) #hud,#app:has(#cover.endv) #hud,#app:has(#cover.game) #hud{display:none}
 
-#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 194px);width:min(93%,440px,60vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
-.reason #por{width:min(95%,520px,62vh)}.reason #por .emo{right:18%;width:12%}
+#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 194px);width:min(86%,440px,42vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
+.reason #por .emo{right:13%;width:14%}
 #por canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 #por .emo{position:absolute;right:9%;top:4%;width:15%;transform-origin:20% 100%;animation:emo .32s steps(5) both}
 @keyframes emo{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
@@ -139,5 +139,5 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .hanako .ti{border-top:4px solid #1d1a24}
 .hanako .ta canvas{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);image-rendering:pixelated}
 .hanako .ta .half{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}.hanako .ta .half2{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
-@media(max-height:620px){#por,.reason #por{width:44vh;bottom:124px}.reason #por{width:58vh}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}.ta{height:30vh}}
+@media(max-height:620px){#por{width:46vh;bottom:124px}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}.ta{height:30vh}}
 @media(prefers-reduced-motion:reduce){#app.shake,#flash.on,#por canvas{animation:none!important}}

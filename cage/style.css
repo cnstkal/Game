@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #rain{pointer-events:none}
 
 /* 초상 */
-#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 194px);width:min(95%,520px,62vh);transform:translate(-50%,16px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
+#por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 194px);width:min(86%,440px,42vh);transform:translate(-50%,16px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
 #por.on{opacity:1;transform:translate(-50%,0)}
 #por img{display:block;width:100%;height:auto;image-rendering:pixelated}
 #por .bl{position:absolute;opacity:0;animation:blink 4.2s infinite steps(1)}
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .titlev{isolation:isolate}
 .ta{position:absolute;inset:0;overflow:hidden;z-index:-1}
 .ta img{position:absolute;image-rendering:pixelated}
-.ta .t1{left:-27%;top:15%;width:min(112%,58vh)}.ta .t2{right:-34%;top:10%;width:min(106%,55vh);filter:brightness(.7)}
+.ta .t1{left:-20%;top:15%;width:min(98%,51vh)}.ta .t2{right:-27%;top:10%;width:min(93%,48vh);filter:brightness(.7)}
 .ta::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050308 47%,#050308cc 55%,transparent 70%)}
 .title{position:relative;width:100%;max-width:460px;align-self:end;padding-bottom:max(env(safe-area-inset-bottom),20px)}
 .title small{color:#ff6f9f;font-size:13px;font-weight:600;letter-spacing:.12em}
@@ -116,6 +116,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .en{padding:13px 14px;border-radius:12px;background:#ffffff08;margin-bottom:8px;border-left:3px solid #333}
 .en.got{border-left-color:var(--c)}
 .en b{display:block;font-size:15.5px}.en small{color:#8a8a96;font-size:13px;line-height:1.5}
-@media(max-height:620px){#por{width:58vh;bottom:122px}#box{bottom:20px;min-height:118px;padding:14px 18px 20px}}
+@media(max-height:620px){#por{width:46vh;bottom:122px}#box{bottom:20px;min-height:118px;padding:14px 18px 20px}}
 @media(prefers-reduced-motion:reduce){#app.shake,#flash.on{animation:none!important}}
 #app:has(#cover.titlev) .hb,#app:has(#cover.endv) .hb{display:none}
