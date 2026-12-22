@@ -187,7 +187,8 @@ let tapRes = null, typing = false, skip = false;
 let SEEN = new Set(); try { SEEN = new Set(JSON.parse(localStorage.getItem('omega.seen.v1') || '[]')); } catch (e) {}
 let seenDirty = false, skipOn = false;
 const markSeen = k => { if (!SEEN.has(k)) { SEEN.add(k); seenDirty = true; } };
-setInterval(() => { if (seenDirty) { seenDirty = false; try { localStorage.setItem('omega.seen.v1', JSON.stringify([...SEEN])); } catch (e) {} } }, 1500);
+const flushSeen = () => { if (seenDirty) { seenDirty = false; try { localStorage.setItem('omega.seen.v1', JSON.stringify([...SEEN])); } catch (e) {} } };
+setInterval(flushSeen, 1500); addEventListener('pagehide', flushSeen);
 function setSkip(v) { skipOn = v; const b = $('#skipb'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (v && tapRes) advance(); }
 $('#skipb').onclick = e => { e.stopPropagation(); setSkip(!skipOn); };
 const tap = () => new Promise(r => { if (skipOn) return r(); tapRes = r; });
