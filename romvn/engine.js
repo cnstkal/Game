@@ -3,6 +3,7 @@
 //       ? 질문 / * [조건] 선택지 > 장면(. = 계속) | 효과 · ?8 질문 = 8초 제한(시간이 다 되면 마지막 선택지)
 //       이름(표정): 대사 — 웃음·부끄·놀람·시무룩·삐짐·눈물, 이름♥: 는 부끄와 같다 · @chat 상대 / <- 받은 톡 / -> 보낸 톡 · @reason 키 · @pick 개수 질문
 //       게임별 미니게임은 window.RS_GAMES = { 이름: async (도구, 인자) => {} } 로 넣고 @이름 으로 부른다
+//       짧은 연출은 window.RS_FX = { 이름: async ({ $, esc, tap, wait }, 인자) => {} } (스킵할 때는 지나간다)
 //       @photo 직캠 게임 · @claw 인형뽑기 · @polaroid / @manga 그림 카드 · @pov 시점
 (() => {
 'use strict';
@@ -16,7 +17,7 @@ const store = { get: (k, v) => { try { return JSON.parse(localStorage.getItem(k)
 const ID = window.RS_CFG.id, SAVE = ID + '.save.v1', ENDS = ID + '.ends.v1', SEENK = ID + '.seen.v1';
 const SC = window.RS_SCENES, ENDINGS = window.RS_ENDINGS;
 
-const C = window.RS_CFG, COL = C.colors, STATS = C.stats, NAMES = C.names, BG = C.places, REASONS = window.RS_REASONS || [], GAMES = window.RS_GAMES || {};
+const C = window.RS_CFG, COL = C.colors, STATS = C.stats, NAMES = C.names, BG = C.places, REASONS = window.RS_REASONS || [], GAMES = window.RS_GAMES || {}, FXS = window.RS_FX || {};
 const colOf = w => COL[w] || `hsl(${[...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)} 38% 42%)`;
 
 /* ── 대본 해석 ── */
@@ -216,18 +217,20 @@ async function chapter(t, sub) {
 function ask(x) {
   return new Promise(res => {
     box.className = 'on ask'; who.textContent = ''; txt.textContent = x.t; box.style.setProperty('--c', '#888');
-    sheet.innerHTML = x.opts.map((o, i) => {
+    const H = x.opts.map((o, i) => {
       const ok = test(o.cond);
       if (!ok && o.cond && o.cond.includes('secret')) return '';
       return `<button class="opt${ok ? '' : ' lock'}" data-i="${i}" ${ok ? '' : 'disabled'}>${esc(o.t)}${ok ? '' : `<small>${esc(hint(o.cond))}</small>`}</button>`;
-    }).join('');
+    });
+    // 다섯 개가 넘으면 고를 수 있는 것부터 보여 준다
+    sheet.innerHTML = (H.length > 4 ? [...H.filter(h => !h.includes(' lock')), ...H.filter(h => h.includes(' lock'))] : H).join('');
     sheet.className = 'on'; let tm = 0;
     if (x.limit) { sheet.insertAdjacentHTML('afterbegin', `<div class="tbar"><i style="animation-duration:${x.limit}s"></i></div>`); tm = setTimeout(() => { const l = $$('.opt:not(.lock)', sheet).pop(); if (l && sheet.classList.contains('on')) l.click(); }, x.limit * 1000); }
     sheet.onclick = e => { const b = e.target.closest('.opt'); if (!b || b.disabled) return; clearTimeout(tm); sheet.className = ''; sheet.onclick = null; const o = x.opts[+b.dataset.i]; G.log.push(['pick', '', '▶ ' + o.t]); res(o); };
   });
 }
 function hint(c) {
-  return c.split('&').map(p => { const m = p.trim().match(/^(!?)(\w+)\s*(>=|>)?\s*(\d+)?$/); if (!m) return ''; const n = NAMES[m[2]]; if (n && m[3]) return `${n} ${m[4]} 이상`; return m[1] ? '' : '아직 모르는 것이 있다'; }).filter(Boolean).join(' · ') || '조건 부족';
+  return c.split('&').map(p => { const m = p.trim().match(/^(!?)(\w+)\s*(>=|>)?\s*(\d+)?$/); if (!m) return ''; const n = NAMES[m[2]]; if (n && m[3]) return `${n} ${m[4]} 이상`; return m[1] ? '' : '아직 모르는 것이 있다'; }).filter((h, i, a) => h && a.indexOf(h) === i).join(' · ') || '조건 부족';
 }
 
 /* ── 카톡 ── */
@@ -344,12 +347,12 @@ async function play(id, pos = 0) {
     if (my !== tok) return;
     const x = st[i]; if (!test(x.cond)) continue;
     const key = id + ':' + i, seen = SEEN.has(key);
-    if (skipOn && ['say', 'think', 'nar', 'big', 'chap', 'cin', 'cout'].includes(x.k) || skipOn && x.k === 'cmd' && ['card', 'wait', 'manga', 'polaroid', 'polaroid2'].includes(x.c)) {
+    if (skipOn && ['say', 'think', 'nar', 'big', 'chap', 'cin', 'cout'].includes(x.k) || skipOn && x.k === 'cmd' && (FXS[x.c] || ['card', 'wait', 'manga', 'polaroid', 'polaroid2'].includes(x.c))) {
       if (seen) { if (x.k === 'chap') { G.chap = x.t; $('#chap').textContent = x.t; } if (x.k === 'cin' || x.k === 'cout') bubble(x.k, x.t); if (x.k === 'say' || x.k === 'think' || x.k === 'nar') { G.log.push([x.k === 'think' ? 'think' : x.k === 'nar' ? 'nar' : (x.who === G.V.pov ? 'me' : 'say'), x.who || '', x.t]); if (G.log.length > 120) G.log.shift(); } continue; }
       setSkip(false);
     }
     if (x.k === 'ask' || x.k === 'cmd' && (['end', 'pick', 'photo', 'claw'].includes(x.c) || GAMES[x.c])) setSkip(false);
-    if (['say', 'think', 'nar', 'big', 'chap', 'cin', 'cout'].includes(x.k) || x.k === 'cmd' && ['card', 'wait', 'manga', 'polaroid', 'polaroid2'].includes(x.c)) markSeen(key);
+    if (['say', 'think', 'nar', 'big', 'chap', 'cin', 'cout'].includes(x.k) || x.k === 'cmd' && (FXS[x.c] || ['card', 'wait', 'manga', 'polaroid', 'polaroid2'].includes(x.c))) markSeen(key);
     if (x.k === 'bg') { chat(''); setBg(x.bg, x.place); }
     else if (x.k === 'cin' || x.k === 'cout') { box.className = ''; bubble(x.k, x.t); await wait(x.k === 'cin' ? 500 : 250); await tap(); }
     else if (x.k === 'chap') await chapter(x.t, x.sub);
@@ -377,6 +380,7 @@ async function play(id, pos = 0) {
       else if (x.c === 'pick') { await pick(a); if (my !== tok) return; }
       else if (x.c === 'photo') { await photo(); if (my !== tok) return; }
       else if (x.c === 'claw') { await claw(); if (my !== tok) return; }
+      else if (FXS[x.c]) { box.className = ''; await FXS[x.c]({ $, esc, tap, wait, shake }, a); if (my !== tok) return; }
       else if (GAMES[x.c]) { await GAMES[x.c]({ game, cover, $, brush: RS_PIXBG.brush, alive: () => my === tok, set: (k, v) => { G.V[k] = v; } }, a); if (my !== tok) return; }
       else if (x.c === 'end') return ending(a);
     }

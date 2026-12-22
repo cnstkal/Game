@@ -140,5 +140,6 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .hanako .ti{border-top:4px solid #1d1a24}
 .hanako .ta canvas{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);image-rendering:pixelated}
 .hanako .ta .half{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}.hanako .ta .half2{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
-@media(max-height:620px){#por{width:46vh;bottom:124px}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}#sheet:has(.pk){max-height:calc(100% - 256px)}.ta{height:30vh}}
+@media(max-height:720px){#sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){top:calc(env(safe-area-inset-top) + 94px);max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 326px);transform:none;gap:7px}#sheet:has(.opt:nth-of-type(4)) .opt{flex:none;min-height:44px;padding-block:8px}}
+@media(max-height:620px){#por{width:46vh;bottom:124px}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}#sheet:has(.pk),#sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){max-height:calc(100% - 256px)}.ta{height:30vh}}
 @media(prefers-reduced-motion:reduce){#app.shake,#flash.on,#por canvas{animation:none!important}}

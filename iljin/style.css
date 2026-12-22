@@ -1,0 +1,45 @@
+/* 내 남자친구는 일진짱 — 말은 소년만화 먹 칸, 속마음은 순정만화 분홍 망점 칸 */
+body.iljin{--ink:#231c30;--sub:#6a6074;--paper:#fffdf9;--main:#e0263c;--deep:#e0263c;--line:#231c3026;--r:3px;--bd:2.5px solid #231c30;background:#c9203a}
+.iljin .fog{background:linear-gradient(0deg,rgba(35,20,40,.45),transparent 36%)}
+.iljin #hud{background:linear-gradient(180deg,rgba(35,20,40,.7),transparent)}
+.iljin .hb button,.iljin #skipb{border-width:2px}
+.iljin #box{border-width:3px;box-shadow:6px 6px 0 #231c30;clip-path:none}
+.iljin #box:is(.say,.me) #who{display:inline-block;position:relative;margin:-34px 0 7px -8px;padding:2px 15px 3px;background:#231c30;color:#fff!important;transform:skewX(-9deg);box-shadow:4px 4px 0 var(--c)}
+.iljin #box.nar{background:linear-gradient(135deg,transparent 74%,#fff0),radial-gradient(#231c3020 22%,transparent 24%) 0 0/7px 7px,#fffdf9}
+.iljin #box.nar::before{content:"";position:absolute;inset:0;background:linear-gradient(330deg,transparent 12%,#fffdf9 46%);z-index:0}
+.iljin #box.nar #txt{position:relative;color:#332b40}
+.iljin #box.think{border:2px solid #f48aa6;border-radius:26px;box-shadow:0 0 0 4px #fff,0 8px 26px #c9486a55;background:radial-gradient(#f7a8bd66 24%,transparent 26%) 0 0/9px 9px,#fff4f7;color:#a5305a}
+.iljin #box.think::before{content:"";position:absolute;inset:0;border-radius:24px;background:linear-gradient(200deg,transparent,#fff4f7 58%)}
+.iljin #box.think #txt{position:relative;color:#9c2c55}
+.iljin .opt{border-width:3px;box-shadow:5px 5px 0 #231c30}
+@media(hover:hover){.iljin .opt:not(.lock,.sel,:disabled):hover{background:#ffe9ec}}
+/* 큰 글자 = 집중선 칸 */
+.iljin #stage::before{content:"";position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;opacity:0;transition:opacity .15s;background:repeating-conic-gradient(#231c30 0 .5deg,transparent .5deg 2.9deg,#231c30 2.9deg 3.15deg,transparent 3.15deg 5deg,#231c30 5deg 5.8deg,transparent 5.8deg 9deg);-webkit-mask:radial-gradient(circle,transparent 13%,#000 24%);mask:radial-gradient(circle,transparent 13%,#000 24%);pointer-events:none}
+.iljin #stage{overflow:hidden}
+.iljin #stage:has(#big.on)::before{opacity:.82}
+.iljin #big{background:#fffdf9;border:4px solid #231c30;border-radius:3px;box-shadow:9px 9px 0 #e0263c;transform:scale(.7) rotate(-4deg);font-weight:900}.iljin #big.on{transform:rotate(-2deg)}
+.sfx{grid-area:1/1;z-index:2;animation:sfx .32s cubic-bezier(.2,1.8,.4,1)}.sfx b{display:block;font-weight:900;font-size:min(29vw,calc(150vw / var(--n)),150px);line-height:1;letter-spacing:-.06em;color:#ffdf3a;-webkit-text-stroke:.16em #231c30;paint-order:stroke fill;text-shadow:.07em .07em 0 #e0263c;transform:rotate(-9deg) skewX(-8deg);white-space:nowrap}
+.sfx.off,.vs.off{opacity:0;transition:.18s}
+@keyframes sfx{from{transform:scale(2.4);opacity:0}}
+.vs{grid-area:1/1;z-index:2;position:relative;width:100%;height:min(48vh,360px);align-self:center;transform:rotate(-4deg) scale(1.08);border-block:6px solid #231c30;display:grid;grid-template-rows:1fr 1fr;overflow:hidden;animation:vs .3s}
+.vs>div{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 13vw;color:#fff}.vs .l{background:repeating-linear-gradient(-8deg,#2467b8 0 9px,#1f5aa3 9px 18px);animation:vl .35s}.vs .r{align-items:flex-end;text-align:right;background:repeating-linear-gradient(-8deg,#e0263c 0 9px,#c71d33 9px 18px);animation:vr .35s}
+.vs b{font-size:clamp(34px,11vw,58px);font-weight:900;line-height:1.1;letter-spacing:-.05em;-webkit-text-stroke:7px #231c30;paint-order:stroke fill}.vs .l{align-items:flex-start}.vs small{font-size:15px;font-weight:700;background:#231c30;padding:2px 10px}
+.vs>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-size:58px;font-weight:900;color:#ffdf3a;-webkit-text-stroke:10px #231c30;paint-order:stroke fill;z-index:1}
+@keyframes vl{from{transform:translateX(-100%)}}@keyframes vr{from{transform:translateX(100%)}}@keyframes vs{from{opacity:0}}
+/* 막 표지 */
+.iljin #cover.chap{background:repeating-conic-gradient(from 3deg at 50% 46%,#e0263c 0 5deg,#cf1f35 5deg 10deg)}
+.iljin .ch small{display:inline-block;background:#231c30;color:#fff;padding:4px 16px;transform:skewX(-9deg);margin-bottom:16px}.iljin .ch b{display:block;color:#fff;font-weight:900;-webkit-text-stroke:9px #231c30;paint-order:stroke fill;transform:rotate(-3deg)}
+/* 타이틀 */
+.iljin .ta{height:clamp(220px,58vh,520px)}
+.iljin .ti{border-top:5px solid #231c30;padding-top:20px}
+.iljin .title h1{margin-top:-74px;font-size:clamp(62px,20.5vw,104px);line-height:.95;color:#e0263c;-webkit-text-stroke:.16em #fffdf9;paint-order:stroke fill;filter:drop-shadow(5px 5px 0 #231c30);transform:rotate(-3deg)}
+.iljin .title h1 i{display:inline-block;font-style:normal;font-size:.36em;letter-spacing:-.03em;color:#e2557c;margin-bottom:.1em}
+.iljin .title .tag{margin-top:16px;color:#3c3448;font-weight:500}
+.iljin #cover.titlev{background:none}
+.iljin .doc{border-width:3px;box-shadow:7px 7px 0 #231c30}
+.iljin .rtoast,.iljin .fstat{border-width:2px}
+.iljin #cover.endv{background:radial-gradient(#f7a8bd55 22%,transparent 24%) 0 0/10px 10px,#fff6f4}
+.iljin .g3{grid-template-columns:1fr 1fr 1fr}.iljin .g3 button,.iljin .g3 button:first-child{background:#fffdf9;color:var(--ink);font-size:17px;border-width:3px;box-shadow:4px 4px 0 #231c30}.iljin .g3 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #231c30}
+.gq{margin-top:14px;min-height:40px;padding:0 18px;color:var(--sub);font-size:14px;text-decoration:underline}
+@media(max-height:700px){.iljin .ta{height:44vh}.iljin .title h1{font-size:clamp(54px,17vw,84px);margin-top:-58px}.iljin #app:has(#cover.titlev) #bg canvas.pix{transform:translateY(-13%)}}
+@media(prefers-reduced-motion:reduce){.sfx,.vs,.vs .l,.vs .r{animation:none}}
