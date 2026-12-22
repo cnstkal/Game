@@ -278,8 +278,8 @@ function crop(name, face = '기본', { fx = .12, fw = .76, ar = 1.13, bg = '#cfd
   if (s.face) d(); else s.ready.then(d); return c;
 }
 async function picture(kind, a) {
-  const c = $('#cardv'), [t, cap, face] = a.split(' | '); box.className = '';
-  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코', face || '웃음', { fx: 0, fw: 1, ar: .92 })); }
+  const c = $('#cardv'), [t, cap, face, fit = ''] = a.split(' | '); box.className = '';
+  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코' + fit, face || '웃음', { fx: 0, fw: 1, ar: .92 })); }
   else { c.innerHTML = `<div class="pola"><div class="pp"></div><p>${esc(t)}</p></div>`; const p = $('.pp', c); p.appendChild(crop(sprOf('성화'), cap || '웃음')); if (kind === 'polaroid2') p.appendChild(crop('윤호', '웃음')); }
   c.classList.add('on'); await wait(400); await tap(); c.classList.remove('on'); await wait(250);
 }
