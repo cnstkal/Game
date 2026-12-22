@@ -28,6 +28,8 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 
 #por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 176px);width:min(92vw,430px,58vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
 #por canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#por canvas.hop{animation:hop .34s}#por canvas.shk{animation:shk .4s}
+@keyframes hop{40%{transform:translateY(-3.4%)}70%{transform:translateY(.8%)}}
 #por.on{opacity:1;transform:translate(-50%,0)}
 
 #box{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 44px);min-height:142px;padding:18px 20px 26px;border-radius:var(--r);background:var(--paper);border:var(--bd);box-shadow:0 8px 28px #1c162c40;z-index:4;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;pointer-events:none}
@@ -135,4 +137,4 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .hanako .ta canvas{position:absolute;left:50%;bottom:0;height:100%;transform:translateX(-50%);image-rendering:pixelated}
 .hanako .ta .half{clip-path:polygon(0 0,50% 0,50% 100%,0 100%)}.hanako .ta .half2{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%)}
 @media(max-height:620px){#por{width:44vh;bottom:150px}#box{min-height:120px;bottom:20px;padding:14px 18px 20px}.ta{height:30vh}}
-@media(prefers-reduced-motion:reduce){#app.shake,#flash.on{animation:none}}
+@media(prefers-reduced-motion:reduce){#app.shake,#flash.on,#por canvas{animation:none!important}}

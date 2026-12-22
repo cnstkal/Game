@@ -1,7 +1,7 @@
 // 로맨스 VN 엔진 — 「널 사랑할 수밖에 없는 이유」·「하나코쨩이 살아있다?」 공용. 게임별 설정은 각 폴더의 config.js
 // 문법: # 배경 | 장소 · == 막 | 부제 · 이름: 대사 · ~ 생각 · > 큰 글자 · [조건] 줄 · @명령
 //       ? 질문 / * [조건] 선택지 > 장면(. = 계속) | 효과 · ?8 질문 = 8초 제한(시간이 다 되면 마지막 선택지)
-//       이름♥: 볼 빨개진 대사 · @chat 상대 / <- 받은 톡 / -> 보낸 톡 · @reason 키 · @pick 개수 질문
+//       이름(표정): 대사 — 웃음·부끄·놀람·시무룩·삐짐·눈물, 이름♥: 는 부끄와 같다 · @chat 상대 / <- 받은 톡 / -> 보낸 톡 · @reason 키 · @pick 개수 질문
 //       @photo 직캠 게임 · @claw 인형뽑기 · @polaroid / @manga 그림 카드 · @pov 시점
 (() => {
 'use strict';
@@ -43,7 +43,7 @@ function parse(src) {
     else if (s.startsWith('~ ')) x = { k: 'think', t: s.slice(2) };
     else if (s.startsWith('> ')) x = { k: 'big', t: s.slice(2) };
     else if (s.startsWith('@')) { const sp = s.indexOf(' '); x = { k: 'cmd', c: sp < 0 ? s.slice(1) : s.slice(1, sp), a: sp < 0 ? '' : s.slice(sp + 1) }; }
-    else if ((m = s.match(/^([^\s:♥]{1,6})(♥?): (.+)$/))) x = { k: 'say', who: m[1], blush: !!m[2], t: m[3] };
+    else if ((m = s.match(/^([^\s:♥(]{1,6})(?:\(([^)\s]+)\))?(♥?): (.+)$/))) x = { k: 'say', who: m[1], face: m[2] || (m[3] ? '부끄' : '기본'), t: m[4] };
     else x = { k: 'nar', t: s };
     x.cond = cond; out.push(x);
   }
@@ -89,48 +89,29 @@ root.innerHTML = `
 <div id="panel"></div><div id="cover"></div><button id="skipb" type="button">▶▶ 스킵</button>`;
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
-/* ── 도트 초상: 눈 깜빡임 · 말할 때 입 ── */
+/* ── 도트 초상: 표정 · 눈 깜빡임 · 말할 때 입 ── */
 const SPR = window.RS_SPR || {}, PC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const hexRgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+const newCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function prep(s) {
-  const idx = (x, y) => { const c = (s.px[y] || '')[x]; return c && c !== '.' ? PC.indexOf(c) : -1; };
-  const rgb = (x, y) => { const i = idx(x, y); return i < 0 ? null : hexRgb(s.pal[i]); };
-  const dark = c => c && c[0] + c[1] + c[2] < 170, skinish = c => c && c[0] > 120 && c[0] - c[1] > 18 && c[0] - c[2] > 25;
-  const shut = [];
-  if (s.blink) s.blink.forEach(([x, y, i]) => shut.push([x, y, i < 0 ? null : hexRgb(s.pal[i])]));
-  else for (const [xa, ya, xb, yb] of s.eyes) {
-    const mid = (xa + xb) / 2, half = (xb - xa) / 2;
-    for (let x = xa; x <= xb; x++) {
-      if (dark(rgb(x, ya - 3)) && dark(rgb(x, yb + 3))) continue; // 눈을 가로지르는 머리카락은 남긴다
-      let fill = null;
-      for (let y = yb + 1; y <= yb + 6 && !fill; y++) { const c = rgb(x, y); if (skinish(c)) fill = c; }
-      if (!fill) fill = rgb(xa - 1, yb + 3) || [170, 120, 100];
-      for (let y = ya; y <= yb; y++) shut.push([x, y, fill]);
-      const t = Math.abs(x - mid) / half, ly = yb - 1 + (t > .75 ? -1 : 0); // 아래로 살짝 휜 속눈썹 선
-      shut.push([x, ly, [44, 28, 30]]);
-      if (t < .75 && x % 3 === 0) shut.push([x, ly + 1, [90, 60, 58]]);
-    }
-  }
-  s.shut = shut;
-  s.blush = []; // 볼과 귀: 살색 픽셀에만 붉은 기를 얹는다
-  for (const [bx, by, rx, ry, a] of s.cheeks || []) for (let y = by - ry; y <= by + ry; y++) for (let x = bx - rx; x <= bx + rx; x++) {
-    const d = ((x - bx) / rx) ** 2 + ((y - by) / ry) ** 2; if (d <= 1 && skinish(rgb(x, y)) && (d < .55 || (x + y) & 1)) s.blush.push([x, y, a]);
-  }
-  const cv = document.createElement('canvas'); cv.width = s.w; cv.height = s.h; const x = cv.getContext('2d');
-  s.px.forEach((row, y) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') { x.fillStyle = '#' + s.pal[PC.indexOf(row[i])]; x.fillRect(i, y, 1, 1); } });
-  s.base = cv;
+  const paint = (x, runs) => { for (const r of runs ? runs.split(' ') : []) { const [y, x0, t] = r.split(','); for (let i = 0; i < t.length; i++) { x.fillStyle = '#' + s.pal[PC.indexOf(t[i])]; x.fillRect(+x0 + i, +y, 1, 1); } } };
+  const over = (from, runs) => { const c = newCv(s.w, s.h), x = c.getContext('2d'); if (from) x.drawImage(from, 0, 0); paint(x, runs); return c; };
+  s.base = over(null, s.px.map((row, y) => row.split(/(\.+)/).reduce(([o, x], t) => [t && t[0] !== '.' ? o + ` ${y},${x},${t}` : o, x + t.length], ['', 0])[0]).join('').trim());
+  s.face = {}; for (const [k, [d, b, t]] of Object.entries(s.f)) { const n = over(s.base, d); s.face[k] = { n, b: over(n, b), t: over(n, t) }; }
 }
 Object.values(SPR).forEach(prep);
-const por = window.__por = { who: '', cv: null, blinkAt: 0, blinkEnd: 0, talk: false, blush: false };
+const por = window.__por = { who: '', cv: null, blinkAt: 0, blinkEnd: 0, talk: false, face: '기본' };
 const sprOf = w => (C.sprite ? C.sprite(w, G.V) : w);
 function porDraw(now) {
   const s = SPR[por.who]; if (!s || !por.cv) return;
-  const x = por.cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(s.base, 0, 0);
-  if (por.blush) for (const [px, py, a] of s.blush) { x.fillStyle = `rgba(236,64,72,${a})`; x.fillRect(px, py, 1, 1); }
-  if (now > por.blinkAt) { por.blinkEnd = now + 120; por.blinkAt = now + (Math.random() < .2 ? 280 : 2200 + Math.random() * 3000); }
-  if (now < por.blinkEnd) for (const [px, py, c] of s.shut) { if (!c) { x.clearRect(px, py, 1, 1); continue; } x.fillStyle = `rgb(${c})`; x.fillRect(px, py, 1, 1); }
-  if (por.talk && Math.floor(now / 140) % 2 === 0) { const [mx, my, mw] = s.mouth; x.fillStyle = '#5a2e2c'; x.fillRect(mx - (mw >> 1) + 1, my, mw - 2, 1); x.fillStyle = '#8a4a44'; x.fillRect(mx - (mw >> 1) + 2, my + 1, mw - 4, 1); }
+  if (now > por.blinkAt) { por.blinkEnd = now + 130; por.blinkAt = now + (Math.random() < .2 ? 300 : 2200 + Math.random() * 3000); }
+  const f = s.face[por.face] || s.face['기본'], img = now < por.blinkEnd ? f.b : por.talk && Math.floor(now / 130) % 2 === 0 ? f.t : f.n;
+  if (img !== por.img) { por.img = img; const x = por.cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(img, 0, 0); }
   requestAnimationFrame(porDraw);
+}
+const HOP = { 놀람: 'hop', 삐짐: 'shk', 웃음: 'hop' };
+function setFace(k) {
+  if (por.face === k) return; por.face = k; const c = por.cv; if (!c) return;
+  c.classList.remove('hop', 'shk'); if (HOP[k]) { void c.offsetWidth; c.classList.add(HOP[k]); }
 }
 window.__setPor = w => setPor(w);
 function setPor(name) {
@@ -138,7 +119,7 @@ function setPor(name) {
   if (w === por.who || (!SPR[w] && !por.who)) return;
   if (!SPR[w]) { por.who = ''; p.classList.remove('on'); return; }
   const first = !por.who; por.who = w; const s = SPR[w];
-  p.innerHTML = ''; por.cv = document.createElement('canvas'); por.cv.width = s.w; por.cv.height = s.h; p.appendChild(por.cv);
+  p.innerHTML = ''; por.cv = document.createElement('canvas'); por.cv.width = s.w; por.cv.height = s.h; por.img = null; p.appendChild(por.cv);
   p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
   if (first) requestAnimationFrame(porDraw);
 }
@@ -183,9 +164,8 @@ async function type(t) {
   for (let i = 0; i < t.length; i++) { if (skip) { txt.textContent = t; break; } txt.textContent += t[i]; if (FAST) { txt.textContent = t; break; } await wait(t[i] === '.' || t[i] === '…' ? 60 : 22); }
   typing = false; box.classList.remove('typing');
 }
-async function show(kind, w, t, blush) {
-  por.blush = !!blush;
-  if (w && (kind === 'say' || kind === 'me')) { if (chatOn && !SPR[sprOf(w)]) ; else if (!chatOn) setPor(w); }
+async function show(kind, w, t, face = '기본') {
+  if (w && (kind === 'say' || kind === 'me')) { if (chatOn && !SPR[sprOf(w)]) ; else if (!chatOn) { setPor(w); setFace(face); } }
   box.className = 'on ' + kind; who.textContent = w || ''; who.style.color = w ? colOf(w) : '';
   box.style.setProperty('--c', w ? colOf(w) : 'transparent');
   G.log.push([kind, w, t]); if (G.log.length > 120) G.log.shift();
@@ -230,7 +210,7 @@ function chat(name) {
 }
 function bubble(k, t) {
   const b = $('.kb', chatEl); if (!b) return; const d = el('div', 'km ' + k);
-  if (t === '[셀카]') { d.classList.add('pic'); d.appendChild(crop(sprOf('성화'), 60, 0, 110, 120)); } else d.textContent = t;
+  if (t === '[셀카]') { d.classList.add('pic'); d.appendChild(crop(sprOf('성화'), 12, 0, 96, 104, '웃음')); } else d.textContent = t;
   b.appendChild(d); b.scrollTop = b.scrollHeight; G.log.push(['chat', k === 'cin' ? '받은 톡' : '보낸 톡', t]);
 }
 
@@ -255,18 +235,18 @@ function pick(a) {
       const b = e.target.closest('.opt'); if (!b || b.disabled) return;
       if (!b.classList.contains('go')) { const i = b.dataset.i; if (on.has(i)) on.delete(i); else if (on.size < n) on.add(i); b.classList.toggle('sel', on.has(i)); $('.go', sheet).disabled = on.size !== n; return; }
       sheet.className = ''; sheet.onclick = null; const my = tok; apply(C.pickFx);
-      for (const i of on) { await show('me', G.V.pov, C.pickLine(pool[i][2])); if (my !== tok) return res(); }
+      for (const i of on) { await show('me', G.V.pov, C.pickLine(pool[i][2]), '부끄'); if (my !== tok) return res(); }
       res();
     };
   });
 }
 
 /* ── 그림 카드 ── */
-function crop(name, x, y, w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#cfd8e6'; g.fillRect(0, 0, w, h); if (SPR[name]) g.drawImage(SPR[name].base, -x, -y); return c; }
+function crop(name, x, y, w, h, face = '기본') { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#cfd8e6'; g.fillRect(0, 0, w, h); if (SPR[name]) g.drawImage(SPR[name].face[face].n, -x, -y); return c; }
 async function picture(kind, a) {
-  const c = $('#cardv'), [t, cap] = a.split(' | '); box.className = '';
-  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코', 22, 0, 180, 190)); }
-  else { c.innerHTML = `<div class="pola"><div class="pp"></div><p>${esc(t)}</p></div>`; const p = $('.pp', c); p.appendChild(crop('성화', 52, 0, 120, 130)); if (kind === 'polaroid2') p.appendChild(crop('윤호', 52, 0, 120, 130)); }
+  const c = $('#cardv'), [t, cap, face] = a.split(' | '); box.className = '';
+  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코', 0, 0, 120, 116, face || '웃음')); }
+  else { c.innerHTML = `<div class="pola"><div class="pp"></div><p>${esc(t)}</p></div>`; const p = $('.pp', c); p.appendChild(crop(sprOf('성화'), 14, 0, 92, 104, cap || '웃음')); if (kind === 'polaroid2') p.appendChild(crop('윤호', 14, 0, 92, 104, '웃음')); }
   c.classList.add('on'); await wait(400); await tap(); c.classList.remove('on'); await wait(250);
 }
 
@@ -312,7 +292,7 @@ function claw() {
       let y = 34; if (drop) { const d = (now - drop) / 1500; y = 34 + (d < .5 ? d * 2 : 2 - d * 2) * 74; if (d > .5 && !got && Math.abs(dx - tgt) < 7) { got = true; hud('잡았다!'); } if (d >= 1) { drop = 0; y = 34; t0 = now; if (got || !left) end(); if (!got) hud(); } } else if (!done) cx = 75 + Math.sin((now - t0) / (620 - (3 - left) * 60)) * 56;
       const px = drop ? dx : cx; P.grad(0, 170, ['#ffd0e0', '#c8a8f0', '#8aa0f0'], 0, 150); P.r(0, 0, 150, 12, '#ff5a8a'); for (let i = 0; i < 15; i++) P.disc(5 + i * 10, 6, 2, Math.floor(now / 250 + i) % 2 ? '#fff0a0' : '#ffb0c8'); P.r(0, 14, 150, 3, '#706890'); P.r(0, 146, 150, 24, '#5a4a8a');
       [[14, '#e06a6a'], [34, '#6ab0e0'], [118, '#8a6ac0'], [136, '#5ab08a'], [78, '#a07050'], [100, '#e09a4a']].forEach(([a, h], i) => { if (Math.abs(a - tgt) > 9) doll(a, 134 + (i % 2) * 3, h); });
-      doll(got ? px : tgt, got ? Math.max(48, y + 16) : 126, '#ffd84a', true); P.r(px - 1, 14, 2, y - 14, '#605880'); P.r(px - 6, y, 12, 4, '#e8e4f0'); const o = drop ? 0 : 2; P.r(px - 8 - o, y + 3, 2, 10, '#c8c0d8'); P.r(px + 6 + o, y + 3, 2, 10, '#c8c0d8');
+      doll(got ? px : tgt, got ? Math.max(48, y + 16) : 126, '#f3c993', true); P.r(px - 1, 14, 2, y - 14, '#605880'); P.r(px - 6, y, 12, 4, '#e8e4f0'); const o = drop ? 0 : 2; P.r(px - 8 - o, y + 3, 2, 10, '#c8c0d8'); P.r(px + 6 + o, y + 3, 2, 10, '#c8c0d8');
       if (!done || now - t0 < 1000) requestAnimationFrame(fr);
     })(performance.now());
   });
@@ -338,7 +318,7 @@ async function play(id, pos = 0) {
     if (x.k === 'bg') { chat(''); setBg(x.bg, x.place); }
     else if (x.k === 'cin' || x.k === 'cout') { box.className = ''; bubble(x.k, x.t); await wait(x.k === 'cin' ? 500 : 250); await tap(); }
     else if (x.k === 'chap') await chapter(x.t, x.sub);
-    else if (x.k === 'say') await show(x.who === G.V.pov ? 'me' : 'say', x.who, x.t, x.blush);
+    else if (x.k === 'say') await show(x.who === G.V.pov ? 'me' : 'say', x.who, x.t, x.face);
     else if (x.k === 'think') await show('think', '', x.t);
     else if (x.k === 'nar') await show('nar', '', x.t);
     else if (x.k === 'big') await bigText(x.t);

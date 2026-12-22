@@ -16,5 +16,5 @@ window.RS_CFG = {
   places: { food: '돈까스집', stage: '특설무대', train: '전철', bbq: '고깃집', room: '윤호의 자취방', fansign: '팬사인회', pub: '술집', alley: '골목', car: '차 안', cafe: '카페', street: '밤거리', company: '소속사', practice: '연습실', dorm: '숙소', concert: '공연장', radio: '라디오', campus: '캠퍼스' },
   titleBg: 'campus',
   title: '<div class="ti"><h1>널 사랑할 수밖에<br>없는 이유</h1><p class="tag">한우 한 끼에 넘어간 일일 대타 홈마 정윤호. 카메라 너머의 흑발과 눈이 마주쳤다.</p>',
-  titleArt(box, crop) { [['성화', 'p1'], ['윤호', 'p2']].forEach(([n, c]) => { const d = document.createElement('div'); d.className = 'pola ' + c; d.appendChild(crop(n, 48, 0, 128, 140)); box.appendChild(d); }); },
+  titleArt(box, crop) { [['성화', 'p1'], ['윤호', 'p2']].forEach(([n, c]) => { const d = document.createElement('div'); d.className = 'pola ' + c; d.appendChild(crop(n, 14, 0, 92, 104, n === '성화' ? '웃음' : '부끄')); box.appendChild(d); }); },
 };
