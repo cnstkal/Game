@@ -107,52 +107,12 @@ root.innerHTML = `
 <div id="panel"></div><div id="cover"></div><button id="skipb" type="button">▶▶ 스킵</button>`;
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
-/* ── 도트 초상: 눈 깜빡임 · 말할 때 입 ── */
-const SPR = window.OMEGA_SPR || {}, PC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const hexRgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-function prep(s) {
-  const idx = (x, y) => { const c = (s.px[y] || '')[x]; return c && c !== '.' ? PC.indexOf(c) : -1; };
-  const rgb = (x, y) => { const i = idx(x, y); return i < 0 ? null : hexRgb(s.pal[i]); };
-  const dark = c => c && c[0] + c[1] + c[2] < 170, skinish = c => c && c[0] > 120 && c[0] - c[1] > 18 && c[0] - c[2] > 25;
-  const shut = [];
-  if (s.blink) s.blink.forEach(([x, y, i]) => shut.push([x, y, i < 0 ? null : hexRgb(s.pal[i])]));
-  else for (const [xa, ya, xb, yb] of s.eyes) {
-    const mid = (xa + xb) / 2, half = (xb - xa) / 2;
-    for (let x = xa; x <= xb; x++) {
-      if (dark(rgb(x, ya - 3)) && dark(rgb(x, yb + 3))) continue; // 눈을 가로지르는 머리카락은 남긴다
-      let fill = null;
-      for (let y = yb + 1; y <= yb + 6 && !fill; y++) { const c = rgb(x, y); if (skinish(c)) fill = c; }
-      if (!fill) fill = rgb(xa - 1, yb + 3) || [170, 120, 100];
-      for (let y = ya; y <= yb; y++) shut.push([x, y, fill]);
-      const t = Math.abs(x - mid) / half, ly = yb - 1 + (t > .75 ? -1 : 0); // 아래로 살짝 휜 속눈썹 선
-      shut.push([x, ly, [44, 28, 30]]);
-      if (t < .75 && x % 3 === 0) shut.push([x, ly + 1, [90, 60, 58]]);
-    }
-  }
-  s.shut = shut;
-  const cv = document.createElement('canvas'); cv.width = s.w; cv.height = s.h; const x = cv.getContext('2d');
-  s.px.forEach((row, y) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') { x.fillStyle = '#' + s.pal[PC.indexOf(row[i])]; x.fillRect(i, y, 1, 1); } });
-  s.base = cv;
-}
-Object.values(SPR).forEach(prep);
-const por = window.__por = { who: '', cv: null, blinkAt: 0, blinkEnd: 0, talk: false };
-function porDraw(now) {
-  const s = SPR[por.who]; if (!s || !por.cv) return;
-  const x = por.cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(s.base, 0, 0);
-  if (now > por.blinkAt) { por.blinkEnd = now + 120; por.blinkAt = now + (Math.random() < .2 ? 280 : 2200 + Math.random() * 3000); }
-  if (now < por.blinkEnd) for (const [px, py, c] of s.shut) { if (!c) { x.clearRect(px, py, 1, 1); continue; } x.fillStyle = `rgb(${c})`; x.fillRect(px, py, 1, 1); }
-  if (por.talk && Math.floor(now / 140) % 2 === 0) { const [mx, my, mw] = s.mouth; x.fillStyle = '#5a2e2c'; x.fillRect(mx - (mw >> 1) + 1, my, mw - 2, 1); x.fillStyle = '#8a4a44'; x.fillRect(mx - (mw >> 1) + 2, my + 1, mw - 4, 1); }
-  requestAnimationFrame(porDraw);
-}
-window.__setPor = w => setPor(w);
+/* ── 도트 초상 (그림은 sprites.js) ── */
+const SPR = window.OMEGA_SPR || {}, por = window.__por = { who: '' };
 function setPor(w) {
-  const p = $('#por');
-  if (w === por.who || (!SPR[w] && !por.who)) return;
-  if (!SPR[w]) { por.who = ''; p.classList.remove('on'); return; }
-  const first = !por.who; por.who = w; const s = SPR[w];
-  p.innerHTML = ''; por.cv = document.createElement('canvas'); por.cv.width = s.w; por.cv.height = s.h; p.appendChild(por.cv);
-  p.classList.remove('on'); void p.offsetWidth; p.classList.add('on');
-  if (first) requestAnimationFrame(porDraw);
+  if (!SPR[w]) w = ''; if (w === por.who) return;
+  por.who = w; const p = $('#por'); p.classList.remove('on'); if (!w) return;
+  p.replaceChildren(...SPR[w].el); void p.offsetWidth; p.classList.add('on');
 }
 function setBg(k, place) {
   if (k !== G.bg) setPor('');
@@ -203,7 +163,7 @@ async function show(kind, w, t) {
   box.className = 'on ' + kind; who.textContent = w || ''; who.style.color = w ? colOf(w) : '';
   box.style.setProperty('--c', w ? colOf(w) : 'transparent');
   G.log.push([kind, w, t]); if (G.log.length > 120) G.log.shift();
-  por.talk = (kind === 'say' || kind === 'me') && w === por.who; await type(t); por.talk = false; await tap();
+  await type(t); await tap();
 }
 async function bigText(t) {
   box.className = ''; const b = $('#big'); b.textContent = t; b.classList.add('on');
