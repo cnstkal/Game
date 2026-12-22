@@ -202,6 +202,9 @@ function draw(now) {
   raf = requestAnimationFrame(draw);
 }
 window.RS_PIXBG = {
+  // 게임별 배경 추가: add({이름: [정지 그림, 움직임]}, [바깥 배경 이름]) · 도우미는 kit
+  add(o, out = []) { Object.assign(SC, o); OUT.push(...out); },
+  kit: { W, H, HZ, night, bulbs, roomBase, crowd, rnd, ri, seed: n => { seed = n; } },
   has: k => !!SC[k], outdoor: k => OUT.includes(k), brush,
   set(el, k) {
     if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'pix'; el.insertBefore(cv, el.querySelector('.fog')); }

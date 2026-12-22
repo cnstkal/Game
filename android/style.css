@@ -1,0 +1,32 @@
+/* 안드로이드도 사랑이 하고싶다 — 옅은 라벤더 종이에 파란 불빛 하나. 이름표는 제품 라벨, 테두리는 얇은 두 줄 */
+body.android{--ink:#2b2d52;--sub:#666a94;--paper:#fdfcff;--main:#5b70e0;--deep:#d2596b;--line:#5b70e033;--r:14px;--bd:1px solid #c5cbf0;background:#d9dcf6}
+.android #app{background:#d9dcf6}
+.android .fog{background:linear-gradient(0deg,rgba(60,62,120,.42),transparent 40%)}
+.android #hud{background:linear-gradient(180deg,rgba(46,50,110,.7),transparent)}
+.android #box{border:1px solid #aab4ea;box-shadow:inset 0 0 0 4px #fdfcff,inset 0 0 0 5px #dfe3fa,0 10px 30px #3a3f7a40;border-radius:16px}
+.android #box:is(.say,.me) #who{display:inline-flex;align-items:center;gap:7px;font-size:15.5px}
+.android #box:is(.say,.me) #who::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
+.android #box.think{background:#eef1ff;box-shadow:inset 0 0 0 4px #eef1ff,inset 0 0 0 5px #cfd6fa,0 10px 30px #3a3f7a40}.android #box.think #txt{color:#4653a8}
+.android #box.nar #txt{color:#474a72}
+.android .opt{border:1px solid #aab4ea;box-shadow:0 5px 16px #3a3f7a33}
+@media(hover:hover){.android .opt:not(.lock,.sel,:disabled):hover{background:#eaeeff}}
+.android #big{background:#fdfcff;color:#3d4fc0;border:1px solid #aab4ea;box-shadow:inset 0 0 0 5px #fdfcff,inset 0 0 0 6px #dfe3fa,0 14px 40px #3a3f7a55}
+/* 막 표지 = 파란 불빛이 도는 부팅 화면 */
+.android #cover.chap{background:#e9ecff;color:var(--ink)}
+.android .ch{position:relative;padding:92px 20px 0}
+.android .ch::before{content:"";box-sizing:border-box;position:absolute;left:50%;top:0;width:64px;height:64px;margin-left:-32px;border-radius:50%;border:5px solid #c9d1fb;border-top-color:#4f6bff;animation:boot 1.3s linear infinite}
+.android .ch::after{content:"";position:absolute;left:50%;top:25px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#4f6bff;box-shadow:0 0 18px 5px #4f6bff77}
+@keyframes boot{to{transform:rotate(360deg)}}
+.android .ch small{color:#5b70e0}
+/* 문서 카드 = 제품 라벨 */
+.android .doc{border:1px solid #aab4ea;border-top:9px solid #5b70e0;border-radius:4px 4px 14px 14px}
+/* 타이틀 */
+.android .ta{height:clamp(210px,50vh,470px)}
+.android .ti{border-radius:26px 26px 0 0;box-shadow:0 -10px 40px #3a3f7a33;padding-top:32px}
+.android .tg{position:absolute;left:24px;top:-17px;padding:7px 14px;border-radius:4px;background:#fff;border:1px solid #aab4ea;font-style:normal;font-size:14px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums;transform:rotate(-2deg)}.android .tg b{color:#d2596b;margin-left:4px}
+.android .title h1{font-weight:800;font-size:clamp(31px,9.2vw,50px);line-height:1.2}
+.android #cover.titlev{background:none}
+.android #cover.endv{background:linear-gradient(180deg,#e9ecff,#fff4f2)}
+.android .lg.think{color:#4653a8}
+@media(prefers-reduced-motion:reduce){.android .ch::before{animation:none}}
+@media(max-height:700px){.android .ta{height:max(210px,44vh)}.android #app:has(#cover.titlev) #bg canvas.pix{transform:translateY(-24%)}}
