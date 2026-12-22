@@ -6,7 +6,8 @@ window.OMEGA_SPR = {
   '민기': { src: 'mingi', b: [268, 200], bw: 235 },
   '도현': { src: 'dohyun', b: [274, 198], bw: 222 },
   '태원': { src: 'taewon', b: [266, 195], bw: 239 },
-  '수진': { src: 'sujin', b: [295, 201], bw: 182 }
+  '수진': { src: 'sujin', b: [295, 201], bw: 182 },
+  '지호': { src: 'jiho', b: [291, 199], bw: 212 }
 };
 for (const [k, s] of Object.entries(window.OMEGA_SPR)) s.el = ['', '_b'].map(v => {
   const m = new Image(); m.src = `spr/${s.src}${v}.webp`; m.alt = v ? '' : k;
