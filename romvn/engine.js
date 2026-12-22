@@ -90,19 +90,45 @@ root.innerHTML = `
 const bgEl = $('#bg'), box = $('#box'), txt = $('#txt'), who = $('#who'), sheet = $('#sheet'), panelEl = $('#panel'), cover = $('#cover');
 
 /* ── 도트 초상: 표정 · 눈 깜빡임 · 말할 때 입 ── */
-const SPR = window.RS_SPR || {}, PC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const SPR = window.RS_SPR || {}, PC = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter(c => !'.,"\\<'.includes(c)).join('');
 const newCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-function prep(s) {
+function prepPx(s) {
   const paint = (x, runs) => { for (const r of runs ? runs.split(' ') : []) { const [y, x0, t] = r.split(','); for (let i = 0; i < t.length; i++) { x.fillStyle = '#' + s.pal[PC.indexOf(t[i])]; x.fillRect(+x0 + i, +y, 1, 1); } } };
   const over = (from, runs) => { const c = newCv(s.w, s.h), x = c.getContext('2d'); if (from) x.drawImage(from, 0, 0); paint(x, runs); return c; };
   s.base = over(null, s.px.map((row, y) => row.split(/(\.+)/).reduce(([o, x], t) => [t && t[0] !== '.' ? o + ` ${y},${x},${t}` : o, x + t.length], ['', 0])[0]).join('').trim());
   s.face = {}; for (const [k, [d, b, t]] of Object.entries(s.f)) { const n = over(s.base, d); s.face[k] = { n, b: over(n, b), t: over(n, t) }; }
 }
-Object.values(SPR).forEach(prep);
+// 그림 파일로 된 캐릭터: 바탕 + 눈 감은 조각 + 볼 붉어진 조각. 표정은 머리 위 기호로 보여 준다
+const loadImg = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; });
+async function prepImg(s) {
+  const get = (k, at) => at ? loadImg(`spr/${s.src}${k}.webp`) : null;
+  const [n, b, r] = await Promise.all([get('', 1), get('_b', s.b), get('_r', s.r)]);
+  const mk = (...l) => { const c = newCv(s.w, s.h), x = c.getContext('2d'); for (const [i, p] of l) if (i) x.drawImage(i, ...p); return c; };
+  const f = red => { const l = [[n, [0, 0]], [red && r, s.r]], k = mk(...l); return { n: k, t: k, b: b ? mk(...l, [b, s.b]) : k }; };
+  const a = f(false), z = f(true); s.face = { 기본: a, 웃음: a, 놀람: a, 시무룩: a, 부끄: z, 삐짐: z, 눈물: z };
+}
+const EMO = {
+  웃음: ['#e8883a', ['..aaaaa', '..a...a', '..a...a', '..a...a', 'aaa.aaa', 'aaa.aaa']],
+  부끄: ['#e8506e', ['.aa.aa.', 'aaaaaaa', 'aaaaaaa', '.aaaaa.', '..aaa..', '...a...']],
+  놀람: ['#e0463c', ['aa', 'aa', 'aa', 'aa', '..', 'aa', 'aa']],
+  시무룩: ['#8a8496', ['aa.aa.aa', 'aa.aa.aa']],
+  삐짐: ['#d8382e', ['..a...a..', '..a...a..', 'aa.....aa', '.........', 'aa.....aa', '..a...a..', '..a...a..']],
+  눈물: ['#4a9ae0', ['..a..', '..a..', '.aaa.', 'aaaaa', 'aaaaa', '.aaa.']],
+};
+function emote(k) {
+  const o = $('#por .emo'); if (o) o.remove(); const s = SPR[por.who], e = EMO[k]; if (!e || !s || !s.src) return;
+  const [col, rows] = e, w = rows[0].length, h = rows.length, c = newCv(17, 16), x = c.getContext('2d'); c.className = 'emo';
+  const q = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+  q('#4a3440', 2, 0, 13, 13); q('#4a3440', 1, 1, 15, 11); q('#4a3440', 0, 2, 17, 9); q('#4a3440', 3, 13, 4, 1); q('#4a3440', 3, 14, 2, 1);
+  q('#fff', 2, 1, 13, 11); q('#fff', 1, 2, 15, 9); q('#fff', 4, 12, 2, 1);
+  rows.forEach((r, j) => [...r].forEach((t, i) => { if (t === 'a') q(col, Math.round((17 - w) / 2) + i, Math.round((13 - h) / 2) + j, 1, 1); }));
+  $('#por').appendChild(c);
+}
+for (const s of Object.values(SPR)) s.ready = s.src ? prepImg(s).catch(() => {}) : Promise.resolve(prepPx(s));
 const por = window.__por = { who: '', cv: null, blinkAt: 0, blinkEnd: 0, talk: false, face: '기본' };
-const sprOf = w => (C.sprite ? C.sprite(w, G.V) : w);
+const sprOf = w => (C.sprite ? C.sprite(w, G.V, G.bg) : w);
 function porDraw(now) {
-  const s = SPR[por.who]; if (!s || !por.cv) return;
+  const s = SPR[por.who]; if (!s || !por.cv) return; if (!s.face) return requestAnimationFrame(porDraw);
   if (now > por.blinkAt) { por.blinkEnd = now + 130; por.blinkAt = now + (Math.random() < .2 ? 300 : 2200 + Math.random() * 3000); }
   const f = s.face[por.face] || s.face['기본'], img = now < por.blinkEnd ? f.b : por.talk && Math.floor(now / 130) % 2 === 0 ? f.t : f.n;
   if (img !== por.img) { por.img = img; const x = por.cv.getContext('2d'); x.clearRect(0, 0, s.w, s.h); x.drawImage(img, 0, 0); }
@@ -110,6 +136,7 @@ function porDraw(now) {
 }
 const HOP = { 놀람: 'hop', 삐짐: 'shk', 웃음: 'hop' };
 function setFace(k) {
+  if (SPR[por.who] && SPR[por.who].src) { if (k !== '기본' || por.face !== k) emote(k); }
   if (por.face === k) return; por.face = k; const c = por.cv; if (!c) return;
   c.classList.remove('hop', 'shk'); if (HOP[k]) { void c.offsetWidth; c.classList.add(HOP[k]); }
 }
@@ -210,7 +237,7 @@ function chat(name) {
 }
 function bubble(k, t) {
   const b = $('.kb', chatEl); if (!b) return; const d = el('div', 'km ' + k);
-  if (t === '[셀카]') { d.classList.add('pic'); d.appendChild(crop(sprOf('성화'), 12, 0, 96, 104, '웃음')); } else d.textContent = t;
+  if (t === '[셀카]') { d.classList.add('pic'); d.appendChild(crop(sprOf('성화'), '웃음')); } else d.textContent = t;
   b.appendChild(d); b.scrollTop = b.scrollHeight; G.log.push(['chat', k === 'cin' ? '받은 톡' : '보낸 톡', t]);
 }
 
@@ -242,11 +269,17 @@ function pick(a) {
 }
 
 /* ── 그림 카드 ── */
-function crop(name, x, y, w, h, face = '기본') { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#cfd8e6'; g.fillRect(0, 0, w, h); if (SPR[name]) g.drawImage(SPR[name].face[face].n, -x, -y); return c; }
+// 얼굴 잘라 쓰기: fx 왼쪽 여백, fw 너비, ar 세로 비율 (캐릭터 그림 크기 기준)
+function crop(name, face = '기본', { fx = .12, fw = .76, ar = 1.13, bg = '#cfd8e6' } = {}) {
+  const s = SPR[name], c = newCv(10, 10); if (!s) return c;
+  c.width = Math.round(s.w * fw); c.height = Math.min(s.h, Math.round(c.width * ar));
+  const g = c.getContext('2d'), d = () => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); } if (s.face) g.drawImage(s.face[face].n, -Math.round(s.w * fx), 0); };
+  if (s.face) d(); else s.ready.then(d); return c;
+}
 async function picture(kind, a) {
   const c = $('#cardv'), [t, cap, face] = a.split(' | '); box.className = '';
-  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코', 0, 0, 120, 116, face || '웃음')); }
-  else { c.innerHTML = `<div class="pola"><div class="pp"></div><p>${esc(t)}</p></div>`; const p = $('.pp', c); p.appendChild(crop(sprOf('성화'), 14, 0, 92, 104, cap || '웃음')); if (kind === 'polaroid2') p.appendChild(crop('윤호', 14, 0, 92, 104, '웃음')); }
+  if (kind === 'manga') { c.innerHTML = `<div class="manga"><div class="mp"></div><div class="mb">${esc(t)}</div><small>${esc(cap || '')}</small></div>`; $('.mp', c).appendChild(crop('하나코', face || '웃음', { fx: 0, fw: 1, ar: .92 })); }
+  else { c.innerHTML = `<div class="pola"><div class="pp"></div><p>${esc(t)}</p></div>`; const p = $('.pp', c); p.appendChild(crop(sprOf('성화'), cap || '웃음')); if (kind === 'polaroid2') p.appendChild(crop('윤호', '웃음')); }
   c.classList.add('on'); await wait(400); await tap(); c.classList.remove('on'); await wait(250);
 }
 

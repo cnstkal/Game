@@ -14,5 +14,5 @@ window.RS_CFG = {
   places: { otaku: '성화의 자취방', class: '강의실', cafe: '카페', gym: '체육관', street: '번화가', library: '도서관', food: '돈까스집', fest: '대학 축제', campus: '캠퍼스', studio: '작업실' },
   titleBg: 'otaku',
   title: '<div class="ti"><h1>하나코쨩이<br>살아있다?</h1><p class="tag">개강 첫날, 옆자리에 최애가 앉아 있었다. 눈 밑의 점 두 개까지 똑같은, 186cm 사회체육과 남학우가.</p>',
-  titleArt(box, crop, SPR) { [['하나코', 'half'], ['윤호', 'half2']].forEach(([n, c]) => { const k = document.createElement('canvas'); k.width = 120; k.height = 112; k.getContext('2d').drawImage(SPR[n].face['기본'].n, 0, 0); k.className = c; box.appendChild(k); }); },
+  titleArt(box, crop) { [['하나코', 'half'], ['윤호', 'half2']].forEach(([n, c]) => { const k = crop(n, '기본', { fx: 0, fw: 1, ar: .92, bg: '' }); k.className = c; box.appendChild(k); }); },
 };

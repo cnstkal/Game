@@ -28,6 +28,8 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 
 #por{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 176px);width:min(92vw,430px,58vh);transform:translate(-50%,20px);opacity:0;transition:opacity .35s,transform .35s;z-index:2;pointer-events:none}
 #por canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#por .emo{position:absolute;right:9%;top:4%;width:15%;transform-origin:20% 100%;animation:emo .32s steps(5) both}
+@keyframes emo{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
 #por canvas.hop{animation:hop .34s}#por canvas.shk{animation:shk .4s}
 @keyframes hop{40%{transform:translateY(-3.4%)}70%{transform:translateY(.8%)}}
 #por.on{opacity:1;transform:translate(-50%,0)}
