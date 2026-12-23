@@ -120,7 +120,7 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .eb{display:flex;gap:8px;justify-content:center;margin-top:30px}.eb button{min-height:48px;padding:0 20px;border-radius:var(--r);border:var(--bd);font-weight:700}
 #cover.game{background:var(--paper)}
 .gm{width:min(100%,380px);text-align:center}.gm>b{font-size:24px;font-weight:800}.gm p{margin:8px 0 14px;font-size:15px;line-height:1.55;color:var(--sub);word-break:keep-all}
-.gm canvas{width:100%;max-height:52vh;object-fit:contain;display:block;image-rendering:pixelated;touch-action:manipulation}
+.gm canvas{width:min(100%,calc(52vh*15/17));height:auto;margin:0 auto;display:block;image-rendering:pixelated;touch-action:manipulation}
 .gs{margin:12px 0;font-weight:700;font-size:16px}.gb{display:grid;grid-template-columns:2fr 1fr;gap:8px}.gb button{min-height:56px;border-radius:var(--r);border:var(--bd);font-weight:700;touch-action:manipulation}.gb button:first-child{background:var(--main);color:#fff;font-size:18px}.hanako .gb button:first-child{color:var(--ink)}
 
 #panel{position:absolute;inset:0;z-index:10;background:#1c162c99;display:none;align-items:flex-end}#panel.on{display:flex}

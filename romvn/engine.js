@@ -289,7 +289,14 @@ async function picture(kind, a) {
 }
 
 /* ── 미니게임 ── */
-function game(title, tip) { setPor(''); box.className = ''; cover.innerHTML = `<div class="gm"><b>${title}</b><p>${tip}</p><canvas width="150" height="170"></canvas><div class="gs"></div><div class="gb"><button data-m="hit"></button><button data-m="quit">그만하기</button></div></div>`; cover.className = 'on game'; return $('canvas', cover); }
+// 미니게임에 등록된 인물 세우기: put(화면, 이름, { x 가운데, y 정수리, w 너비, face 표정, eye 'n' 뜸 'b' 감음, rot 기울기, tint [색, 진하기] })
+const frame = (name, face = '기본', eye = 'n') => { const s = SPR[name], f = s && s.face && (s.face[face] || s.face.기본); return f ? f[eye] : null; };
+function put(g, name, { x = 75, y = 0, w = 90, face, eye, rot = 0, tint } = {}) {
+  let c = typeof name === 'string' ? frame(name, face, eye) : name; if (!c) return;
+  if (tint) { const t = newCv(c.width, c.height), q = t.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = tint[1]; q.fillStyle = tint[0]; q.fillRect(0, 0, t.width, t.height); c = t; }
+  const h = w * c.height / c.width; g.save(); g.translate(x, y + h); g.rotate(rot); g.imageSmoothingEnabled = w * 2 < c.width * .9; g.imageSmoothingQuality = 'high'; g.drawImage(c, -w / 2, -h, w, h); g.restore();
+}
+function game(title, tip) { setPor(''); box.className = ''; cover.innerHTML = `<div class="gm"><b>${title}</b><p>${tip}</p><canvas width="300" height="340"></canvas><div class="gs"></div><div class="gb"><button data-m="hit"></button><button data-m="quit">그만하기</button></div></div>`; cover.className = 'on game'; const cv = $('canvas', cover); cv.getContext('2d').scale(2, 2); return cv; }
 function photo() {
   return new Promise(res => {
     const cv = game('흑발을 찍어라', '흑발이 가운데 틀 안에 들어왔을 때 셔터를 누르세요. 필름은 여덟 장, 마지막 인사는 놓치지 말 것.'), x = cv.getContext('2d'), P = RS_PIXBG.brush(x);
@@ -299,6 +306,8 @@ function photo() {
     const shoot = () => { if (done || film <= 0) return; film--; fl = performance.now(); if (Math.abs(bx - 75) < 15) { hit++; if (performance.now() - t0 > T - 5000) best = 1; } hud(); if (!film) end(); };
     const key = e => { if (e.key === ' ') { e.preventDefault(); shoot(); } }; addEventListener('keydown', key);
     cover.onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m === 'quit') end(); else if (b || e.target === cv) shoot(); };
+    // 다른 멤버: 리더 그림의 머리색만 바꾼다
+    const members = hair.map((h, i) => { if (!i || i === 2) return '리더'; const f = frame('리더'); if (!f) return ''; const c = newCv(174, Math.round(174 * f.height / f.width)), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(f, 0, 0, c.width, c.height); try { const D = g.getImageData(0, 0, c.width, c.height), d = D.data, [r, q, b] = [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); for (let k = 0; k < d.length; k += 4) { const m = Math.min(1, Math.max(0, (d[k] / (d[k + 1] + 1) - 1.75) * 2.2)); if (!m || k > d.length * .42) continue; const l = d[k] / 185, z = (r + q + b) / 3; [r, q, b].forEach((v, e) => { d[k + e] = d[k + e] * (1 - m) + (v * .62 + z * .38) * l * m; }); } g.putImageData(D, 0, 0); } catch (e) { return '리더'; } return c; });
     (function fr(now) {
       if (my !== tok) { removeEventListener('keydown', key); return; } if (done && now - fl > 600) return; const t = now - t0, last = t > T - 5000, sway = Math.sin(now / 700) * 5;
       P.grad(0, 105, ['#3a4a8a', '#8a6ac0', '#f09a9a'], 0, 150); P.r(0, 105, 150, 65, '#2a2438'); P.r(0, 105, 150, 2, '#f0d8a0');
@@ -306,10 +315,9 @@ function photo() {
       hair.forEach((h, i) => {
         const me = i === 2; if (last && !me) return;
         const px = 75 + Math.sin(t / (me ? 830 : 700 + i * 170) + i * 1.9) * (me ? 58 : 62) * (last ? .55 : 1) + sway, py = 118 + (i % 3) * 5 - Math.abs(Math.sin(t / 160 + i)) * 4; if (me) bx = px;
-        P.r(px - 6, py - 48, 12, 6, h); P.r(px - 7, py - 45, 14, 6, h); P.r(px - 5, py - 41, 10, 9, '#f0c8b0'); P.r(px - 5, py - 42, 10, 2, h); P.p(px - 3, py - 37, '#201820'); P.p(px + 2, py - 37, '#201820'); if (me && last) P.r(px - 2, py - 34, 4, 1, '#b04a4a');
-        P.r(px - 7, py - 32, 14, 17, me ? '#f4f0ea' : '#d8d0e8'); P.r(px - 6, py - 15, 5, 15, '#28243a'); P.r(px + 1, py - 15, 5, 15, '#28243a');
-        const up = me && last ? Math.sin(now / 90) * 3 : Math.sin(t / 200 + i) * 3; P.r(px + 7, py - (me && last ? 50 : 34) + up, 3, me && last ? 20 : 12, '#f0c8b0'); P.r(px - 10, py - 32 - up, 3, 13, '#f0c8b0');
+        put(x, me ? '성화' : members[i], { x: px, y: py - 62, w: 58, face: me && last ? '웃음' : '기본', rot: Math.sin(t / 260 + i) * .05 });
       });
+      P.r(0, 114, 150, 56, '#14101e'); P.r(0, 116, 150, 54, '#3a2f52'); P.r(0, 116, 150, 2, '#f0d8a0'); for (let i = 0; i < 5; i++) { P.r(8 + i * 29, 122, 20, 16, '#14101e'); P.r(10 + i * 29, 124, 16, 12, '#2a2438'); for (const e of [14, 21]) P.disc(e + i * 29, 130, 3, '#5a4e78'); }
       for (let i = 0; i < 15; i++) P.disc(5 + i * 10, 166 + (i % 2) * 3 + Math.sin(now / 200 + i) * 2, 6, '#0c0a14');
       const on = Math.abs(bx - 75) < 15, c = on ? '#5aff8a' : '#ffffff'; for (const [a, b] of [[57, 62], [89, 62], [57, 122], [89, 122]]) { P.r(a, b, 4, 1, c); P.r(a === 57 ? 57 : 92, b === 62 ? 62 : 119, 1, 4, c); }
       P.r(4, 4, Math.max(0, 142 * (1 - t / T)), 2, last ? '#ff5a5a' : '#ffffff'); if (fl && now - fl < 110) P.r(0, 0, 150, 170, '#ffffff');
@@ -324,13 +332,13 @@ function claw() {
     const end = () => { if (done) return; done = true; cover.onclick = null; removeEventListener('keydown', key); setTimeout(() => { cover.className = ''; G.V.got = got ? 1 : 0; res(); }, 900); };
     const go = () => { if (done || drop || !left) return; left--; drop = performance.now(); dx = cx; }; const key = e => { if (e.key === ' ') { e.preventDefault(); go(); } }; addEventListener('keydown', key);
     cover.onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m === 'quit') end(); else if (b || e.target === cv) go(); };
-    const doll = (px, py, h, me) => { P.disc(px, py, 7, h); P.disc(px, py + 1, 5, '#fbe0d0'); P.r(px - 5, py - 5, 10, 3, h); P.p(px - 2, py + 1, '#302028'); P.p(px + 2, py + 1, '#302028'); P.r(px - 5, py + 7, 10, 7, me ? '#ff7a9a' : '#7a8ac8'); if (me) { P.r(px - 9, py - 4, 3, 14, h); P.r(px + 7, py - 4, 3, 14, h); P.r(px - 3, py - 9, 6, 2, '#ff4a6a'); } };
+    const doll = (px, py, h, me) => { if (me) { put(x, '하나코', { x: px, y: py - 17, w: 32, face: got ? '웃음' : '기본' }); return; } for (const e of [-5, 5]) { P.disc(px + e, py - 6, 3, '#4a3440'); P.disc(px + e, py - 6, 2, h); } P.disc(px, py, 8, '#4a3440'); P.r(px - 6, py + 6, 12, 9, '#4a3440'); P.r(px - 5, py + 7, 10, 7, h); P.disc(px, py, 7, h); P.disc(px, py + 3, 3, '#fff0e0'); P.p(px - 3, py - 1, '#302028'); P.p(px + 3, py - 1, '#302028'); P.r(px - 1, py + 1, 2, 1, '#302028'); };
     (function fr(now) {
       if (my !== tok) { removeEventListener('keydown', key); return; }
       let y = 34; if (drop) { const d = (now - drop) / 1500; y = 34 + (d < .5 ? d * 2 : 2 - d * 2) * 74; if (d > .5 && !got && Math.abs(dx - tgt) < 7) { got = true; hud('잡았다!'); } if (d >= 1) { drop = 0; y = 34; t0 = now; if (got || !left) end(); if (!got) hud(); } } else if (!done) cx = 75 + Math.sin((now - t0) / (620 - (3 - left) * 60)) * 56;
       const px = drop ? dx : cx; P.grad(0, 170, ['#ffd0e0', '#c8a8f0', '#8aa0f0'], 0, 150); P.r(0, 0, 150, 12, '#ff5a8a'); for (let i = 0; i < 15; i++) P.disc(5 + i * 10, 6, 2, Math.floor(now / 250 + i) % 2 ? '#fff0a0' : '#ffb0c8'); P.r(0, 14, 150, 3, '#706890'); P.r(0, 146, 150, 24, '#5a4a8a');
       [[14, '#e06a6a'], [34, '#6ab0e0'], [118, '#8a6ac0'], [136, '#5ab08a'], [78, '#a07050'], [100, '#e09a4a']].forEach(([a, h], i) => { if (Math.abs(a - tgt) > 9) doll(a, 134 + (i % 2) * 3, h); });
-      doll(got ? px : tgt, got ? Math.max(48, y + 16) : 126, '#f3c993', true); P.r(px - 1, 14, 2, y - 14, '#605880'); P.r(px - 6, y, 12, 4, '#e8e4f0'); const o = drop ? 0 : 2; P.r(px - 8 - o, y + 3, 2, 10, '#c8c0d8'); P.r(px + 6 + o, y + 3, 2, 10, '#c8c0d8');
+      doll(got ? px : tgt, got ? Math.max(40, y + 20) : 122, '#f3c993', true); P.r(px - 1, 14, 2, y - 14, '#605880'); P.r(px - 6, y, 12, 4, '#e8e4f0'); const o = drop ? 0 : 2; P.r(px - 8 - o, y + 3, 2, 10, '#c8c0d8'); P.r(px + 6 + o, y + 3, 2, 10, '#c8c0d8');
       if (!done || now - t0 < 1000) requestAnimationFrame(fr);
     })(performance.now());
   });
@@ -393,7 +401,7 @@ async function play(id, pos = 0) {
       else if (x.c === 'photo') { await photo(); if (my !== tok) return; }
       else if (x.c === 'claw') { await claw(); if (my !== tok) return; }
       else if (FXS[x.c]) { box.className = ''; await FXS[x.c]({ $, esc, tap, wait, shake }, a); if (my !== tok) return; }
-      else if (GAMES[x.c]) { await GAMES[x.c]({ game, cover, $, brush: RS_PIXBG.brush, alive: () => my === tok, set: (k, v) => { G.V[k] = v; } }, a); if (my !== tok) return; }
+      else if (GAMES[x.c]) { await GAMES[x.c]({ game, cover, $, brush: RS_PIXBG.brush, put, frame, who: sprOf, alive: () => my === tok, set: (k, v) => { G.V[k] = v; } }, a); if (my !== tok) return; }
       else if (x.c === 'end') return ending(a);
     }
   }

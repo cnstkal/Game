@@ -1,25 +1,24 @@
 // 일곱번째 새엄마 — 미니게임. @climb 냉장고 나르기 → climb 0~2 · @grill 고기 굽기 → grill 0~8
 window.RS_AUTO = { climb: () => ({ climb: 2 }), grill: () => ({ grill: 8 }) };
 window.RS_GAMES = {
-  climb({ game, cover, $, brush, alive, set }) {
+  climb({ game, cover, $, brush, put, who, alive, set }) {
     return new Promise(res => {
-      const INK = '#35271f', cv = game('냉장고를 옥탑으로', '냉장고가 기우는 반대쪽을 눌러 균형을 잡으세요. 끝까지 오르면 성공입니다.'), P = brush(cv.getContext('2d'));
+      const INK = '#35271f', cv = game('냉장고를 옥탑으로', '냉장고가 기우는 반대쪽을 눌러 균형을 잡으세요. 끝까지 오르면 성공입니다.'), g = cv.getContext('2d'), P = brush(g);
       $('.gb', cover).outerHTML = '<div class="gb g2"><button data-d="-1">← 왼쪽</button><button data-d="1">오른쪽 →</button></div><button class="gq" data-m="quit">그만하기</button>';
       const s = $('.gs', cover); let a = 0, v = .1, up = 0, drops = 0, done = false, last = performance.now(), slip = 0;
       const end = () => { if (done) return; done = true; cover.onclick = null; removeEventListener('keydown', key); const r = up < 100 ? 0 : drops === 0 ? 2 : drops < 3 ? 1 : 0; set('climb', r); s.textContent = r === 2 ? '흠집 하나 없이 도착!' : r === 1 ? '조금 찌그러졌지만 도착!' : '윤호가 한 손으로 받쳤다'; setTimeout(() => { cover.className = ''; res(); }, 1100); };
       const push = d => { if (!done) v += d * .75; }, key = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); push(d); } }; addEventListener('keydown', key);
       cover.onclick = e => { const b = e.target.closest('[data-d]'); if (b) push(+b.dataset.d); else if (e.target.closest('[data-m=quit]')) end(); };
-      const man = (x, y, c, h) => { P.r(x - 5, y - 13, 11, 14, INK); P.r(x - 4, y - 12, 9, 12, c); P.disc(x, y - 18, 7, INK); P.disc(x, y - 18, 6, '#ffdcc4'); P.r(x - 6, y - 25, 12, 6, h); P.p(x - 2, y - 17, INK); P.p(x + 2, y - 17, INK); P.r(x - 4, y + 1, 3, 7, INK); P.r(x + 2, y + 1, 3, 7, INK); };
       (function fr(now) {
         if (!alive()) { removeEventListener('keydown', key); return; }
         const dt = Math.min(.05, (now - last) / 1000); last = now;
         if (!done) { v += (a * 1.5 + Math.sin(now / 610) * .55) * dt; v *= 1 - .5 * dt; a += v * dt; if (Math.abs(a) > .62) { drops++; a = 0; v = Math.random() < .5 ? -.15 : .15; slip = now; up = Math.max(0, up - 6); if (drops >= 3) end(); } else up = Math.min(100, up + 6.4 * dt); if (!done) s.textContent = `${Math.floor(up)}% 올라감 · 부딪힌 횟수 ${drops} / 3`; if (up >= 100) end(); }
         const o = up * 4 % 16; P.grad(0, 170, ['#ffb870', '#ffd9a0', '#fff0d0'], 0, 150); P.disc(118, 28, 11, '#fff4c0');
         for (let i = 0; i < 5; i++) { const y = 40 + i * 24, x = i % 2 ? 104 : -8; P.r(x - 1, y - 1, 58, 40, INK); P.r(x, y, 56, 38, ['#d88a6a', '#8ab0a0', '#e0c080', '#a08ab0', '#c0a088'][i]); P.r(x + 18, y + 10, 14, 12, '#ffe9a8'); P.r(x + 24, y + 10, 1, 12, INK); }
-        for (let i = -1; i < 12; i++) { const y = i * 16 + o; P.r(34, y, 82, 16, i % 2 ? '#c8b8a4' : '#c0ae98'); P.r(34, y, 82, 3, '#e8dcc8'); P.r(34, y + 14, 82, 2, '#8a7460'); }
-        const by = Math.abs(Math.sin(now / 130)) * (done ? 0 : 2), c = Math.cos(a), sn = Math.sin(a), hurt = now - slip < 350; man(75, 78 - by, '#3a80c8', '#6a4030');
-        for (let y = 0; y < 60; y++) for (let x = -17; x <= 17; x++) { const e = y < 2 || y > 57 || x < -15 || x > 15, px = 75 + x * c + (y - 30) * -sn, py = 104 + (y - 30) * c + x * sn - by; P.r(px, py, 1.5, 1.5, e ? INK : y === 22 ? '#8aa4a0' : x === 10 && y > 25 && y < 38 ? '#6a7a78' : hurt ? '#ffb0a0' : x < -9 ? '#ffffff' : '#dcebe6'); }
-        man(75, 158 - by, '#2f8a6a', '#241c1c'); if (hurt) for (let i = 0; i < 6; i++) P.r(75 + Math.cos(i) * 30, 104 + Math.sin(i) * 30, 4, 4, '#ffcf5a');
+        const step = i => { const y = i * 16 + o; P.r(26, y, 98, 16, i % 2 ? '#c8b8a4' : '#c0ae98'); P.r(26, y, 98, 3, '#e8dcc8'); P.r(26, y + 14, 98, 2, '#8a7460'); }; for (let i = -1; i < 12; i++) step(i);
+        const by = Math.abs(Math.sin(now / 130)) * (done ? 0 : 2), hurt = now - slip < 350; put(g, who('윤호'), { x: 75 - a * 10, y: 16 - by, w: 80, face: hurt ? '놀람' : '기본', rot: a * .15 }); for (let i = 5; i < 12; i++) step(i);
+g.save(); g.translate(75, 98 - by); g.rotate(a); g.fillStyle = INK; for (const [q, x, y, w, h] of [[INK, -18, -31, 36, 62], [hurt ? '#ffb0a0' : '#dcebe6', -16, -29, 32, 58], ['#ffffff', -16, -29, 5, 58], ['#b8ccc8', 12, -29, 4, 58], [INK, -16, -9, 32, 1.5], ['#6a7a78', 8, -20, 2, 8], ['#6a7a78', 8, -4, 2, 14], ['#ffcf5a', -7, -22, 6, 6], ['#e0463c', -8, 2, 9, 7]]) { g.fillStyle = q; g.fillRect(x, y, w, h); } g.restore();
+        put(g, '성화', { x: 75 + a * 10, y: 116 - by, w: 84, face: hurt ? '놀람' : '기본', rot: -a * .12 }); if (hurt) for (let i = 0; i < 6; i++) P.r(75 + Math.cos(i) * 30, 104 + Math.sin(i) * 30, 4, 4, '#ffcf5a');
         P.r(5, 20, 7, 132, INK); P.r(6, 150 - up * 1.28, 5, up * 1.28 + 1, '#ffcf5a'); P.r(35, 6, 80, 7, INK); P.r(36, 7, 78, 5, '#fffaf0'); P.r(69, 7, 12, 5, '#8ad0a0'); P.r(73 + a / .62 * 36, 5, 4, 9, '#e0463c');
         if (!done || now - slip < 1000) requestAnimationFrame(fr);
       })(performance.now());
