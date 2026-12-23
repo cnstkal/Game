@@ -1,24 +1,44 @@
-/* 일곱번째 새엄마 — 꽃벽지와 노란 장판, 자개장 테두리. 옛날 가족 시트콤 */
-body.seventh{--ink:#35271f;--sub:#7a6654;--paper:#fffaf0;--main:#2f6b57;--deep:#b23a5e;--line:#35271f2e;--r:9px;--bd:2px solid #35271f;background:#2f6b57}
-.seventh .fog{background:linear-gradient(0deg,rgba(50,30,18,.45),transparent 36%)}
-.seventh #hud{background:linear-gradient(180deg,rgba(50,30,18,.72),transparent)}
-.seventh #box{border:3px solid #35271f;border-radius:12px;clip-path:none;box-shadow:0 0 0 3px #fffaf0,0 0 0 6px #2f6b57,0 0 0 8px #35271f}
-.seventh #box:is(.say,.me) #who{display:inline-block;margin:-33px 0 7px -4px;padding:3px 15px 4px;border:3px solid #35271f;border-radius:9px;background:var(--c);color:#fff!important}
-.seventh #box.nar{background:repeating-linear-gradient(90deg,#fff6df 0 22px,#fdf0d2 22px 23px)}
-.seventh #box.think{background:#eef5ea;box-shadow:0 0 0 3px #eef5ea,0 0 0 6px #9cc0a8,0 0 0 8px #35271f}
-.seventh .opt{border:2.5px solid #35271f;border-radius:10px;box-shadow:0 4px 0 #35271f}
-.seventh .opt:active{transform:translateY(3px);box-shadow:0 1px 0 #35271f}
-@media(hover:hover){.seventh .opt:not(.lock,.sel,:disabled):hover{background:#fff0c4}}
-.seventh #big{background:#fffaf0;border:4px solid #35271f;border-radius:12px;box-shadow:0 0 0 4px #ffcf5a,0 0 0 8px #35271f;font-weight:900}
-.seventh .doc{border:3px solid #35271f;border-radius:6px;box-shadow:0 6px 0 #35271f}
-.seventh #cover.chap{background:radial-gradient(circle at 50% 50%,#ffcf5a 0 5px,transparent 6px) 0 0/46px 46px,radial-gradient(circle at 50% 50%,#e88a9a 0 11px,transparent 12px) 0 0/46px 46px,#2f6b57}
-.seventh .ch{padding:26px 30px;background:#fffaf0;border:4px solid #35271f;border-radius:14px;box-shadow:0 0 0 4px #ffcf5a,0 0 0 8px #35271f}
-.seventh .ch small{color:#b23a5e;font-weight:700}.seventh .ch b{color:#35271f;font-weight:900}
-.seventh .ta{height:clamp(230px,56vh,520px)}
-.seventh .ti{border-top:4px solid #35271f;padding-top:20px}
-.seventh .title h1{margin-top:-78px;font-size:clamp(62px,20vw,102px);font-weight:900;line-height:.98;color:#ffcf5a;-webkit-text-stroke:.17em #35271f;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #b23a5e)}
-.seventh .title h1 i{display:inline-block;font-style:normal;font-size:.5em;color:#fffaf0;margin-bottom:.06em}
-.seventh .title .tag{margin-top:16px;font-weight:500}
+/* 일곱번째 새엄마 — 인물 도트와 같은 짙은 갈색 외곽선, 모서리를 깎은 도트 판. 대사는 밝게, 서술은 어둡게 */
+body.seventh{--ink:#35231d;--sub:#7a6456;--paper:#fff6e6;--main:#2f6b57;--deep:#c0452f;--line:#35231d2e;--r:4px;--bd:2px solid #2b1a16;background:#1c1110}
+.seventh .fog{background:linear-gradient(0deg,rgba(24,13,12,.88),rgba(24,13,12,.6) 15%,transparent 40%)}
+.seventh #hud{padding-bottom:30px;background:linear-gradient(180deg,rgba(24,13,12,.78),transparent)}
+.seventh .hb{gap:2px}
+.seventh .hb button,.seventh #skipb{border:8px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%231c1110%22 fill-opacity=%220.92%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%233a2622%22 fill-opacity=%220.92%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%2355392f%22 d=%22M2 1h12v1H2z%22/%3E%3C/svg%3E") 4 fill/8px stretch;border-radius:0;background:none;box-shadow:none;min-height:38px;padding:0 4px;color:#ffeed4;font-size:13px}
+.seventh #skipb{padding:0 6px}.seventh #skipb.on{border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23d9553d%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23f08a68%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23a83a2c%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E");color:#fff}
+/* 대화창 */
+.seventh #box{border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23e6cfae%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/12px stretch;border-radius:0;background:none;box-shadow:none;padding:11px 11px 16px;min-height:146px}
+.seventh #box:is(.say,.me) #who{display:block;width:max-content;position:relative;margin:-41px 0 5px -7px;padding:5px 16px 6px;background:var(--c);color:#fff!important;font-size:16px;line-height:1.35;box-shadow:0 -3px 0 #2b1a16,0 3px 0 #2b1a16,-3px 0 0 #2b1a16,3px 0 0 #2b1a16,inset 0 3px 0 #ffffff40,inset 0 -3px 0 #00000030}
+.seventh #txt{color:#35231d}
+.seventh #box.nar{border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%231c1110%22 fill-opacity=%220.9%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%232b1c1a%22 fill-opacity=%220.9%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3C/svg%3E")}.seventh #box.nar #txt{color:#fff1de}.seventh #box.nar #nx{color:#ffc94d}
+.seventh #box.think{border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232c3a4e%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23e9f0f6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23bccddd%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E")}.seventh #box.think #txt{color:#2c4a6a}
+.seventh #box.ask{border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%231c1110%22 fill-opacity=%220.9%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%232b1c1a%22 fill-opacity=%220.9%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3C/svg%3E")}.seventh #box.ask #txt{color:#ffd98a}
+.seventh #nx{right:6px;bottom:3px}
+/* 선택지 */
+.seventh .opt{border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23dcbf98%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/12px stretch;border-radius:0;background:none;box-shadow:none;padding:1px 8px 4px;min-height:52px;font-size:15.5px;line-height:1.38;color:#35231d}
+.seventh #sheet{gap:5px}
+.seventh #box.ask{min-height:98px}
+.seventh #app:has(#big.on) #por,.seventh:has(#big.on) #por{opacity:0;transition:opacity .15s}
+.seventh .opt:is(:active,.sel){border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23ffc94d%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffe59a%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23e09a2c%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E");color:#35231d}
+@media(hover:hover){.seventh .opt:not(.lock,.sel,:disabled):hover{background:none;border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23ffc94d%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffe59a%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23e09a2c%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E")}}
+.seventh .opt:is(.lock,:disabled){border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%235a4c48%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23b9aca2%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23a0928a%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E");background:none;color:#4a3c37}
+/* 큰 글자, 종이 카드 */
+.seventh #big{border:16px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23e6cfae%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/16px stretch;border-radius:0;background:none;box-shadow:none;padding:12px 18px 16px;font-weight:900;color:#c0452f}
+.seventh .doc{border:16px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23e6cfae%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/16px stretch;border-radius:0;background:none;box-shadow:none;padding:8px 10px 12px}
+/* 막 */
+.seventh #cover.chap{background:#1c1110}
+.seventh .ch{padding:0 24px;text-align:center}
+.seventh .ch b{color:#fff6e6;font-weight:900;font-size:clamp(34px,10vw,48px)}
+.seventh .ch small{color:#ffc94d;font-weight:700;font-size:15px}
+/* 처음 화면 */
 .seventh #cover.titlev{background:none}
+.seventh .ta{height:clamp(230px,56vh,520px)}
+.seventh .ti{border-top:4px solid #2b1a16;padding-top:20px}
+.seventh .title h1{margin-top:-78px;font-size:clamp(62px,20vw,102px);font-weight:900;line-height:.98;color:#ffc94d;-webkit-text-stroke:.17em #2b1a16;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #c0452f)}
+.seventh .title h1 i{display:inline-block;font-style:normal;font-size:.5em;color:#fff6e6;margin-bottom:.06em}
+.seventh .title .tag{margin-top:16px;font-weight:500}
+.seventh .tb>*{border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23dcbf98%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/12px stretch;border-radius:0;background:none;box-shadow:none;padding:3px 4px 6px;color:#35231d}
+.seventh .tb>:first-child{border-image-source:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%232f6b57%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%234f957c%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%231f4c3e%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E");color:#fff}
 .gb.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gq{margin-top:10px;font-size:14px;text-decoration:underline;min-height:40px}
+@media(max-height:720px){.seventh #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){gap:4px;max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 284px)}.seventh #sheet:has(.opt:nth-of-type(4)) .opt{min-height:46px;padding-block:0 3px}}
+@media(max-height:620px){.seventh #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){max-height:calc(100% - 232px)}}
