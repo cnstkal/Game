@@ -41,5 +41,5 @@ body.iljin{--ink:#231c30;--sub:#6a6074;--paper:#fffdf9;--main:#e0263c;--deep:#e0
 .iljin #cover.endv{background:radial-gradient(#f7a8bd55 22%,transparent 24%) 0 0/10px 10px,#fff6f4}
 .iljin .g3{grid-template-columns:1fr 1fr 1fr}.iljin .g3 button,.iljin .g3 button:first-child{background:#fffdf9;color:var(--ink);font-size:17px;border-width:3px;box-shadow:4px 4px 0 #231c30}.iljin .g3 button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #231c30}
 .gq{margin-top:14px;min-height:40px;padding:0 18px;color:var(--sub);font-size:14px;text-decoration:underline}
-@media(max-height:700px){.iljin .ta{height:44vh}.iljin .title h1{font-size:clamp(54px,17vw,84px);margin-top:-58px}.iljin #app:has(#cover.titlev) #bg canvas.pix{transform:translateY(-13%)}}
+@media(max-height:700px){.iljin .ta{height:44vh}.iljin .title h1{font-size:clamp(54px,17vw,84px);margin-top:-58px}.iljin #app:has(#cover.titlev) #bg canvas.pix{transform:none}}
 @media(prefers-reduced-motion:reduce){.sfx,.vs,.vs .l,.vs .r{animation:none}}
