@@ -121,6 +121,10 @@ function parse(src) {
 const DATA = parse(window.STORY);
 for (const id in window.ENDINGS) window.ENDINGS[id].steps = parse(window.ENDINGS[id].lines).steps;
 
+// 본 내용인지 가리는 이름표
+const tag = (L, p) => L.forEach((x, i) => { x.key = p + i; (x.opts || []).forEach((o, j) => tag(o.react, p + i + '.' + j + '.')); });
+tag(DATA.steps, 's'); for (const id in window.ENDINGS) tag(window.ENDINGS[id].steps, 'e' + id + '.');
+
 /* ── 상태 ── */
 const S = { i: 0, flags: {}, date: null, bg: 'room', place: '', chats: {}, photos: [], seen: [], auto: false, busy: false, run: 0, chapter: null };
 const blank = () => ({ i: 0, flags: {}, date: null, bg: 'room', place: '', chats: {}, photos: [], seen: [], chapter: null });
@@ -230,7 +234,8 @@ screen.addEventListener('click', e => {
   if (tapRes) { const r = tapRes; tapRes = null; clearTimeout(autoTimer); r(); }
 });
 
-/* 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js) */
+/* 스킵: 안 본 내용과 엔딩이 갈리는 선택지에서 멈춘다 (../skip.js) */
+SKIP.open(G.id);
 let asking = null, scanned = false;
 function setSkip(v) { SKIP.on = v; if (v) SKIP.begin(); $('#ctl [data-c=skip]').classList.toggle('on', v); if (!v) return; if (tapRes) { const r = tapRes; tapRes = null; clearTimeout(autoTimer); r(); } if (asking) { const i = skipAsk(asking); if (i >= 0) $(`.opt[data-i="${i}"]`, screen)?.click(); } }
 const vnKey = x => 'c' + DATA.steps.indexOf(x);
@@ -258,6 +263,7 @@ function choose(x) {
 async function show(x, run) {
   while (S.mode !== 'play' && run === S.run) await wait(150);
   if (run !== S.run) return;
+  if (!['scene', 'bg', 'set', 'rain', 'hang'].includes(x.t)) { if (SKIP.on && !SKIP.saw(x.key)) setSkip(false); SKIP.mark(x.key); }
   if (x.t === 'scene') {
     S.place = x.place; S.date = pdate(x.date) || S.date; setClock(S.date);
     swap(noteScreen()); S.seen.push({ place: S.place, date: S.date ? S.date.label : '', bg: S.bg }); save();

@@ -166,7 +166,8 @@ function portrait(who, still) {
 
 let tapRes = null, skip = false, skipOn = false, curKey = '';
 // 한 번 본 대사 기록(회차를 넘어 유지) — 스킵은 본 대사만 넘기고 처음 보는 대사에서 멈춘다
-// 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js). 지도에서는 갈 곳을 고를 때까지 기다렸다가 이어서 넘긴다
+// 스킵: 안 본 내용과 엔딩이 갈리는 선택지에서 멈춘다 (../skip.js). 지도에서는 갈 곳을 고를 때까지 기다렸다가 이어서 넘긴다
+SKIP.open('ash', 'ash_seen');
 let asking = null, pend = null;
 function setSkip(v) { skipOn = SKIP.on = v; if (v) SKIP.begin(); const b = $('#skipb'); if (b) { b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; }
   if (!v) return; if (typing) skip = true; if (tapRes) advanceDlg(); if (pend) pend(); if (asking) { const i = skipAsk(asking); if (i >= 0) $(`button[data-i="${i}"]`, sheet)?.click(); } else if ($('.map', stageEl)) autoGo(); }
@@ -189,6 +190,7 @@ async function type(p, text) {
   typing = false;
 }
 async function say(kind, who, text) {
+  if (skipOn && !SKIP.saw(curKey)) setSkip(false); SKIP.mark(curKey);
   if (skipOn) { logLine(kind, who, text); await wait(0); return; }
   box.className = 'on ' + kind; const w = $('.who', box);
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
@@ -241,7 +243,7 @@ async function play(id, pos = 0) {
       if (cmd === 'card') { const [t, b] = arg.split('|'); await card(t.trim(), (b || '').trim()); continue; }
       if (cmd === 'fade') { await fade(); continue; }
       if (cmd === 'shake') { shake(); continue; }
-      if (cmd === 'game') { if (skipOn) { apply({ serve: 'money+21000', spar: 'money+4000 민기+3' }[arg.split(' ')[0]] || ''); G.ok = true; continue; } const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
+      if (cmd === 'game') { if (skipOn && !SKIP.saw(curKey)) setSkip(false); SKIP.mark(curKey); if (skipOn) { apply({ serve: 'money+21000', spar: 'money+4000 민기+3' }[arg.split(' ')[0]] || ''); G.ok = true; continue; } const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
       if (cmd === 'done') { G.done[arg] = 1; continue; }
       if (cmd === 'side') return sideEnd(arg);
     }
@@ -249,9 +251,9 @@ async function play(id, pos = 0) {
   G.done[id] = 1; openMap();
 }
 function place(name) { const p = $('#place'); p.textContent = name; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
-async function big(text) { if (skipOn) return logLine('narr', '', text); const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => { if (skipOn) r(); b.onclick = pend = r; }); pend = null; b.classList.add('out'); await wait(400); b.remove(); }
+async function big(text) { if (skipOn && !SKIP.saw(curKey)) setSkip(false); SKIP.mark(curKey); if (skipOn) return logLine('narr', '', text); const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => { if (skipOn) r(); b.onclick = pend = r; }); pend = null; b.classList.add('out'); await wait(400); b.remove(); }
 async function fade() { const f = el('div', 'fade'); root.appendChild(f); await wait(900); f.classList.add('out'); await wait(700); f.remove(); }
-async function card(t, b) { if (skipOn) return;
+async function card(t, b) { if (skipOn && !SKIP.saw(curKey)) setSkip(false); SKIP.mark(curKey); if (skipOn) return;
   const c = el('div', 'card', `<div class="cd"><small>${esc(t)}</small><p>${esc(b).replace(/ ; /g, '<br>')}</p><button>확인</button></div>`);
   root.appendChild(c); await new Promise(r => { if (skipOn) r(); $('button', c).onclick = pend = r; }); pend = null; c.remove();
 }
@@ -313,7 +315,7 @@ async function go(k) {
   const acts = (window.ASH_ACTS || {})[k] || [];
   const avail = acts.filter(a => test(a.cond));
   setBg(k); place(LOCS.find(l => l.k === k).n);
-  if (!avail.length) { await say('narr', '', '별일 없었다.'); advance(); return openMap(); }
+  if (!avail.length) { curKey = 'none'; await say('narr', '', '별일 없었다.'); advance(); return openMap(); }
   const o = await choose({ menu: 1, q: `${LOCS.find(l => l.k === k).n}에서 뭘 할까`, opts: [...avail.map(a => ({ label: a.label, cond: '', target: a.id })), { label: '돌아간다', cond: '', target: '__back' }] });
   if (o.target === '__back') return openMap();
   if (k === 'room' && o.target === 'act_sleep') return play('act_sleep');

@@ -215,7 +215,8 @@ function showChar(who) {
   const my = ++anim; let f = 0;
   (function tick() { if (my !== anim || !c.isConnected) return; f++; drawBust(c, who, f % 34 < 2, (f % 24) < 12 ? 0 : 1); setTimeout(tick, 110); })();
 }
-/* 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js) */
+/* 스킵: 안 본 내용과 엔딩이 갈리는 선택지에서 멈춘다 (../skip.js) */
+SKIP.open('unreg');
 let skipOn = false, asking = null, scanned = false;
 function setSkip(v) { skipOn = SKIP.on = v; if (v) SKIP.begin(); const b = $('#bSkip'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (!v) return; const r = tapR; if (r) { r(); if (tapR === r) r(); } root.querySelector('.card')?.click(); if (asking) { const o = skipAsk(...asking); if (o) asking[2](o); } }
 $('#bSkip').onclick = () => setSkip(!skipOn);
@@ -226,6 +227,7 @@ function skipAsk(x, key) {
 let tapR = null; box.onclick = () => tapR && tapR();
 root.addEventListener('click', e => { if (tapR && !e.target.closest('#sheet,#hud,.panel,.card,.title,.endcard') && !e.target.closest('#box')) tapR(); });
 async function say(kind, who, text) {
+  const K = G.scene + ':' + G.pos; if (skipOn && !SKIP.saw(K)) setSkip(false); SKIP.mark(K);
   box.className = 'on ' + kind; const w = $('.who', box), tx = $('.txt', box);
   w.textContent = who || ''; w.style.color = who ? (CAST[who] ? CAST[who].col : NPC[who] || '#bbb') : '';
   G.log.push([kind, who || '', text]); if (G.log.length > 60) G.log.shift();
@@ -240,7 +242,7 @@ function choose(c) {
     c.opts.filter(o => test(o.cond)).forEach(o => { const b = el('button', '', esc(o.label)); b.onclick = () => { sheet.className = ''; res(o); }; ch.appendChild(b); });
     sheet.className = 'on'; });
 }
-function card(t, b) { if (skipOn) return Promise.resolve(); return new Promise(res => { const n = el('div', 'card', `<small>${esc(b || '')}</small><h2>${esc(t)}</h2>`); root.appendChild(n); box.className = ''; showChar(null); n.onclick = () => { n.remove(); res(); }; setTimeout(() => { if (n.isConnected) { n.remove(); res(); } }, 2600); }); }
+function card(t, b) { const K = G.scene + ':' + G.pos; if (skipOn && !SKIP.saw(K)) setSkip(false); SKIP.mark(K); if (skipOn) return Promise.resolve(); return new Promise(res => { const n = el('div', 'card', `<small>${esc(b || '')}</small><h2>${esc(t)}</h2>`); root.appendChild(n); box.className = ''; showChar(null); n.onclick = () => { n.remove(); res(); }; setTimeout(() => { if (n.isConnected) { n.remove(); res(); } }, 2600); }); }
 
 /* ───────── 실행 ───────── */
 let runTok = 0;

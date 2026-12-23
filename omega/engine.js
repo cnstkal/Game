@@ -143,7 +143,8 @@ function shake() { root.classList.remove('shake'); void root.offsetWidth; root.c
 function flash(c = '#fff') { const f = $('#flash'); f.style.background = c; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 
 let tapRes = null, typing = false, skip = false;
-/* 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js) */
+/* 스킵: 안 본 내용과 엔딩이 갈리는 선택지에서 멈춘다 (../skip.js) */
+SKIP.open('omega', 'omega.seen.v1');
 let skipOn = false, asking = null;
 function setSkip(v) { skipOn = SKIP.on = v; if (v) SKIP.begin(); const b = $('#skipb'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (v) { advance(); if (asking) { const o = skipAsk(...asking); if (o) $(`.opt[data-i="${asking[0].opts.indexOf(o)}"]`, sheet).click(); } } }
 $('#skipb').onclick = e => { e.stopPropagation(); setSkip(!skipOn); };
@@ -213,7 +214,7 @@ async function play(id, pos = 0) {
     if (my !== tok) return;
     const x = st[i]; if (!test(x.cond)) continue;
     const key = id + ':' + i;
-    if (skipOn && PASS(x)) { await quick(x); continue; }
+    if (PASS(x)) { if (skipOn && SKIP.saw(key)) { await quick(x); continue; } if (skipOn && !['wait', 'shake', 'flash'].includes(x.c)) setSkip(false); SKIP.mark(key); }
     if (x.k === 'cmd' && x.c === 'end') setSkip(false);
     if (x.k === 'bg') setBg(x.bg, x.place);
     else if (x.k === 'chap') await chapter(x.t, x.sub);

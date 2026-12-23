@@ -535,7 +535,7 @@ async function notify(step) {
 
 /* ───────── 선택지 ───────── */
 function choose(step) {
-  if (SKIP.on) return Promise.resolve(step.opts[0]);
+  if (SKIP.on) { const i = SKIP.pick(step.key, step.opts.map(() => true)); if (i >= 0) return Promise.resolve(step.opts[i]); setSkip(false); }
   return new Promise(res => {
     const inChat = S.mode === 'chat';
     const sh = el('div', 'sheet' + (inChat ? ' chips' : ''));
@@ -546,7 +546,7 @@ function choose(step) {
     sh.addEventListener('click', e => {
       const b = e.target.closest('.opt'); if (!b) return;
       sh.classList.remove('show'); setTimeout(() => sh.remove(), 260);
-      res(step.opts[+b.dataset.i]);
+      SKIP.note(step.key, +b.dataset.i); res(step.opts[+b.dataset.i]);
     });
     if (S.auto) setTimeout(() => sh.isConnected && sh.querySelector('.opt').click(), 2200);
   });
@@ -622,6 +622,7 @@ async function gameLine(s) {
 
 /* ───────── 실행기 ───────── */
 async function step(s) {
+  if (!['scene', 'rain', 'fade', 'gamein', 'gameout', 'hang', 'enter', 'leave', 'fx', 'choice'].includes(s.t)) { if (SKIP.on && !SKIP.saw(s.key)) setSkip(false); SKIP.mark(s.key); }
   switch (s.t) {
     case 'scene': return scene(s);
     case 'rain': return setRain(s.on);
@@ -647,6 +648,8 @@ let runId = 0;
 async function run(ch, from = 0) {
   const my = ++runId; X.on = false; stopMusic(); killWorld();
   S.ch = ch; S.steps = ch.steps || (ch.steps = parse(ch.script)); S.i = from; S.queue = [];
+  // 본 내용 이름표. 이미 끝낸 장은 본 것으로 친다
+  const done = ch.id < (load().unlocked || 1) || load().done, tag = (L, p) => L.forEach((x, i) => { x.key = p + i; if (done) SKIP.mark(x.key); (x.opts || []).forEach((o, j) => tag(o.steps, x.key + '.' + j + '.')); }); tag(S.steps, ch.id + ':');
   S.chats = {}; S.note = null; S.mode = 'none'; S.call = null; S.removed = new Set(); S.chatWho = null;
   S.sceneCount = S.steps.filter(x => x.t === 'scene').length;
   S.sceneNo = S.steps.slice(0, from).filter(x => x.t === 'scene').length;
@@ -1525,8 +1528,9 @@ Object.assign(APPX, {
 
 /* ───────── 바깥 버튼 ───────── */
 function syncAuto() { const b = $('#bAuto'); b.classList.toggle('on', S.auto); b.innerHTML = ico(S.auto ? 'pause' : 'auto', 18) + `<span>${S.auto ? '멈춤' : '자동'}</span>`; }
-// 스킵: 이 이야기의 선택지는 엔딩을 바꾸지 않아서 장 끝까지 넘긴다
-function setSkip(v) { SKIP.on = v; $('#bSkip').classList.toggle('on', v); if (!v) return; finishType(); $('.sheet .opt', screen)?.click(); autoKick(10); }
+SKIP.open('cathy');
+// 스킵: 본 내용만 넘긴다. 이 이야기의 선택지는 엔딩을 바꾸지 않아서 전에 고른 답으로 지나간다
+function setSkip(v) { SKIP.on = v; $('#bSkip').classList.toggle('on', v); if (!v) return; finishType(); autoKick(10); }
 $('#bSkip').addEventListener('click', () => setSkip(!SKIP.on));
 $('#bAuto').addEventListener('click', () => { S.auto = !S.auto; syncAuto(); if (S.auto) autoKick(300); });
 $('#bList').addEventListener('click', () => chapterList());

@@ -47,7 +47,8 @@ const tap = () => new Promise(r => { if (skip) return setTimeout(r, 12); tapRes 
 const go = () => { if (typing) return typing(); const r = tapRes; tapRes = null; if (r) r(); };
 $('#app').addEventListener('click', e => { if (e.target.closest('button,#ov,.pw')) return; if (!stat.hidden) { stat.hidden = true; return; } go(); });
 addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && !ov.className) { e.preventDefault(); go(); } });
-// 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js). 낮·밤에 할 일은 고를 때까지 기다렸다가 이어서 넘긴다
+// 스킵: 안 본 내용과 엔딩이 갈리는 선택지에서 멈춘다 (../skip.js). 낮·밤에 할 일은 고를 때까지 기다렸다가 이어서 넘긴다
+SKIP.open('yuyu');
 let asking = null;
 const setSkip = b => { skip = SKIP.on = b; $('#skip').classList.toggle('on', b); if (!b) return; SKIP.begin(); if (typing) typing(); go(); if (asking) { const i = skipAsk(...asking); if (i >= 0) $(`[data-i="${i}"]`, pop)?.click(); } else if (pop.className === 'on') $('.btn.hot', pop)?.click(); };
 let scanned = false;
@@ -56,7 +57,7 @@ function skipAsk(x, L) {
   const i = SKIP.stop(x) ? -1 : SKIP.pick(x.key || x.t, L.map(o => !o.lock)); if (i < 0) setSkip(false); return i;
 }
 $('#skip').onclick = () => setSkip(!skip);
-function mark(k) { if (!seen[k]) { seen[k] = 1; put('seen', seen); } }
+function mark(k) { if (!seen[k]) { seen[k] = 1; put('seen', seen); if (skip) setSkip(false); } }
 
 /* ── 말하기 ── */
 let porT = 0, porWho = '';
@@ -112,7 +113,7 @@ async function run(id) {
         else if (x.c === 'move') { const [n, q] = a.split(':'), o = act.find(p => p.n === n); if (o) { o.tx = +q; aim(); o.pose = o.pose === 'sit' ? 'idle' : o.pose; if (FAST || skip) o.x = +q; else { blank(); await wait(Math.min(1300, Math.abs(o.tx - o.x) * 15)); } } }
         else if (x.c === 'face') { const [n, q] = a.split(':'), o = act.find(p => p.n === n); if (o) o.face = q; } else if (x.c === 'fx') gain(C.apply(G.V, a)); else if (x.c === 'shake') { shakeT = performance.now() + 420; await wait(200); }
         else if (x.c === 'flash') { blank(); $('#white').className = 'on'; await wait(620); act = []; setTimeout(() => $('#white').className = '', FAST ? 0 : 260); } else if (x.c === 'wait') { blank(); await wait(900); } else if (x.c === 'card') await card(a, x.key); else if (x.c === 'setup') await setup();
-        else if (x.c === 'game') { if (skip) { G.V[a.startsWith('salt') ? 'taste' : 'step'] = a.startsWith('salt') ? 3 : 10; continue; } ov.className = 'on'; const [g, h] = a.split(' '), v = await YU_MINI[g]({ el: ov, alive: () => my === tok, hard: h === '2' }); if (my !== tok) return 'stop'; G.V[g === 'salt' ? 'taste' : 'step'] = v; ov.className = ''; ov.innerHTML = ''; }
+        else if (x.c === 'game') { mark(x.key); if (skip) { G.V[a.startsWith('salt') ? 'taste' : 'step'] = a.startsWith('salt') ? 3 : 10; continue; } ov.className = 'on'; const [g, h] = a.split(' '), v = await YU_MINI[g]({ el: ov, alive: () => my === tok, hard: h === '2' }); if (my !== tok) return 'stop'; G.V[g === 'salt' ? 'taste' : 'step'] = v; ov.className = ''; ov.innerHTML = ''; }
         else if (x.c === 'frag') { if (!frags[a]) { frags[a] = 1; put('frag', frags); await sys({ key: 'frag' + a, t: `단서를 찾았습니다. ${YU_FRAGS[a][0]} (${YU_FR()}/5)` }); } } else if (x.c === 'bridge') { blank(); window.YU_BRIDGE = performance.now(); await wait(2600); }
       } else await line(x);
       if (my !== tok) return 'stop';
