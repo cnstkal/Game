@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #box.typing #nx,#box.ask #nx{display:none}
 @keyframes nx{50%{transform:translateY(3px)}}
 
-#sheet{position:absolute;left:14px;right:14px;top:44%;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 6px 8px 4px;z-index:6;opacity:0;visibility:hidden;transform:translateY(calc(-50% + 8px));transition:.2s}
+#sheet{position:absolute;left:14px;right:14px;top:44%;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:4px 6px 8px 4px;z-index:6;opacity:0;visibility:hidden;transform:translateY(calc(-50% + 8px));transition:opacity .2s,visibility .2s}
 #sheet.on{opacity:1;visibility:visible;transform:translateY(-50%)}
 .opt{flex:none;text-align:left;min-height:52px;padding:13px 17px;border-radius:var(--r);background:var(--paper);border:var(--bd);box-shadow:0 4px 14px #1c162c33;font-size:16px;font-weight:600;line-height:1.45;word-break:keep-all}
 .hanako .opt{box-shadow:3px 3px 0 #1d1a24}

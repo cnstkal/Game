@@ -20,7 +20,7 @@ const FIT = { 0: { top: '#ecd6b0', d: '#d6ba8c', leg: '#4a5f8f', shoe: '#ffffff'
 const WHO = {
   윤호: { hair: '#8a5a3c', hi: '#b8845a', dk: '#6e442c', eye: '#6a3f28', tall: 5, bang: [5, 6, 4, 7, 5, 7, 4, 6, 5], mole: 1, tuft: 1, brow: -1 },
   성화: { hair: '#2e2a3a', hi: '#5a5674', dk: '#1f1c28', eye: '#3a3450', top: '#6f8fc0', d: '#5674a6', leg: '#3a3a4c', shoe: '#e8e4ec', tall: 2, bang: [7, 5, 4, 3, 3, 4, 6, 7, 8], brow: 1, inner: '#ffffff' },
-  홍중: { hair: '#7fcfc0', hi: '#c0f0e4', dk: '#5aa89c', eye: '#3c6a7a', top: '#8a6ac0', d: '#6e50a4', leg: '#33304a', shoe: '#ff8aa8', tall: -2, bang: [4, 6, 7, 5, 3, 5, 7, 6, 4], brow: 1, phone: 1 },
+  홍중: { hair: '#f0cd90', hi: '#fff0c0', dk: '#c4975c', eye: '#7a4c44', top: '#8a6ac0', d: '#6e50a4', leg: '#33304a', shoe: '#ff8aa8', tall: -2, bang: [4, 6, 7, 5, 3, 5, 7, 6, 4], brow: 1, phone: 1 },
   점장님: { hair: '#6a6a72', hi: '#9a9aa4', dk: '#4c4c54', eye: '#3a3030', top: '#5ab08a', d: '#40906c', leg: '#6a5a4a', shoe: '#4a3a34', tall: 2, bang: [3, 2, 2, 2, 2, 2, 2, 2, 3], stache: 1, specs: 1, inner: '#ffffff' },
   선배: { hair: '#c89048', hi: '#e8bc78', dk: '#a87030', eye: '#5a4030', top: '#f07a8a', d: '#d05a6e', leg: '#3a3a4c', shoe: '#ffffff', tall: 3, bang: [6, 5, 4, 5, 6, 5, 4, 5, 6], brow: 1 },
   후배: { hair: '#4a3a5a', hi: '#74608c', dk: '#382a46', eye: '#3a3040', top: '#8ac070', d: '#6ca054', leg: '#4a4a5c', shoe: '#ffffff', tall: 1, bang: [5, 5, 5, 5, 5, 5, 5, 5, 5], brow: -1 },

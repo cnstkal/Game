@@ -13,6 +13,7 @@ window.RS_CFG = {
   columns: { r: { name: '들은 소문', toast: '소문을 적었다', col: '#4a4a52' }, c: { name: '확인한 소문', toast: '소문 확인 완료', col: '#2467b8', count: 'rc' }, h: { name: '김홍중의 의외의 점', toast: '의외의 점 발견', col: '#d3263a', count: 'hc' }, n: { name: '나의 메모', toast: '수첩에 적었다', col: '#b8741a' } },
   pickFrom: 'h', pickFx: 'hj+4', pickLine: r => r + '.',
   places: { gate: '교문', hall: '복도', class: '교실', pasta: '파스타집', stop: '버스 정류장', multi: '다목적실', home: '윤호의 방', back: '학교 뒤편', town: '번화가', bench: '자판기 앞', roof: '옥상', yard: '폐차장', office: '교무실', shop: '홍중수선', cover: '' },
+  sprite: (w, V) => w === '홍중' && V.gl ? '홍중안경' : w,
   titleBg: 'cover',
   title: '<div class="ti"><h1><i>내 남자친구는</i><br>일진짱</h1><p class="tag">반 년만 조용히 버티려던 반장 정윤호. 맞아 죽기 직전, 일짱에게 고백해 버렸다.</p>',
   titleArt() {},

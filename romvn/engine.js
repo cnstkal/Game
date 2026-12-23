@@ -118,7 +118,7 @@ const EMO = {
   눈물: ['#4a9ae0', ['..a..', '..a..', '.aaa.', 'aaaaa', 'aaaaa', '.aaa.']],
 };
 function emote(k) {
-  const o = $('#por .emo'); if (o) o.remove(); const s = SPR[por.who], e = EMO[k]; if (!e || !s || !s.src) return;
+  const o = $('#por .emo'); if (o) o.remove(); const s = SPR[por.who], e = EMO[k]; if (!e || !s || !(s.src || s.emo)) return;
   const [col, rows] = e, w = rows[0].length, h = rows.length, c = newCv(17, 16), x = c.getContext('2d'); c.className = 'emo';
   const q = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
   q('#4a3440', 2, 0, 13, 13); q('#4a3440', 1, 1, 15, 11); q('#4a3440', 0, 2, 17, 9); q('#4a3440', 3, 13, 4, 1); q('#4a3440', 3, 14, 2, 1);
@@ -138,7 +138,7 @@ function porDraw(now) {
 }
 const HOP = { 놀람: 'hop', 삐짐: 'shk', 웃음: 'hop' };
 function setFace(k) {
-  if (SPR[por.who] && SPR[por.who].src) { if (k !== '기본' || por.face !== k) emote(k); }
+  if (SPR[por.who] && (SPR[por.who].src || SPR[por.who].emo)) { if (k !== '기본' || por.face !== k) emote(k); }
   if (por.face === k) return; por.face = k; const c = por.cv; if (!c) return;
   c.classList.remove('hop', 'shk'); if (HOP[k]) { void c.offsetWidth; c.classList.add(HOP[k]); }
 }

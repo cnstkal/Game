@@ -10,7 +10,7 @@ header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-a
 header b{font-size:15px;white-space:nowrap}#day{flex:1;text-align:right;white-space:nowrap}header button{min-width:36px;height:32px;padding:0 10px;background:var(--pa);color:var(--ink);border:2px solid var(--ink);box-shadow:inset -2px -2px 0 #e8d8bc}
 #view{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--bu)}
 #cv{width:100%;height:100%;object-fit:cover;object-position:50% 82%;transition:object-position .5s;image-rendering:pixelated;display:block}
-#por{position:absolute;bottom:0;left:50%;height:88%;transform:translateX(-50%);display:none;image-rendering:auto}#por.on{display:block}
+#por{position:absolute;bottom:0;left:50%;height:68%;transform:translateX(-50%);display:none;image-rendering:pixelated}#por.on{display:block}
 #white{position:absolute;inset:0;background:#fffdf8;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}#white.on{opacity:1}#white.fade{opacity:1;background:var(--ink);transition:opacity .16s}
 #skip{position:absolute;right:8px;top:8px;font-size:13px;padding:6px 10px;min-height:34px;background:var(--pa);border:2px solid var(--ink);z-index:4}#skip.on{background:#ffe06a}
 #hand{position:absolute;left:8px;bottom:22px;z-index:4;background:var(--pa);border:2px solid var(--ink);padding:2px 9px 2px 3px;display:flex;align-items:center;font-size:13px}#hand canvas{width:44px;height:44px;image-rendering:pixelated}

@@ -28,6 +28,7 @@ function draw(t) {
     const mv = Math.abs(a.tx - a.x) > 1; if (mv) a.x += Math.sign(a.tx - a.x) * Math.min(1.1, Math.abs(a.tx - a.x)); else a.x = a.tx;
     if (a.n === '고양이') return ART.cat(P, a.x, FLOOR + 6, t);
     const pose = mv ? 'walk' : a.pose, sit = pose === 'sit' || pose === 'read', f = Math.floor(t / (mv ? 170 : pose === 'dance' ? 330 : 620)) + i, blink = (t + i * 900) % 3400 < 130, y = room === 'bridge' ? 144 : sit ? SEAT[room] || FLOOR : pose === 'floor' ? FLOOR + 8 : room === 'stage' ? 160 : FLOOR;
+    if (a.n === porWho && pose !== 'carry') return;   // 크게 나온 사람은 꼬마로 또 그리지 않는다
     if (pose === 'lie') { const ly = room === 'bed' ? 122 : 126, s = ART.sprite(a.n, 'idle', '잠', 0, 1, G && G.V.fit); X.save(); X.translate(a.x, ly); X.rotate(Math.PI / 2); X.drawImage(s, -24, -40); X.restore(); const c = room === 'bed' ? ['#ffb8c4', '#ffd4dc'] : ['#8a6ac0', '#a88ad8'], w = room === 'bed' ? 34 : 30, b = Math.sin(t / 900) > 0 ? 1 : 0; P.box(a.x - 32, ly - 10 - b, w, 24 + b, c[0]); P.r(a.x - 32, ly - 10 - b, w, 4, c[1]); for (let k = 0; k < 3; k++) P.r(a.x - 26 + k * 10, ly - 1 + k % 2 * 5, 3, 3, c[1]); if (!a.face) { const q = (t / 40) % 30; P.r(a.x + 34, ly - 18 - q, 4, 1, '#fff'); P.p(a.x + 36, ly - 17 - q, '#fff'); P.p(a.x + 35, ly - 16 - q, '#fff'); P.r(a.x + 34, ly - 15 - q, 4, 1, '#fff'); } else ART.emote(P, a.x + 26, ly - 14, a.face, t); return; }
     P.x.globalAlpha = .2; P.disc(a.x, y - 1, 13, ART.INK, 3); P.x.globalAlpha = 1;
     if (pose === 'carry') { X.drawImage(ART.sprite('윤호', 'idle', '잠', 0, 1, G && G.V.fit), a.x - 14, y - 78); X.drawImage(ART.sprite(a.n, 'walk', a.face, Math.floor(t / 300), blink, 0), a.x - 24, y - 68); return; }
@@ -51,12 +52,25 @@ $('#skip').onclick = () => setSkip(!skip);
 function mark(k) { const was = seen[k]; if (!was) { seen[k] = 1; put('seen', seen); if (skip) setSkip(false); } }
 
 /* ── 말하기 ── */
-let porT = 0;
-function portrait(n) { const s = YU_SPR[n], p = $('#por'); clearInterval(porT); if (!s) { p.className = ''; return; } p.src = s.o; p.className = 'on'; if (s.c) porT = setInterval(() => { p.src = s.c; setTimeout(() => { p.src = s.o; }, 130); }, 3600); }
+let porT = 0, porWho = '';
+const PC = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter(c => !'.,"\\<'.includes(c)).join('');
+// 도트 데이터를 그림으로: 빈 옆줄은 잘라 낸다. 표정마다 눈 뜬 것(o)과 감은 것(c)
+function shot(s, face) {
+  s.im = s.im || {}; if (s.im[face]) return s.im[face];
+  const x0 = Math.min(...s.px.map(r => r.search(/[^.]/)).filter(v => v >= 0)), x1 = Math.max(...s.px.map(r => r.search(/\.*$/)));
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = x1 - x0; c.height = s.h;
+  const dots = (y, i, t) => { for (let k = 0; k < t.length; k++) if (t[k] !== '.') { x.fillStyle = '#' + s.pal[PC.indexOf(t[k])]; x.fillRect(i + k - x0, y, 1, 1); } };
+  const runs = z => { for (const r of z ? z.split(' ') : []) { const [y, i, t] = r.split(','); dots(+y, +i, t); } };
+  const f = s.f[face]; s.px.forEach((r, y) => dots(y, 0, r)); runs(f[0]); const o = c.toDataURL(); runs(f[1]); return s.im[face] = { o, c: c.toDataURL() };
+}
+function portrait(n, face) {
+  const s = YU_SPR[n], p = $('#por'); clearInterval(porT); porWho = s ? n : ''; if (!s) { p.className = ''; return; }
+  const i = shot(s, s.f[face] ? face : '기본'); p.src = i.o; p.className = 'on'; porT = setInterval(() => { p.src = i.c; setTimeout(() => { if (p.src === i.c) p.src = i.o; }, 130); }, 3600);
+}
 const fill = t => t.replace('{avg}', C.avg(G.V));
 async function line(x) {
   const t = fill(x.t), my = tok; mark(x.key);
-  if (x.k === 'say') { const a = act.find(q => q.n === x.who); act.forEach(q => q.face = q === a ? x.face : ''); portrait(x.who); } else if (x.k !== 'think') portrait('');
+  if (x.k === 'say') { const a = act.find(q => q.n === x.who); act.forEach(q => q.face = q === a ? x.face : ''); portrait(x.who, x.face); } else if (x.k !== 'think') portrait('');
   G.log.push([x.k === 'say' ? x.who : x.k === 'think' ? '성화' : '', t]); if (G.log.length > 160) G.log.shift();
   pan.className = x.k; pan.innerHTML = `${x.k === 'say' ? `<b class="who w-${x.who}">${x.who}</b>` : ''}<p></p><i class="nx"></i>`; const p = $('p', pan);
   if (skip || FAST) p.textContent = t; else await new Promise(r => { let i = 0; p.innerHTML = `<span></span><span class="gh">${esc(t)}</span>`; const [a, b] = p.children, h = setInterval(() => { i++; a.textContent = t.slice(0, i); b.textContent = t.slice(i); if (i >= t.length) typing(); }, 24); typing = () => { clearInterval(h); typing = null; p.textContent = t; r(); }; });
