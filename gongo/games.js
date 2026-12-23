@@ -39,11 +39,13 @@ window.RS_GAMES = {
           if (now > T) end('성화가 기지개를 켠다. 여기까지!');
         }
         g.drawImage(room, 0, 0, 150, 170); P.a(0, 0, 150, 170, '#1a1024', .18);
-        const nap = st !== 'awake', b = st === 'sleep' ? Math.sin(now / 520) * 1.2 : 0, jx = st === 'stir' ? Math.sin(now / 35) * 1.2 : 0; put(g, '성화', { x: 75 + jx, y: nap ? 40 + b : 20, w: 95.5, eye: nap ? 'b' : 'n', face: nap ? '기본' : '삐짐', rot: nap ? .1 : 0 });
-        P.r(0, 116, 150, 54, INK); P.r(0, 118, 150, 52, '#b9784e'); P.r(0, 118, 150, 3, '#e8ae78'); for (let y = 130; y < 170; y += 11) P.r(0, y, 150, 1, '#8e5538');
-        if (st === 'sleep') for (let i = 0; i < 3; i++) { const z = (now / 900 + i / 3) % 1, q = 4 + i, X = 112 + i * 7, y = 62 - z * 26; for (const [dx, dy, w, h] of [[0, 0, q, 1.5], [0, q, q, 1.5], [q - 1.5, 0, 1.5, 2], [q / 2 - 1, q / 2, 2, 1.5], [0, q - 1, 1.5, 2]]) { g.globalAlpha = 1 - z; g.fillStyle = '#ffffff'; g.fillRect(X + dx, y + dy, w, h); } g.globalAlpha = 1; } else if (st === 'stir') { P.r(119, 30, 8, 24, INK); P.r(121, 32, 4, 12, '#ffc800'); P.r(121, 47, 4, 5, '#ffc800'); } else { P.r(112, 26, 5, 5, '#d9302b'); P.r(120, 26, 5, 5, '#d9302b'); P.r(112, 34, 5, 5, '#d9302b'); P.r(120, 34, 5, 5, '#d9302b'); }
-        P.r(52, 126, 46, 34, INK); P.r(54, 128, 42, 30, '#ffc800'); P.r(54, 134, 42, 9, '#d9622b'); for (let i = 0; i < 10 - n; i++) P.disc(60 + (i % 5) * 7, 125 - (i / 5 | 0) * 4, 3, i % 2 ? '#e8a23a' : '#f4c25a');
-        if (eat) { const h = Math.sin(now / 90) * 4; P.r(98, 138 + h, 30, 10, INK); P.r(100, 140 + h, 28, 6, '#f2cdb0'); for (let i = 0; i < 4; i++) P.r(92 + i * 5, 122 - (now / 20 + i * 9) % 14, 2, 2, '#e8a23a'); }
+        const nap = st !== 'awake', jx = st === 'stir' ? Math.sin(now / 35) * 1.2 : 0;
+        // 부실 소파와 성화
+        P.r(0, 118, 150, 52, INK); P.r(0, 119, 150, 51, '#a86a4c'); for (let y = 128; y < 170; y += 10) P.r(0, y, 150, 1, '#84503a'); P.r(22, 66, 106, 60, INK); P.r(24, 68, 102, 56, '#8a3440'); P.r(26, 70, 98, 4, '#b8505a'); P.r(74, 72, 2, 34, '#6a2430'); P.r(24, 104, 102, 14, '#a8424e'); P.r(24, 104, 102, 2, '#cc6670'); P.r(16, 88, 14, 38, INK); P.r(18, 90, 10, 34, '#9a3a46'); P.r(120, 88, 14, 38, INK); P.r(122, 90, 10, 34, '#9a3a46'); P.a(50, 126, 50, 5, '#000000', .3);
+        put(g, '성화', { x: 75 + jx, y: 128, pose: 'sit', f: nap ? st === 'sleep' && now % 2200 < 1100 ? 2 : 1 : 0, eye: nap ? 'b' : 'n', face: nap ? '기본' : '삐짐' });
+        if (st === 'sleep') for (let i = 0; i < 3; i++) { const z = (now / 900 + i / 3) % 1, q = 4 + i, X = 106 + i * 7, y = 48 - z * 26; g.globalAlpha = 1 - z; g.fillStyle = '#ffffff'; for (const [dx, dy, w, h] of [[0, 0, q, 1.5], [0, q, q, 1.5], [q - 1.5, 0, 1.5, 2], [q / 2 - 1, q / 2, 2, 1.5], [0, q - 1, 1.5, 2]]) g.fillRect(X + dx, y + dy, w, h); g.globalAlpha = 1; } else if (st === 'stir') { P.r(109, 28, 8, 24, INK); P.r(111, 30, 4, 12, '#ffc800'); P.r(111, 45, 4, 5, '#ffc800'); } else for (const [a, b] of [[104, 32], [112, 32], [104, 40], [112, 40]]) P.r(a, b, 5, 5, '#d9302b');
+        P.r(8, 128, 34, 30, INK); P.r(10, 130, 30, 26, '#ffc800'); P.r(10, 136, 30, 8, '#d9622b'); for (let i = 0; i < 10 - n; i++) P.disc(13 + (i % 5) * 6, 128 - (i / 5 | 0) * 4, 3, i % 2 ? '#e8a23a' : '#f4c25a');
+        if (eat) { const h = Math.sin(now / 90) * 4; P.r(0, 116 + h, 24, 9, INK); P.r(0, 118 + h, 22, 5, '#f2cdb0'); for (let i = 0; i < 4; i++) P.r(28 + i * 5, 122 - (now / 20 + i * 9) % 14, 2, 2, '#e8a23a'); }
         P.r(8, 160, 134, 6, INK); P.r(9, 161, 132 * (n + k) / 10, 4, '#2f7d5b'); if (now - shock < 260) P.a(0, 0, 150, 170, '#d9302b', .45);
         if (!done || now - last < 900) requestAnimationFrame(fr);
       })(performance.now());
@@ -52,7 +54,7 @@ window.RS_GAMES = {
   sing({ game, cover, $, brush, put, alive, set }) {
     return new Promise(res => {
       const N = 14, cv = game('18번 애창곡', '음표가 노란 선에 닿는 순간 누르세요. 축축 늘어지는 발라드라 박자가 조금씩 느려집니다.'), P = brush(cv.getContext('2d')), s = $('.gs', cover); $('[data-m=hit]', cover).textContent = '열창';
-      const L = []; let at = 1600; for (let i = 0; i < N; i++) { L.push({ t: at, y: 46 + (i * 37 % 5) * 8, s: 0 }); at += i % 4 === 3 ? 1250 : i % 3 ? 640 + i * 14 : 820 + i * 14; }
+      const L = []; let at = 1600; for (let i = 0; i < N; i++) { L.push({ t: at, y: 40 + (i * 37 % 5) * 8, s: 0 }); at += i % 4 === 3 ? 1250 : i % 3 ? 640 + i * 14 : 820 + i * 14; }
       const t0 = performance.now(); let pt = 0, pop = ['', -9999], done = false; const LY = ['그대 떠난', '빈자리에', '나 홀로', '비를 맞네', '우우우', '돌아와 줘', '내 앞머리'];
       const hud = () => { s.textContent = `점수 ${Math.round(pt / N * 100)}`; }; hud();
       const end = () => { if (done) return; done = true; cover.onclick = null; removeEventListener('keydown', key); const r = Math.round(pt / N * 100); set('sing', r); s.textContent = `${r}점!`; setTimeout(() => { if (alive()) cover.className = ''; res(); }, 1300); };
@@ -62,14 +64,13 @@ window.RS_GAMES = {
       const x = cv.getContext('2d'), room = back('karaoke', 60, brush);
       (function fr(now) {
         if (!alive()) return removeEventListener('keydown', key); const t = now - t0; for (const n of L) if (!n.s && t > n.t + 240) { n.s = -1; pop = ['놓쳤다', t]; } if (t > L[N - 1].t + 700) end();
-        x.imageSmoothingEnabled = false; x.drawImage(room, 0, 0, 150, 170); P.a(0, 0, 150, 170, '#140a28', .3); for (let i = 0; i < 6; i++) P.glow(15 + i * 24, 4, 12, ['#d9622b', '#ffc800', '#2b5fc4'][(i + (t / 400 | 0)) % 3], .35); P.r(6, 12, 138, 78, INK); P.r(8, 14, 134, 74, '#1c3a6a'); for (let i = 0; i < 5; i++) P.r(8, 46 + i * 8, 134, 1, '#4a6aa0');
-        x.fillStyle = '#fff'; x.font = '700 11px Pretendard,sans-serif'; x.textAlign = 'center'; x.fillText(LY[Math.min(6, L.filter(n => n.s).length >> 1)], 75, 30); P.r(33, 36, 3, 50, '#ffc800');
-        const j = Math.abs(Math.sin(t / 380)) * 2, bad = pop[0] === '삑사리' || pop[0] === '놓쳤다', now1 = t - pop[1] < 500;
-        put(x, '윤호', { x: 111, y: 84 - Math.abs(Math.sin(t / 260)) * 2, w: 88, face: '웃음', eye: 'n', rot: Math.sin(t / 420) * .04 }); put(x, '원빈', { x: 41, y: 88 - j, w: 88, eye: now1 && !bad ? 'b' : 'n', face: now1 && bad ? '놀람' : '기본', rot: Math.sin(t / 700) * .03 });
-        P.r(47, 143 - j, 7, 27, INK); P.r(48, 143 - j, 5, 27, '#8a90a0'); P.disc(50, 140 - j, 6, INK); P.disc(50, 140 - j, 5, '#c8ccd8'); P.r(47, 137 - j, 3, 2, '#ffffff');
-        { const k = (t / 200 | 0) % 2 * 3, X = 138, Y = 146 + k; P.disc(X, Y, 11, INK); P.disc(X, Y, 10, '#ffc800'); P.disc(X, Y, 7, '#fff2b8'); for (const [a, b] of [[-9, 0], [9, 0], [0, -9], [0, 9]]) P.disc(X + a, Y + b, 2, '#d9622b'); }
+        x.imageSmoothingEnabled = false; x.drawImage(room, 0, 0, 150, 170); P.a(0, 0, 150, 170, '#140a28', .3); for (let i = 0; i < 6; i++) P.glow(15 + i * 24, 4, 12, ['#d9622b', '#ffc800', '#2b5fc4'][(i + (t / 400 | 0)) % 3], .35); P.r(6, 8, 138, 72, INK); P.r(8, 10, 134, 68, '#1c3a6a'); for (let i = 0; i < 5; i++) P.r(8, 38 + i * 8, 134, 1, '#4a6aa0');
+        x.fillStyle = '#fff'; x.font = '700 11px Pretendard,sans-serif'; x.textAlign = 'center'; x.fillText(LY[Math.min(6, L.filter(n => n.s).length >> 1)], 75, 25); P.r(33, 29, 3, 47, '#ffc800');
+        const bad = pop[0] === '삑사리' || pop[0] === '놓쳤다', now1 = t - pop[1] < 500, bt = t / 330 | 0;
+        P.r(0, 154, 150, 16, INK); P.r(0, 156, 150, 14, '#4a2f6a'); P.r(0, 156, 150, 2, '#d08ae0'); P.a(20, 160, 40, 5, '#000000', .35); P.a(88, 160, 40, 5, '#000000', .35);
+        put(x, '윤호', { x: 108, y: 163, pose: 'tamb', f: bt & 1, face: '웃음' }); put(x, '원빈', { x: 40, y: 163, pose: 'sing', f: bt >> 1 & 1, face: now1 && bad ? '놀람' : '노래', eye: now1 && !bad ? 'b' : 'n' });
         for (const n of L) { const X = 34 + (n.t - t) * .055; if (n.s || X > 142 || X < 6) continue; P.disc(X, n.y, 4, INK); P.disc(X, n.y, 3, '#ff8a5a'); P.r(X + 3, n.y - 13, 2, 13, '#ff8a5a'); P.r(X + 4, n.y - 13, 5, 2, '#ff8a5a'); }
-        if (t - pop[1] < 420) { x.fillStyle = bad ? '#ff9a9a' : '#ffe07a'; x.font = '900 14px Pretendard,sans-serif'; x.fillText(pop[0], 104, 80 - (t - pop[1]) / 60); }
+        if (t - pop[1] < 420) { x.fillStyle = bad ? '#ff9a9a' : '#ffe07a'; x.font = '900 14px Pretendard,sans-serif'; x.fillText(pop[0], 104, 72 - (t - pop[1]) / 60); }
         if (!done || t - pop[1] < 600) requestAnimationFrame(fr);
       })(performance.now());
     });
