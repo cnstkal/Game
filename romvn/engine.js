@@ -15,6 +15,8 @@ const FAST = /[?&]fast/.test(location.search);
 const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : SKIP.on ? Math.min(ms, 16) : ms));
 const store = { get: (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 const ID = window.RS_CFG.id, SAVE = ID + '.save.v1', ENDS = ID + '.ends.v1';
+const ROUTES = window.RS_CFG.routes; // 결말이 하나인 게임: 지나온 길을 모은다
+const routeGot = () => { const g = store.get(ID + '.routes.v1', {}); return ROUTES.filter(r => g[r[0]]).length; }, endBtn = () => ROUTES ? `지나온 길 ${routeGot()} / ${ROUTES.length}` : `엔딩 ${Object.keys(store.get(ENDS, {})).length} / ${ENDINGS.length}`;
 const SC = window.RS_SCENES, ENDINGS = window.RS_ENDINGS;
 
 const C = window.RS_CFG, COL = C.colors, STATS = C.stats, NAMES = C.names, BG = C.places, REASONS = window.RS_REASONS || [], GAMES = window.RS_GAMES || {}, FXS = window.RS_FX || {};
@@ -349,7 +351,7 @@ async function quick(x) {
 let scanned = false;
 function skipAsk(x, key) {
   if (!scanned) { scanned = true; SKIP.scan(ID, Object.keys(SC), id => scene(id).map(x => x.k === 'ask' ? { ask: x, opts: x.opts.map(o => ({ to: o.to, c: o.cond, fx: o.fx })), c: x.cond } : x.k !== 'cmd' ? null : x.c === 'end' ? { end: x.a, c: x.cond } : x.c === 'goto' ? { to: x.a, c: x.cond } : x.c === 'if' ? { to: x.a.split(' > ')[1].trim(), c: x.a.split(' > ')[0] } : null).filter(Boolean)); }
-  const i = SKIP.stop(x) ? -1 : SKIP.pick(key, x.opts.map(o => test(o.cond))); if (i < 0) { setSkip(false); return null; }
+  const i = SKIP.stop(x) || (ROUTES && x.opts.some(o => ROUTES.some(r => (' ' + (o.fx || '') + ' ').includes(' ' + r[0] + ' ')))) ? -1 : SKIP.pick(key, x.opts.map(o => test(o.cond))); if (i < 0) { setSkip(false); return null; }
   if (!asking) G.log.push(['pick', '', '▶ ' + x.opts[i].t]); return x.opts[i];
 }
 let tok = 0;
@@ -371,7 +373,7 @@ async function play(id, pos = 0) {
     else if (x.k === 'nar') await show('nar', '', x.t);
     else if (x.k === 'big') await bigText(x.t);
     else if (x.k === 'ask') {
-      let o = skipOn && skipAsk(x, key); if (!o) { asking = [x, key]; o = await ask(x); if (my !== tok) return; asking = null; } SKIP.note(key, x.opts.indexOf(o)); apply(o.fx);
+      let o = skipOn && skipAsk(x, key); if (!o) { asking = [x, key]; o = await ask(x); if (my !== tok) return; asking = null; } SKIP.note(key, x.opts.indexOf(o)); apply(o.fx); if (ROUTES) { const g = store.get(ID + '.routes.v1', {}); for (const r of ROUTES) if (G.V[r[0]]) g[r[0]] = 1; store.set(ID + '.routes.v1', g); }
       if (o.to !== '.') return play(o.to);
     } else if (x.k === 'cmd') {
       const a = x.a;
@@ -399,8 +401,8 @@ async function play(id, pos = 0) {
 async function ending(k) { $('#toasts').innerHTML = '';
   const E = ENDINGS.find(e => e.k === k); const got = store.get(ENDS, {}); got[k] = Date.now(); store.set(ENDS, got); localStorage.removeItem(SAVE);
   box.className = '';
-  cover.innerHTML = `<div class="end" style="--c:${E.col}"><small>${E.secret ? 'SECRET ENDING' : 'ENDING ' + E.k}</small><b>${esc(E.t)}</b><p>${esc(E.line)}</p>
-  <div class="eb"><button data-e="title">처음으로</button><button data-e="list">엔딩 목록</button></div></div>`;
+  cover.innerHTML = `<div class="end" style="--c:${E.col}"><small>${ROUTES ? '끝' : E.secret ? 'SECRET ENDING' : 'ENDING ' + E.k}</small><b>${esc(E.t)}</b><p>${esc(E.line)}${ROUTES ? `<br>이번에 지나온 길 ${ROUTES.filter(r => G.V[r[0]]).length} / ${ROUTES.length}` : ''}</p>
+  <div class="eb"><button data-e="title">처음으로</button><button data-e="list">${ROUTES ? '지나온 길' : '엔딩 목록'}</button></div></div>`;
   cover.className = 'on endv';
   cover.onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; cover.onclick = null; if (b.dataset.e === 'list') endList(true); else title(); };
 }
@@ -417,7 +419,8 @@ function statPanel() {
 function logPanel() { panel('기록', G.log.map(([k, w, t]) => `<p class="lg ${k}">${w ? `<b style="color:${colOf(w)}">${esc(w)}</b> ` : ''}${esc(t)}</p>`).join('') || '<p class="note">아직 아무것도 없다.</p>'); }
 function endList(fromEnd) {
   const got = store.get(ENDS, {});
-  panel(`엔딩 ${Object.keys(got).length} / ${ENDINGS.length}`, ENDINGS.map(e => `<div class="en${got[e.k] ? ' got' : ''}" style="--c:${e.col}"><b>${got[e.k] ? esc(e.t) : (e.secret ? '???' : '잠긴 엔딩')}</b><small>${got[e.k] ? esc(e.line) : esc(e.hint)}</small></div>`).join(''));
+  if (ROUTES) { const g = store.get(ID + '.routes.v1', {}); panel(endBtn(), ROUTES.map(r => `<div class="en${g[r[0]] ? ' got' : ''}" style="--c:#e8a23a"><b>${g[r[0]] ? esc(r[1]) : '아직 안 가 본 길'}</b><small>${esc(r[2])}</small></div>`).join('')); }
+  else panel(`엔딩 ${Object.keys(got).length} / ${ENDINGS.length}`, ENDINGS.map(e => `<div class="en${got[e.k] ? ' got' : ''}" style="--c:${e.col}"><b>${got[e.k] ? esc(e.t) : (e.secret ? '???' : '잠긴 엔딩')}</b><small>${got[e.k] ? esc(e.line) : esc(e.hint)}</small></div>`).join(''));
   if (fromEnd) panelEl.addEventListener('click', function f() { if (!panelEl.classList.contains('on')) { panelEl.removeEventListener('click', f); title(); } });
 }
 
@@ -434,10 +437,10 @@ addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { if 
 function save() { store.set(SAVE, { scene: G.scene, V: G.V, bg: G.bg, place: G.place, chap: G.chap, log: G.log.slice(-40) }); }
 function title() { asking = null; setSkip(false);
   tok++; tapRes = null; setSkip(false); sheet.className = ''; panelEl.className = ''; box.className = '';
-  const sv = store.get(SAVE, null), got = store.get(ENDS, {});
+  let sv = store.get(SAVE, null); if (sv && !SC[sv.scene]) sv = null;
   G = fresh(); chat(''); setPor(''); setBg(C.titleBg); $('#chap').textContent = ''; $('#place').textContent = '';
   cover.innerHTML = `<div class="title"><div class="ta"></div>${C.title}
-    <div class="tb">${sv ? '<button data-t="cont">이어하기</button>' : ''}<button data-t="new">처음부터</button><button data-t="ends">엔딩 ${Object.keys(got).length} / ${ENDINGS.length}</button><a href="../">게임 목록</a></div>
+    <div class="tb">${sv ? '<button data-t="cont">이어하기</button>' : ''}<button data-t="new">처음부터</button><button data-t="ends">${endBtn()}</button><a href="../">게임 목록</a></div>
   </div>`;
   cover.className = 'on titlev'; C.titleArt($('.ta', cover), crop, SPR);
   cover.onclick = e => {

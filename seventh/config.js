@@ -1,6 +1,6 @@
 const lv = (a, w) => v => w[a.findIndex(n => v < n) < 0 ? w.length - 1 : a.findIndex(n => v < n)];
 window.RS_CFG = {
-  id: 'seventh', mainPov: '성화', start: { pov: '성화', hb: 0, tr: 0, no: 0, mg: 0, mc: 0, act: 0 },
+  id: 'seventh', mainPov: '성화', start: { pov: '성화', hb: 0, tr: 0, no: 0, mg: 0, mc: 0, act: 0, un: 0, climb: 0 },
   colors: { 성화: '#2f6b57', 윤호: '#2f6fb0', 새엄마: '#b23a5e', 아빠: '#6a5a40', 민기: '#c2502a', 두식: '#6a7a10', 하나: '#c46a98', 주인: '#a0622a', 어머니: '#8a5a86', 선생님: '#4a6a8a' },
   stats: [
     ['hb', '성화의 형 노릇', '#2f8a6a', 36, lv([6, 14, 24], ['초보 형', '반찬 배달부', '부모 겸 형', '세상에서 가장 멋진 형'])],
@@ -14,6 +14,12 @@ window.RS_CFG = {
   columns: { y: { name: '정윤호에 대하여', toast: '윤호에 대해 알게 됐다', col: '#2f6fb0' }, m: { name: '아줌마들의 행방', toast: '행방의 실마리', col: '#b23a5e', count: 'mc' }, d: { name: '두식이라는 사람', toast: '두식에 대해 알게 됐다', col: '#6a7a10' }, n: { name: '형의 메모', toast: '가계부에 적었다', col: '#2f6b57' } },
   pickFrom: 'y', pickFx: '', pickLine: r => r + '.',
   places: { table: '성화네 집', room: '성화의 방', hill: '달동네 비탈', roof: '옥탑 마당', roofn: '옥탑 마당', okt: '옥탑방', school: '교실', street: '골목', home: '새 집', grill: '고깃집', sauna: '찜질방', yard: '마당 있는 집', cover: '' },
+  // 결말은 하나. 고른 길에 따라 이야기와 마지막 풍경이 달라진다
+  routes: [
+    ['d1', '학부모 참관수업', '교실 뒤에 스무 살짜리가 섰다'], ['d2', '첫 콩나물무침', '뚜껑은 처음부터 열거나 끝까지 닫거나'], ['d3', '양머리와 계란', '이마는 멀쩡했다'], ['d4', '가방 네 개', '안 무거운데 무거운 것'], ['d5', '여행계 육만 원', '아빠의 서랍'],
+    ['rt_alone', '두고 간 것', '조용한 집과 운동화 한 켤레'], ['rt_tail', '구찌와 GUCCY', '골목에서 벗겨진 것'], ['rt_ask', '윤호 몫 봉투', '마감 시간의 고깃집'], ['rt_talk', '귤 네 개', '사 년 만에 처음 듣는 이야기'], ['rt_lock', '서랍 열쇠', '불 켜진 빈 옥탑'],
+    ['rt_min', '원목 테이블', '구워 줘요'], ['rt_mom', '이백칠십', '못 준 신발 상자'], ['rt_hana', '하나의 첫마디', '천재'], ['rt_solo', '네 정거장', '석 달짜리 원룸'], ['rt_trip', '여행 간 여자들', '사라진 여섯 사람 (행방의 실마리가 네 개 이상 필요하다)'],
+  ],
   titleBg: 'cover',
   title: '<div class="ti"><h1><i>일곱번째</i><br>새엄마</h1><p class="tag">일주일짜리일 줄 알았던 새엄마가 눌러붙었다. 옥탑방에는 그 여자의 아들이 한 달째 혼자 살고 있었다.</p>',
   titleArt() {},
