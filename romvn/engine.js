@@ -338,7 +338,7 @@ new MutationObserver(() => { const t = $('#toasts'), r = $$('.rtoast', t), f = $
 
 /* ── 실행 ── */
 // 스킵하면 미니게임은 잘한 것으로 친다
-const AUTO = { photo: () => ({ shots: 5, best: 1 }), claw: () => ({ got: 1 }), dish: () => ({ dish: 0 }), run: () => ({}), dodge: a => ({ ['dodge' + a]: 10 }) };
+const AUTO = { photo: () => ({ shots: 5, best: 1 }), claw: () => ({ got: 1 }), dish: () => ({ dish: 0 }), run: () => ({}), dodge: a => ({ ['dodge' + a]: 10 }), ...window.RS_AUTO };
 const PASS = x => ['say', 'think', 'nar', 'big', 'chap', 'cin', 'cout'].includes(x.k) || x.k === 'cmd' && (FXS[x.c] || ['card', 'wait', 'manga', 'polaroid', 'polaroid2', 'shake', 'flash'].includes(x.c));
 // 스킵 중 한 줄: 글자만 스치듯 보여 주고 기록에 남긴다
 async function quick(x) {
