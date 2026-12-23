@@ -16,73 +16,22 @@ function brush(x) {
 }
 
 /* ══════════ 꼬마 캐릭터 ══════════ */
-const FIT = { 0: { top: '#ecd6b0', d: '#d6ba8c', leg: '#4a5f8f', shoe: '#ffffff' }, 1: { top: '#4a4658', d: '#38344a', leg: '#8a8494', shoe: '#2c2838' }, 2: { top: '#ff9a5a', d: '#e87a3c', leg: '#6a7a5a', shoe: '#ffe06a' }, 3: { top: '#a8d8ee', d: '#80bcd8', leg: '#a8d8ee', shoe: '#ffb8c8', pj: 1 } };
-const WHO = {
-  윤호: { hair: '#8a5a3c', hi: '#b8845a', dk: '#6e442c', eye: '#6a3f28', tall: 5, bang: [5, 6, 4, 7, 5, 7, 4, 6, 5], mole: 1, tuft: 1, brow: -1 },
-  성화: { hair: '#2e2a3a', hi: '#5a5674', dk: '#1f1c28', eye: '#3a3450', top: '#6f8fc0', d: '#5674a6', leg: '#3a3a4c', shoe: '#e8e4ec', tall: 2, bang: [7, 5, 4, 3, 3, 4, 6, 7, 8], brow: 1, inner: '#ffffff' },
-  홍중: { hair: '#f0cd90', hi: '#fff0c0', dk: '#c4975c', eye: '#7a4c44', top: '#8a6ac0', d: '#6e50a4', leg: '#33304a', shoe: '#ff8aa8', tall: -2, bang: [4, 6, 7, 5, 3, 5, 7, 6, 4], brow: 1, phone: 1 },
-  점장님: { hair: '#6a6a72', hi: '#9a9aa4', dk: '#4c4c54', eye: '#3a3030', top: '#5ab08a', d: '#40906c', leg: '#6a5a4a', shoe: '#4a3a34', tall: 2, bang: [3, 2, 2, 2, 2, 2, 2, 2, 3], stache: 1, specs: 1, inner: '#ffffff' },
-  선배: { hair: '#c89048', hi: '#e8bc78', dk: '#a87030', eye: '#5a4030', top: '#f07a8a', d: '#d05a6e', leg: '#3a3a4c', shoe: '#ffffff', tall: 3, bang: [6, 5, 4, 5, 6, 5, 4, 5, 6], brow: 1 },
-  후배: { hair: '#4a3a5a', hi: '#74608c', dk: '#382a46', eye: '#3a3040', top: '#8ac070', d: '#6ca054', leg: '#4a4a5c', shoe: '#ffffff', tall: 1, bang: [5, 5, 5, 5, 5, 5, 5, 5, 5], brow: -1 },
-};
-const CW = 48, CH = 72, memo = {};
-// 한 장을 만든다: 이름, 자세, 표정, 프레임, 눈 감음, 옷
+// 몸은 body.js의 도트 데이터. 배경 한 칸이 도트 두 칸이라 절반 크기로 찍는다
+const PC = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter(c => !'.,"\\<'.includes(c)).join(''), memo = {};
+// 옷장: 1 미니멀, 2 스트릿 (0은 원래 색, 3은 잠옷 그림)
+const FIT = { 1: ['6a667e', '545068', '403c52', 'a8a2b2', '8e889a', '746e82'], 2: ['ff9f62', 'e8824a', 'c4683a', '8a9a70', '728258', '5c6a48'] };
+const PJ = { idle: 'pj', pj: 'pj', apron: 'pjapron', sit: 'pjsit', walk1: 'pjwalk1', walk2: 'pjwalk2' };
 function sprite(n, pose, face, f, shut, fit) {
-  const key = [n, pose, face, f, shut, fit].join(); if (memo[key]) return memo[key];
-  const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d'), P = brush(x), o = { ...WHO[n], ...(n === '윤호' ? FIT[pose === 'pj' ? 3 : fit || 0] : {}) };
-  const SK = '#ffe2cc', SD = '#f6c4a8', base = CH - 4, sit = pose === 'sit' || pose === 'floor' || pose === 'read', back = pose === 'back', up = pose === 'dance';
-  const L = sit ? 5 : 9 + (o.tall > 2 ? 2 : 0) + (o.tall < 0 ? -2 : 0), bh = 13 + (o.tall > 0 ? 1 : 0), by = base - L - bh, cx = 24, bob = !sit && f % 2 ? 1 : 0, hy = by - 11 + bob;
-  // 다리
-  if (sit) { P.r(cx - 7, base - 6, 6, 5, o.leg); P.r(cx + 1, base - 6, 6, 5, o.leg); P.r(cx - 8, base - 3, 6, 4, o.shoe); P.r(cx + 2, base - 3, 6, 4, o.shoe); }
-  else { const w = pose === 'walk' ? (f % 2 ? 2 : -2) : up ? (f % 2 ? 3 : -3) : 0; for (const s of [-1, 1]) { const lx = cx + (s < 0 ? -6 : 1), ly = w * s > 0 ? 2 : 0; P.r(lx, base - L - 1, 5, L - ly, o.leg); P.r(lx - (s < 0 ? 1 : 0), base - 3 - ly, 6, 3, o.shoe); } }
-  // 몸
-  const ty = by + bob; P.r(cx - 7, ty, 14, bh, o.top); P.r(cx - 8, ty + 3, 16, bh - 5, o.top); P.r(cx - 7, ty + bh - 2, 14, 2, o.d);
-  if (o.inner && !back) { P.r(cx - 2, ty, 4, bh, o.inner); P.r(cx - 3, ty, 1, bh, o.d); P.r(cx + 2, ty, 1, bh, o.d); }
-  if (o.pj) for (let i = 0; i < 6; i++) P.r(cx - 6 + (i * 5) % 12, ty + 2 + i * 2, 2, 1, '#ffffff');
-  if (n === '홍중' && !back) { P.r(cx - 4, ty + 7, 8, 4, o.d); P.p(cx - 2, ty + 1, '#fff'); P.p(cx + 2, ty + 1, '#fff'); P.r(cx - 2, ty + 2, 1, 3, '#fff'); P.r(cx + 2, ty + 2, 1, 3, '#fff'); }
-  if (pose === 'vest') { P.r(cx - 7, ty + 1, 5, bh - 1, '#5ab08a'); P.r(cx + 2, ty + 1, 5, bh - 1, '#5ab08a'); P.r(cx + 3, ty + 4, 3, 2, '#fff'); }
-  if (pose === 'apron') { P.r(cx - 5, ty + 4, 10, bh + 3, '#ffffff'); P.r(cx - 4, ty + 1, 1, 3, '#fff'); P.r(cx + 3, ty + 1, 1, 3, '#fff'); P.r(cx - 3, ty + 9, 6, 4, '#ffd8de'); P.r(cx - 1, ty + 10, 2, 1, '#ff8aa0'); }
-  if (pose === 'bag') { P.r(cx - 6, ty, 2, bh - 3, '#ff8a6a'); P.r(cx + 4, ty, 2, bh - 3, '#ff8a6a'); }
-  // 팔
-  const arm = (s, y, h, hand = 1) => { const ax = s < 0 ? cx - 11 : cx + 7; P.r(ax, y, 4, h, o.top); P.r(s < 0 ? ax : ax + 3, y + 1, 1, h - 1, o.d); if (hand) P.r(ax, y + h, 4, 3, SK); };
-  if (up) { for (const s of [-1, 1]) { const hi = (s > 0) === !!(f % 2); if (hi) { P.r(s < 0 ? cx - 12 : cx + 8, ty - 8, 4, 12, o.top); P.r(s < 0 ? cx - 12 : cx + 8, ty - 11, 4, 3, SK); } else { P.r(s < 0 ? cx - 15 : cx + 7, ty + 3, 8, 4, o.top); P.r(s < 0 ? cx - 18 : cx + 15, ty + 3, 3, 4, SK); } } }
-  else { const sw = pose === 'walk' ? (f % 2 ? 1 : -1) : 0; arm(-1, ty + 1 + sw, 8); if (!['mop', 'phone', 'read'].includes(pose)) arm(1, ty + 1 - sw, 8); }
-  if (n === '윤호' && !up) { P.p(cx - 10, ty + 10, '#ff9a8a'); P.p(cx + 9, ty + 10, '#ff9a8a'); }
-  if (pose === 'mop') { arm(1, ty + 1, 6); P.r(cx + 13, ty - 6, 2, base - ty + 2, '#c89058'); P.r(cx + 10, base - 3, 8, 4, '#d8e4f0'); }
-  if (pose === 'phone') { arm(1, ty + 1, 4, 0); P.r(cx + 8, ty + 3, 3, 3, SK); P.r(cx + 9, ty - 1, 4, 6, '#3a3448'); P.r(cx + 10, ty, 2, 4, '#8ae0ff'); }
-  if (pose === 'read') { arm(1, ty + 1, 5, 0); P.r(cx - 7, ty + 5, 14, 7, '#ff8a9a'); P.r(cx - 6, ty + 4, 6, 6, '#fffbe8'); P.r(cx + 1, ty + 4, 6, 6, '#fffbe8'); }
-  // 머리
-  P.disc(cx, hy, 13, o.hair, 11); P.r(cx - 12, hy + 2, 25, 6, o.hair); P.r(cx - 11, hy + 8, 3, 2, o.hair); P.r(cx + 9, hy + 8, 3, 2, o.hair);
-  if (!back) {
-    P.r(cx - 9, hy - 3, 19, 12, SK); P.r(cx - 8, hy + 9, 17, 1, SK); P.r(cx - 6, hy + 10, 13, 1, SD); P.r(cx - 11, hy + 3, 2, 4, SK); P.r(cx + 10, hy + 3, 2, 4, SK);
-    o.bang.forEach((h, i) => P.r(cx - 10 + i * 2 + (i > 4 ? 1 : 0), hy - 5, 3, h, o.hair)); P.r(cx - 11, hy - 4, 2, 7, o.hair); P.r(cx + 10, hy - 4, 2, 7, o.hair);
-  } else { P.r(cx - 11, hy, 23, 9, o.hair); P.r(cx - 6, hy + 9, 13, 1, SK); }
-  P.r(cx - 7, hy - 8, 7, 2, o.hi); P.r(cx - 9, hy - 6, 3, 1, o.hi); P.r(cx + 3, hy - 9, 3, 1, o.hi); P.r(cx + 7, hy - 6, 3, 3, o.dk);
-  if (o.tuft) { P.r(cx - 2, hy - 13, 3, 2, o.hair); P.r(cx + 1, hy - 14, 3, 1, o.hair); P.r(cx - 13, hy + 5, 2, 2, o.hair); P.r(cx + 13, hy + 3, 2, 2, o.hair); }
-  if (n === '홍중') { P.r(cx - 12, hy + 7, 3, 6, o.hair); P.r(cx + 10, hy + 7, 3, 6, o.hair); }
-  if (!back) {
-    const ey = hy + 2, smile = face === '웃음', wide = face === '놀람'; // 눈
-    for (const s of [-1, 1]) {
-      const ex = s < 0 ? cx - 6 : cx + 4;
-      if (smile) { P.r(ex, ey + 1, 1, 1, INK); P.r(ex + 1, ey, 2, 1, INK); P.r(ex + 3, ey + 1, 1, 1, INK); }
-      else if (shut || face === '잠') { P.r(ex, ey + 2, 4, 1, INK); P.p(s < 0 ? ex - 1 : ex + 4, ey + 1, INK); }
-      else { const h = wide ? 5 : 4; P.r(ex, ey - (wide ? 1 : 0), 3, h, o.eye); P.r(ex, ey - (wide ? 1 : 0), 3, 1, INK); P.p(ex, ey, '#ffffff'); P.p(ex + 2, ey + 2, '#ffffff'); if (o.brow > 0) P.p(s < 0 ? ex - 1 : ex + 3, ey - 1, INK); else P.p(s < 0 ? ex - 1 : ex + 3, ey + 1, INK); }
-      if (face === '시무룩' || face === '눈물') { P.p(s < 0 ? ex : ex + 2, ey - 2, o.dk); P.r(s < 0 ? ex + 1 : ex, ey - 3, 2, 1, o.dk); }
-      if (face === '삐짐') { P.r(s < 0 ? ex : ex + 1, ey - 2, 2, 1, o.dk); P.p(s < 0 ? ex + 2 : ex, ey - 1, o.dk); }
-      P.r(s < 0 ? cx - 8 : cx + 7, ey + 4, 3, face === '부끄' ? 2 : 1, face === '부끄' ? '#ff8a8a' : '#ffb4a4');
-      if (face === '눈물') { P.r(ex + 1, ey + 4, 1, 3 + f % 2, '#6ac0f0'); }
-    }
-    if (o.mole) { P.p(cx - 5, ey + 4, '#6a3a28'); P.p(cx - 7, ey + 6, '#6a3a28'); }
-    if (o.specs) { x.strokeStyle = INK; x.lineWidth = 1; x.strokeRect(cx - 7.5, ey - 1.5, 6, 6); x.strokeRect(cx + 2.5, ey - 1.5, 6, 6); P.r(cx - 1, ey + 1, 3, 1, INK); }
-    const my = hy + 7; // 입
-    if (o.stache) P.r(cx - 4, my - 1, 9, 2, o.dk);
-    if (smile) { P.r(cx - 2, my - 1, 5, 1, INK); P.r(cx - 1, my, 3, 1, '#f07a7a'); } else if (wide) P.r(cx, my - 1, 2, 2, '#c85a5a'); else if (face === '시무룩' || face === '눈물') { P.r(cx - 1, my - 1, 3, 1, INK); P.p(cx - 2, my, INK); P.p(cx + 2, my, INK); } else if (face === '삐짐') { P.r(cx - 1, my - 1, 2, 2, '#e88a7a'); P.p(cx + 1, my, INK); } else if (!o.stache) { P.p(cx - 1, my - 1, INK); P.r(cx, my, 1, 1, INK); P.p(cx + 1, my - 1, INK); }
-  }
-  if (o.phone) { P.r(cx - 7, ty - 1, 14, 2, '#ff8aa8'); P.r(cx - 10, ty - 1, 4, 5, '#ff8aa8'); P.r(cx + 6, ty - 1, 4, 5, '#ff8aa8'); P.p(cx - 9, ty, '#fff'); P.p(cx + 7, ty, '#fff'); }
-  // 외곽선
-  const im = x.getImageData(0, 0, CW, CH), d = im.data, on = (a, b) => a >= 0 && b >= 0 && a < CW && b < CH && d[(b * CW + a) * 4 + 3] > 0, E = []; for (let b = 0; b < CH; b++) for (let a = 0; a < CW; a++) if (!on(a, b) && (on(a - 1, b) || on(a + 1, b) || on(a, b - 1) || on(a, b + 1))) E.push([a, b]); E.forEach(([a, b]) => P.p(a, b, INK));
-  return memo[key] = c;
+  const B = YU_BODY[n]; let k = pose === 'walk' ? 'walk' + (f % 2 + 1) : pose === 'floor' ? 'sit' : pose; if (n === '윤호' && (fit === 3 || pose === 'pj')) k = PJ[k] || k; if (k === 'dance' && f % 2 && B.s.dance2) k = 'dance2'; if (!B.s[k]) k = 'idle';
+  const bob = pose !== 'walk' && pose !== 'dance' && pose !== 'lie' && f % 2 ? 1 : 0, flip = k === 'dance' && f % 2 ? 1 : 0, key = [n, k, face, bob, flip, !!shut, fit].join(); if (memo[key]) return memo[key];
+  const s = B.s[k], pal = n === '윤호' && FIT[fit] ? [...FIT[fit], ...B.pal.slice(6)] : B.pal, one = () => { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; return c; }, a = one(), x = a.getContext('2d');
+  const dots = (y, i, t) => { for (let q = 0; q < t.length; q++) if (t[q] !== '.') { x.fillStyle = '#' + pal[PC.indexOf(t[q])]; x.fillRect(i + q, y, 1, 1); } }, runs = z => { for (const r of z ? z.split(' ') : []) { const [y, i, t] = r.split(','); dots(+y, +i, t); } };
+  s.px.forEach((r, y) => dots(y, 0, r)); if (s.f) runs(s.f[face] || s.f.기본); if (shut) runs(s.b);
+  let c = a; if (bob || flip) { c = one(); const z = c.getContext('2d'); if (flip) { z.scale(-1, 1); z.drawImage(a, -s.w, 0); } else { const cut = s.h - (s.h > 100 ? 26 : 12); z.drawImage(a, 0, cut, s.w, s.h - cut, 0, cut, s.w, s.h - cut); z.drawImage(a, 0, 0, s.w, cut - 1, 0, 1, s.w, cut - 1); } }
+  return memo[key] = { c, x: flip ? s.w - s.x : s.x, w: s.w, h: s.h };
 }
+// x는 몸 가운데, y는 발바닥. 왼쪽으로 걸을 때는 뒤집는다
+function put(X, x, y, n, pose, face, f, shut, fit, left) { const s = sprite(n, pose, face, f, shut, fit), q = v => Math.round(v * 2) / 2; X.save(); X.translate(q(x), q(y)); if (left) X.scale(-1, 1); X.imageSmoothingEnabled = false; X.drawImage(s.c, q(-s.x / 2), -s.h / 2, s.w / 2, s.h / 2); X.restore(); }
 function cat(P, x, y, t) { const w = Math.floor(t / 300) % 2; P.r(x - 9, y - 8, 15, 8, INK); P.r(x - 8, y - 8, 13, 7, '#ffb060'); P.r(x - 6, y - 8, 2, 3, '#e88a3a'); P.r(x - 2, y - 8, 2, 3, '#e88a3a'); P.r(x + 1, y - 15, 11, 9, INK); P.r(x + 2, y - 14, 9, 7, '#ffb060'); P.r(x + 1, y - 17, 3, 3, INK); P.r(x + 9, y - 17, 3, 3, INK); P.r(x + 2, y - 16, 1, 2, '#ffb060'); P.r(x + 10, y - 16, 1, 2, '#ffb060'); P.p(x + 4, y - 12, INK); P.p(x + 8, y - 12, INK); P.p(x + 6, y - 10, '#ff8a8a'); P.r(x - 12, y - 13 + w, 3, 6, INK); P.r(x - 11, y - 12 + w, 1, 6, '#ffb060'); P.r(x - 7, y - 1, 2, 2, INK); P.r(x + 1, y - 1, 2, 2, INK); }
 
 /* 표정 말풍선 */
@@ -122,5 +71,5 @@ const BG = {
   stage: [P => { P.grad(0, 120, ['#3a2450', '#6a3a70']); P.r(0, 0, W, 16, '#d8485a'); for (let i = 0; i < 9; i++) P.disc(9 + i * 18, 16, 9, i % 2 ? '#d8485a' : '#e8606e', 7); P.box(-2, 0, 16, 140, '#d8485a'); P.box(146, 0, 16, 140, '#d8485a'); for (const x of [2, 7, 150, 155]) P.r(x, 0, 2, 140, '#b03448'); P.grad(120, 170, ['#e8b078', '#c88850']); P.r(0, 120, W, 1, INK); for (let y = 126; y < 168; y += 8) P.r(0, y, W, 1, '#d09a62'); P.r(0, 169, W, 5, '#8a5038'); P.r(0, 174, W, 26, '#2a1c3a'); for (let i = 0; i < 9; i++) { P.disc(8 + i * 18, 190, 7, '#443058'); P.r(1 + i * 18, 194, 15, 8, '#443058'); } }, (P, t) => { for (const [x, c, k] of [[40, '#ffe08a', 0], [80, '#ff9ac0', 1], [120, '#8ae0ff', 2]]) { P.x.globalAlpha = .16; P.x.fillStyle = c; const s = Math.sin(t / 800 + k * 2) * 16; for (let y = 18; y < 160; y++) P.x.fillRect(x + s * (y / 160) - y * .1 | 0, y, 8 + y * .2, 1); P.x.globalAlpha = 1; } }],
 };
 
-window.YU_ART = { W, H, brush, sprite, emote, cat, BG, INK, CW, CH, WHO };
+window.YU_ART = { W, H, brush, put, emote, cat, BG, INK };
 })();

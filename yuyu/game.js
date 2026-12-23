@@ -8,7 +8,7 @@ const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
 const frags = get('frag', {}), ends = get('ends', {}), seen = get('seen', {}); window.YU_FR = () => Object.keys(frags).length;
 
 $('#app').innerHTML = `<header><b>유유키우기</b><span id="day"></span><button data-u="menu">메뉴</button><button id="x" aria-label="종료">×</button></header>
-<main id="view"><canvas id="cv" width="${ART.W}" height="${ART.H}"></canvas><img id="por" alt=""><div id="fly"></div><button id="hand" hidden><canvas width="22" height="22"></canvas><span>왼손등</span></button><button id="skip">건너뛰기</button><div id="pop"></div><div id="stat"></div><div id="white"></div></main>
+<main id="view"><canvas id="cv" width="${ART.W * 2}" height="${ART.H * 2}"></canvas><img id="por" alt=""><div id="fly"></div><button id="hand" hidden><canvas width="22" height="22"></canvas><span>왼손등</span></button><button id="skip">건너뛰기</button><div id="pop"></div><div id="stat"></div><div id="white"></div></main>
 <section id="pan"></section><div id="ov"></div>`;
 const cv = $('#cv'), X = cv.getContext('2d'), P = ART.brush(X), pan = $('#pan'), pop = $('#pop'), ov = $('#ov'), stat = $('#stat');
 
@@ -22,17 +22,17 @@ function aim() { const L = act.map(a => a.tx).filter(x => x > 0 && x < 160); if 
 addEventListener('resize', aim);
 function draw(t) {
   requestAnimationFrame(draw); if (!room) return;
-  X.setTransform(1, 0, 0, 1, 0, 0); if (t < shakeT) X.translate(Math.random() * 4 - 2 | 0, Math.random() * 4 - 2 | 0);
+  X.setTransform(2, 0, 0, 2, 0, 0); X.imageSmoothingEnabled = false; if (t < shakeT) X.translate(Math.random() * 4 - 2 | 0, Math.random() * 4 - 2 | 0);
   X.drawImage(bgc, 0, 0); (ART.BG[room][1] || (() => {}))(P, t);
   [...act].sort((a, b) => (b.pose === 'lie') - (a.pose === 'lie')).forEach((a, i) => {
     const mv = Math.abs(a.tx - a.x) > 1; if (mv) a.x += Math.sign(a.tx - a.x) * Math.min(1.1, Math.abs(a.tx - a.x)); else a.x = a.tx;
     if (a.n === '고양이') return ART.cat(P, a.x, FLOOR + 6, t);
-    const pose = mv ? 'walk' : a.pose, sit = pose === 'sit' || pose === 'read', f = Math.floor(t / (mv ? 170 : pose === 'dance' ? 330 : 620)) + i, blink = (t + i * 900) % 3400 < 130, y = room === 'bridge' ? 144 : sit ? SEAT[room] || FLOOR : pose === 'floor' ? FLOOR + 8 : room === 'stage' ? 160 : FLOOR;
+    const hop = mv && ['vest', 'apron', 'bag', 'pj'].includes(a.pose), pose = mv && !hop ? 'walk' : a.pose, fit = G ? G.V.fit : 0, sit = pose === 'sit' || pose === 'read', f = Math.floor(t / (mv ? 170 : pose === 'dance' ? 330 : 620)) + i, blink = (t + i * 900) % 3400 < 130, y = room === 'bridge' ? 144 : sit ? SEAT[room] || FLOOR : pose === 'floor' ? FLOOR + 8 : room === 'stage' ? 160 : FLOOR;
     if (a.n === porWho && pose !== 'carry') return;   // 크게 나온 사람은 꼬마로 또 그리지 않는다
-    if (pose === 'lie') { const ly = room === 'bed' ? 122 : 126, s = ART.sprite(a.n, 'idle', '잠', 0, 1, G && G.V.fit); X.save(); X.translate(a.x, ly); X.rotate(Math.PI / 2); X.drawImage(s, -24, -40); X.restore(); const c = room === 'bed' ? ['#ffb8c4', '#ffd4dc'] : ['#8a6ac0', '#a88ad8'], w = room === 'bed' ? 34 : 30, b = Math.sin(t / 900) > 0 ? 1 : 0; P.box(a.x - 32, ly - 10 - b, w, 24 + b, c[0]); P.r(a.x - 32, ly - 10 - b, w, 4, c[1]); for (let k = 0; k < 3; k++) P.r(a.x - 26 + k * 10, ly - 1 + k % 2 * 5, 3, 3, c[1]); if (!a.face) { const q = (t / 40) % 30; P.r(a.x + 34, ly - 18 - q, 4, 1, '#fff'); P.p(a.x + 36, ly - 17 - q, '#fff'); P.p(a.x + 35, ly - 16 - q, '#fff'); P.r(a.x + 34, ly - 15 - q, 4, 1, '#fff'); } else ART.emote(P, a.x + 26, ly - 14, a.face, t); return; }
+    if (pose === 'lie') { const ly = room === 'bed' ? 122 : 126; ART.put(X, a.x + 2, ly + 16, a.n, 'lie', '', 0, 0, fit, 1); const c = room === 'bed' ? ['#ffb8c4', '#ffd4dc'] : ['#8a6ac0', '#a88ad8'], w = room === 'bed' ? 34 : 30, b = Math.sin(t / 900) > 0 ? 1 : 0; P.box(a.x - 34, ly - 2 - b, w, 20 + b, c[0]); P.r(a.x - 34, ly - 2 - b, w, 4, c[1]); for (let k = 0; k < 3; k++) P.r(a.x - 28 + k * 10, ly + 5 + k % 2 * 5, 3, 3, c[1]); if (!a.face) { const q = (t / 40) % 30; P.r(a.x + 34, ly - 18 - q, 4, 1, '#fff'); P.p(a.x + 36, ly - 17 - q, '#fff'); P.p(a.x + 35, ly - 16 - q, '#fff'); P.r(a.x + 34, ly - 15 - q, 4, 1, '#fff'); } else ART.emote(P, a.x + 26, ly - 14, a.face, t); return; }
     P.x.globalAlpha = .2; P.disc(a.x, y - 1, 13, ART.INK, 3); P.x.globalAlpha = 1;
-    if (pose === 'carry') { X.drawImage(ART.sprite('윤호', 'idle', '잠', 0, 1, G && G.V.fit), a.x - 14, y - 78); X.drawImage(ART.sprite(a.n, 'walk', a.face, Math.floor(t / 300), blink, 0), a.x - 24, y - 68); return; }
-    X.drawImage(ART.sprite(a.n, pose, a.face, pose === 'idle' || mv || pose === 'dance' || a.face === '눈물' ? f % 2 : 0, blink, G && G.V.fit), a.x - 24 | 0, y - 68);
+    if (pose === 'carry') { ART.put(X, a.x - 9, y - 10, '윤호', 'idle', '잠', 0, 1, fit); ART.put(X, a.x, y, a.n, 'walk', a.face, Math.floor(t / 300), 0, 0); return; }
+    ART.put(X, a.x, y - (mv && f % 2 ? 1 : 0), a.n, pose, a.face, f % 2, blink, fit, mv && a.tx < a.x);
     if (a.face && !mv) ART.emote(P, a.x + 15 | 0, y - (sit ? 44 : 52), a.face, t);
   });
 }
