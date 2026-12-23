@@ -14,6 +14,7 @@ window.RS_CFG = {
   columns: { y: { name: '정윤호에 대하여', toast: '윤호에 대해 알게 됐다', col: '#2f6fb0' }, m: { name: '아줌마들의 행방', toast: '행방의 실마리', col: '#b23a5e', count: 'mc' }, d: { name: '두식이라는 사람', toast: '두식에 대해 알게 됐다', col: '#6a7a10' }, n: { name: '형의 메모', toast: '가계부에 적었다', col: '#2f6b57' } },
   pickFrom: 'y', pickFx: '', pickLine: r => r + '.',
   places: { table: '성화네 집', room: '성화의 방', hill: '달동네 비탈', roof: '옥탑 마당', roofn: '옥탑 마당', okt: '옥탑방', school: '교실', street: '골목', home: '새 집', grill: '고깃집', sauna: '찜질방', yard: '마당 있는 집', cover: '' },
+  sprite: (w, V, bg) => w === '윤호' && !V.adult && !['home', 'grill', 'yard'].includes(bg) && V.act !== undefined ? '어린윤호' : w,
   // 결말은 하나. 고른 길에 따라 이야기와 마지막 풍경이 달라진다
   routes: [
     ['d1', '학부모 참관수업', '교실 뒤에 스무 살짜리가 섰다'], ['d2', '첫 콩나물무침', '뚜껑은 처음부터 열거나 끝까지 닫거나'], ['d3', '양머리와 계란', '이마는 멀쩡했다'], ['d4', '가방 네 개', '안 무거운데 무거운 것'], ['d5', '여행계 육만 원', '아빠의 서랍'],
