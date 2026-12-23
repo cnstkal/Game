@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, SKIP.on ? Math.min(ms, 12) : ms));
 const ME = '우영';
 
 /* ───────── 아이콘 (직접 그린 벡터) ───────── */
@@ -246,7 +246,7 @@ function swap(node, dir = 'up') {
 }
 function typeInto(node, text, speed = 24) {
   return new Promise(res => {
-    if (S.skipType) { node.textContent = text; return res(); }
+    if (S.skipType || SKIP.on) { node.textContent = text; return res(); }
     let i = 0; node.textContent = '';
     const tick = () => {
       if (S.typing !== tick) { node.textContent = text; return res(); }
@@ -270,10 +270,10 @@ screen.addEventListener('click', e => {
 let autoTimer = null;
 function autoKick(ms) {
   clearTimeout(autoTimer);
-  if (!S.auto) return;
+  if (SKIP.on) ms = Math.min(ms, 30); else if (!S.auto) return;
   autoTimer = setTimeout(() => {
-    if (S.typing) return autoKick(400);
-    if (S.waiting && resolveTap && !X.on && !$('.sheet', screen)) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); }
+    if (S.typing) { if (SKIP.on) finishType(); return autoKick(SKIP.on ? 30 : 400); }
+    if (S.waiting && resolveTap && !X.on && !$('.sheet', screen)) { S.waiting = false; const r = resolveTap; resolveTap = null; r(); } else if (SKIP.on && S.waiting) autoKick(10);
   }, ms);
 }
 async function pause(text) {
@@ -536,6 +536,7 @@ async function notify(step) {
 
 /* ───────── 선택지 ───────── */
 function choose(step) {
+  if (SKIP.on) return Promise.resolve(step.opts[0]);
   return new Promise(res => {
     const inChat = S.mode === 'chat';
     const sh = el('div', 'sheet' + (inChat ? ' chips' : ''));
@@ -686,6 +687,7 @@ async function chapterOpen(ch) {
   await wait(300);
 }
 async function chapterEnd(ch) {
+  setSkip(false);
   if (S.call) await endCall();
   killWorld();
   setRain(false);
@@ -708,7 +710,7 @@ async function chapterEnd(ch) {
 }
 
 /* ───────── 타이틀 / 챕터 목록 ───────── */
-function title() {
+function title() { setSkip(false);
   X.on = false; stopMusic(); killWorld();
   runId++; S.auto = false; syncAuto(); setRain(false);
   $('#ctrl').hidden = true;
@@ -741,7 +743,7 @@ function title() {
     else chapterList();
   });
 }
-function chapterList() {
+function chapterList() { setSkip(false);
   X.on = false; stopMusic(); killWorld();
   runId++; S.auto = false; syncAuto(); setRain(false); if (S.call) { clearInterval(S.call.timer); S.call = null; }
   $('#ctrl').hidden = true;
@@ -1548,6 +1550,9 @@ Object.assign(APPX, {
 
 /* ───────── 바깥 버튼 ───────── */
 function syncAuto() { const b = $('#bAuto'); b.classList.toggle('on', S.auto); b.innerHTML = ico(S.auto ? 'pause' : 'auto', 18) + `<span>${S.auto ? '멈춤' : '자동'}</span>`; }
+// 스킵: 이 이야기의 선택지는 엔딩을 바꾸지 않아서 장 끝까지 넘긴다
+function setSkip(v) { SKIP.on = v; $('#bSkip').classList.toggle('on', v); if (!v) return; finishType(); $('.sheet .opt', screen)?.click(); autoKick(10); }
+$('#bSkip').addEventListener('click', () => setSkip(!SKIP.on));
 $('#bAuto').addEventListener('click', () => { S.auto = !S.auto; syncAuto(); if (S.auto) autoKick(300); });
 $('#bList').addEventListener('click', () => chapterList());
 $('#bHome').addEventListener('click', () => title());

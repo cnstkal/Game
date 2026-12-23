@@ -50,3 +50,5 @@ button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:
 .title .tb{margin:26px 0}
 .endcard small{color:#8a93a8;letter-spacing:.2em}.endcard h2{font-size:30px;margin:10px 0 14px}.endcard p{color:#c2c8d6;line-height:1.8;font-size:16.5px}
 .endcard em{display:block;margin-top:14px;color:#ffd27a;font-style:normal}
+#bSkip{position:absolute;right:12px;top:calc(50px + env(safe-area-inset-top));z-index:21;padding:6px 12px;border:1px solid #fff3;border-radius:16px;background:#000a;color:#ddd;font-size:13px}
+#bSkip.on{background:#d9485a;border-color:#d9485a;color:#fff}

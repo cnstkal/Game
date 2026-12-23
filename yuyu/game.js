@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s), C = YU_CORE, S = YU_SCENES, A = YU_ACTS, ART = YU_ART, FAST = /[?&]fast/.test(location.search);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const get = (k, v) => { try { return JSON.parse(localStorage.getItem('yuyu.' + k)) ?? v; } catch { return v; } }, put = (k, v) => { try { localStorage.setItem('yuyu.' + k, JSON.stringify(v)); } catch {} };
-const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : ms));
+const wait = ms => new Promise(r => setTimeout(r, FAST ? 0 : SKIP.on ? Math.min(ms, 12) : ms));
 const frags = get('frag', {}), ends = get('ends', {}), seen = get('seen', {}); window.YU_FR = () => Object.keys(frags).length;
 
 $('#app').innerHTML = `<header><b>유유키우기</b><span id="day"></span><button data-u="menu">메뉴</button><button id="x" aria-label="종료">×</button></header>
@@ -47,9 +47,16 @@ const tap = () => new Promise(r => { if (skip) return setTimeout(r, 12); tapRes 
 const go = () => { if (typing) return typing(); const r = tapRes; tapRes = null; if (r) r(); };
 $('#app').addEventListener('click', e => { if (e.target.closest('button,#ov,.pw')) return; if (!stat.hidden) { stat.hidden = true; return; } go(); });
 addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && !ov.className) { e.preventDefault(); go(); } });
-const setSkip = b => { skip = b; $('#skip').classList.toggle('on', b); if (b) { if (typing) typing(); go(); } };
+// 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js). 낮·밤에 할 일은 고를 때까지 기다렸다가 이어서 넘긴다
+let asking = null;
+const setSkip = b => { skip = SKIP.on = b; $('#skip').classList.toggle('on', b); if (!b) return; SKIP.begin(); if (typing) typing(); go(); if (asking) { const i = skipAsk(...asking); if (i >= 0) $(`[data-i="${i}"]`, pop)?.click(); } else if (pop.className === 'on') $('.btn.hot', pop)?.click(); };
+let scanned = false;
+function skipAsk(x, L) {
+  if (!scanned) { scanned = true; SKIP.scan('yuyu', Object.keys(YU_SCENES), id => [...C.parse(id).flatMap(x => x.k === 'ask' ? [{ ask: x, opts: x.o.map(o => ({ to: o.to || '.', c: o.c, fx: o.fx })), c: x.c0 }] : x.k !== 'cmd' ? [] : x.c === 'end' ? [{ end: x.a, c: x.c0 }] : x.c === 'goto' ? [{ to: x.a, c: x.c0 }] : x.c === 'judge' ? [['endE', 'my>=60'], ['review', 'deal'], ['good', 'avg<=20'], ['endC', x.c0]].slice(x.a ? 2 : 0).map(([to, c]) => ({ to, c })) : []), { end: 'day' }]); }
+  const i = SKIP.stop(x) ? -1 : SKIP.pick(x.key || x.t, L.map(o => !o.lock)); if (i < 0) setSkip(false); return i;
+}
 $('#skip').onclick = () => setSkip(!skip);
-function mark(k) { const was = seen[k]; if (!was) { seen[k] = 1; put('seen', seen); if (skip) setSkip(false); } }
+function mark(k) { if (!seen[k]) { seen[k] = 1; put('seen', seen); } }
 
 /* ── 말하기 ── */
 let porT = 0, porWho = '';
@@ -80,10 +87,11 @@ const blank = () => { pan.className = 'empty'; pan.innerHTML = ''; };
 async function sys(x) { mark(x.key); G.log.push(['', '[' + fill(x.t) + ']']); pop.innerHTML = `<div class="pw"><div class="pt">알림</div><p>${esc(fill(x.t)) || '&nbsp;'}</p><button class="btn hot">확인</button></div>`; pop.className = 'on'; await new Promise(r => { if (skip) return setTimeout(r, 30); $('button', pop).onclick = r; }); pop.className = ''; }
 async function big(x) { mark(x.key); G.log.push(['', x.t]); blank(); pop.innerHTML = `<div class="bigt">${esc(fill(x.t))}</div>`; pop.className = 'on'; await tap(); pop.className = ''; }
 async function card(a, k) { mark(k); const [h, b] = a.split(/ \| (.*)/s), L = b.split(' ;; '), [ti, ...r] = [h]; blank(); pop.innerHTML = `<div class="pw doc"><div class="pt">${esc(ti)}</div>${L.map(l => `<p>${esc(l).replace(/\[(.)\]/g, '<em>$1</em>')}</p>`).join('')}<button class="btn hot">닫기</button></div>`; pop.className = 'on'; await new Promise(r => { if (skip) return setTimeout(r, 30); $('button', pop).onclick = r; }); pop.className = ''; }
-function choose(q, opts, note = '') {
-  setSkip(false); return new Promise(res => {
+function choose(q, opts, note = '', x = null) {
+  if (skip && x) { const i = skipAsk(x, opts); if (i >= 0) { G.log.push(['', '▶ ' + opts[i].t]); return Promise.resolve(opts[i]); } }
+  return new Promise(res => { asking = x && [x, opts];
     pop.innerHTML = `<div class="pw ask"><div class="pt">${esc(q || '선택')}</div>${note ? `<small>${esc(note)}</small>` : ''}${opts.map((o, i) => `<button class="btn" data-i="${i}" ${o.lock ? 'disabled' : ''}>${esc(o.t)}${o.lock ? `<small>${esc(o.lock)}</small>` : ''}</button>`).join('')}</div>`;
-    pop.className = 'on'; pop.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; pop.className = ''; pop.onclick = null; const o = opts[+b.dataset.i]; G.log.push(['', '▶ ' + o.t]); res(o); };
+    pop.className = 'on'; pop.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; pop.className = ''; pop.onclick = asking = null; const o = opts[+b.dataset.i]; if (x) SKIP.note(x.key || x.t, +b.dataset.i); G.log.push(['', '▶ ' + o.t]); res(o); };
   });
 }
 const NM = { st: '스트레스', fa: '피로도', an: '불안감', ob: '집착도' };
@@ -97,14 +105,14 @@ async function run(id) {
     for (const x of C.parse(id)) {
       if (!C.test(G.V, x.c0)) continue;
       if (x.k === 'sys') await sys(x); else if (x.k === 'big') await big(x);
-      else if (x.k === 'ask') { const L = x.o.filter(o => C.test(G.V, o.c) || !(o.c || '').includes('secret')).map(o => ({ ...o, lock: C.test(G.V, o.c) ? '' : o.c.includes('won') ? '잔액이 부족합니다' : '조건이 맞지 않습니다' })); const o = await choose(x.t, L); if (my !== tok) return 'stop'; gain(C.apply(G.V, o.fx)); if (o.to) { nx = o.to; break; } }
+      else if (x.k === 'ask') { const L = x.o.filter(o => C.test(G.V, o.c) || !(o.c || '').includes('secret')).map(o => ({ ...o, lock: C.test(G.V, o.c) ? '' : o.c.includes('won') ? '잔액이 부족합니다' : '조건이 맞지 않습니다' })); const o = await choose(x.t, L, '', x); if (my !== tok) return 'stop'; gain(C.apply(G.V, o.fx)); if (o.to) { nx = o.to; break; } }
       else if (x.k === 'cmd') {
         const a = x.a; if (x.c === 'goto') { nx = a; break; } if (x.c === 'judge') { nx = C.judge(G.V, a); break; } if (x.c === 'end') { await ending(a); return 'end'; }
         if (x.c === 'room') { if (room !== a && !skip && !FAST) { $('#white').className = 'fade'; await wait(180); setRoom(a); setTimeout(() => $('#white').className = '', 30); } else setRoom(a); } else if (x.c === 'set') setActs(a);
         else if (x.c === 'move') { const [n, q] = a.split(':'), o = act.find(p => p.n === n); if (o) { o.tx = +q; aim(); o.pose = o.pose === 'sit' ? 'idle' : o.pose; if (FAST || skip) o.x = +q; else { blank(); await wait(Math.min(1300, Math.abs(o.tx - o.x) * 15)); } } }
         else if (x.c === 'face') { const [n, q] = a.split(':'), o = act.find(p => p.n === n); if (o) o.face = q; } else if (x.c === 'fx') gain(C.apply(G.V, a)); else if (x.c === 'shake') { shakeT = performance.now() + 420; await wait(200); }
         else if (x.c === 'flash') { blank(); $('#white').className = 'on'; await wait(620); act = []; setTimeout(() => $('#white').className = '', FAST ? 0 : 260); } else if (x.c === 'wait') { blank(); await wait(900); } else if (x.c === 'card') await card(a, x.key); else if (x.c === 'setup') await setup();
-        else if (x.c === 'game') { setSkip(false); ov.className = 'on'; const [g, h] = a.split(' '), v = await YU_MINI[g]({ el: ov, alive: () => my === tok, hard: h === '2' }); if (my !== tok) return 'stop'; G.V[g === 'salt' ? 'taste' : 'step'] = v; ov.className = ''; ov.innerHTML = ''; }
+        else if (x.c === 'game') { if (skip) { G.V[a.startsWith('salt') ? 'taste' : 'step'] = a.startsWith('salt') ? 3 : 10; continue; } ov.className = 'on'; const [g, h] = a.split(' '), v = await YU_MINI[g]({ el: ov, alive: () => my === tok, hard: h === '2' }); if (my !== tok) return 'stop'; G.V[g === 'salt' ? 'taste' : 'step'] = v; ov.className = ''; ov.innerHTML = ''; }
         else if (x.c === 'frag') { if (!frags[a]) { frags[a] = 1; put('frag', frags); await sys({ key: 'frag' + a, t: `단서를 찾았습니다. ${YU_FRAGS[a][0]} (${YU_FR()}/5)` }); } } else if (x.c === 'bridge') { blank(); window.YU_BRIDGE = performance.now(); await wait(2600); }
       } else await line(x);
       if (my !== tok) return 'stop';
@@ -124,7 +132,7 @@ const PH = { am: '아침', noon: '낮', night: '밤' };
 function hud() { $('#day').textContent = G && G.d ? `${G.d}일째 ${PH[G.ph]} · ${G.V.won}만 원` : ''; $('#hand').hidden = !(G && G.V.hand); }
 const save = () => put('save', { d: G.d, ph: G.ph, V: G.V, log: G.log.slice(-60) });
 async function menu(ph) {
-  setSkip(false); portrait(''); act.forEach(a => a.face = ''); const L = C.acts(G.V, ph), wk = L[0][0] === 'wait'; pan.className = 'menu'; pan.innerHTML = `<h2>${wk ? '윤호가 아직 안 들어왔다' : ph === 'noon' ? '낮에 할 일' : '밤에 할 일'}<span>${14 - G.d ? `${14 - G.d}일 남음` : ''}</span></h2><div class="ac">${L.map(([k, no]) => { const a = A[k] || ['기다린다', '선택창이 뜨지 않습니다', '', '', 'moon']; return `<button class="btn a-${k}" data-k="${k}" ${no ? 'disabled' : ''}>${svg(a[4])}<b>${k === 'book' && !G.V.book ? '책장' : a[0]}</b><small>${no || (k === 'book' && !G.V.book ? '설명서 5만 원' : a[1])}</small></button>`; }).join('')}</div>`; pan.scrollTop = 0;
+  portrait(''); act.forEach(a => a.face = ''); const L = C.acts(G.V, ph), wk = L[0][0] === 'wait'; pan.className = 'menu'; pan.innerHTML = `<h2>${wk ? '윤호가 아직 안 들어왔다' : ph === 'noon' ? '낮에 할 일' : '밤에 할 일'}<span>${14 - G.d ? `${14 - G.d}일 남음` : ''}</span></h2><div class="ac">${L.map(([k, no]) => { const a = A[k] || ['기다린다', '선택창이 뜨지 않습니다', '', '', 'moon']; return `<button class="btn a-${k}" data-k="${k}" ${no ? 'disabled' : ''}>${svg(a[4])}<b>${k === 'book' && !G.V.book ? '책장' : a[0]}</b><small>${no || (k === 'book' && !G.V.book ? '설명서 5만 원' : a[1])}</small></button>`; }).join('')}</div>`; pan.scrollTop = 0;
   return new Promise(r => pan.onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; e.stopPropagation(); pan.onclick = null; r(b.dataset.k); });
 }
 async function doAct(ph) { const my = tok, night = ph === 'night'; setRoom(night ? 'night' : 'home'); setActs(night && !G.V.lock ? '윤호:104 성화:56' : '성화:56'); const k = await menu(ph); if (my !== tok) return 'stop'; const [id, fx, half] = C.act(G.V, k), r = await run(id); if (r) return r; gain(C.apply(G.V, fx, half)); await wait(500); }
@@ -147,7 +155,7 @@ async function ending(k) {
   const n = Object.keys(ends).length; ov.className = 'on endv'; ov.innerHTML = `<div class="pw"><div class="pt">엔딩 ${k}${nw ? ' · 새로 찾음' : ''}</div><h2>${esc(e[1])}</h2><p>${esc(e[2])}</p>${nw && n === 2 ? "<p class=\"nw\">'정체불명' 유유가 열렸습니다.</p>" : ''}<button class="btn hot" data-u="title">처음으로</button><button class="btn" data-u="ends">엔딩 목록 ${n}/6</button></div>`;
 }
 const sheet = (h, b) => { ov.className = 'on sh'; ov.innerHTML = `<div class="pw"><div class="pt">${h}</div><div class="bd">${b}</div><button class="btn hot" data-u="close">닫기</button></div>`; };
-function title() { tok++; setSkip(false); pop.className = ''; ov.className = ''; ov.innerHTML = ''; stat.hidden = true; G = null; room = ''; setRoom('home'); setActs('윤호:106:apron 성화:52'); act[0].face = '웃음'; document.body.classList.add('ti'); hud(); portrait(''); const sv = get('save', null); pan.className = 'tt'; pan.innerHTML = `<h1>유유키우기</h1><p>14일 안에 엔딩을 보면 나갈 수 있다. 문제는 윤호가 찌개에 소금을 두 컵 넣는다는 것이다.</p><div class="tb">${sv ? `<button class="btn hot" data-u="cont">이어하기 · ${sv.d}일째</button>` : ''}<button class="btn ${sv ? '' : 'hot'}" data-u="new">새 게임</button><button class="btn" data-u="ends">엔딩 ${Object.keys(ends).length}/6</button><button class="btn" data-u="list">게임 목록</button></div>`; }
+function title() { tok++; asking = null; setSkip(false); pop.className = ''; ov.className = ''; ov.innerHTML = ''; stat.hidden = true; G = null; room = ''; setRoom('home'); setActs('윤호:106:apron 성화:52'); act[0].face = '웃음'; document.body.classList.add('ti'); hud(); portrait(''); const sv = get('save', null); pan.className = 'tt'; pan.innerHTML = `<h1>유유키우기</h1><p>14일 안에 엔딩을 보면 나갈 수 있다. 문제는 윤호가 찌개에 소금을 두 컵 넣는다는 것이다.</p><div class="tb">${sv ? `<button class="btn hot" data-u="cont">이어하기 · ${sv.d}일째</button>` : ''}<button class="btn ${sv ? '' : 'hot'}" data-u="new">새 게임</button><button class="btn" data-u="ends">엔딩 ${Object.keys(ends).length}/6</button><button class="btn" data-u="list">게임 목록</button></div>`; }
 const U = {
   new() { G = { d: 0, ph: 'am', V: C.start(), log: [] }; play(); },
   cont() { const s = get('save', null); if (!s) return; G = s; room = ''; setRoom('home'); play(); },

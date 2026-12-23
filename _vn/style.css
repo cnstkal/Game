@@ -168,3 +168,5 @@ svg{display:block}
 @keyframes rain{to{background-position:0 100%}}
 .tt-bg .art svg{top:70px;height:38%;opacity:.9}
 #screen[data-sb=note] #sb{background:linear-gradient(var(--paper,#fffdf7) 72%,rgba(255,253,247,0));height:60px}
+#ctl button{white-space:nowrap}
+@media(max-width:480px){#ctl{gap:6px}#ctl button{padding:0 11px;font-size:15px}}

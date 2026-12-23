@@ -854,3 +854,4 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ed-pro{background:#101016;color:#ff6a3d;font-weight:900;border-radius:10px;padding:10px 12px;margin-bottom:8px}.ed-pro small{color:#aaa;font-weight:500;margin-left:6px}
 .th.pix img{image-rendering:pixelated}
 .lv-chat p.sys{background:none;padding:0;margin:0 0 3px;text-align:left;border-radius:0;font-size:14px;display:block;max-width:none;align-self:auto;color:#8a8a96}
+@media(max-width:480px){#ctrl{gap:5px}.cbtn{padding:0 9px;gap:4px;font-size:14px;white-space:nowrap}}

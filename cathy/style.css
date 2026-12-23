@@ -755,3 +755,4 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .dsg-title p{font-size:13px;color:#d8ccef;margin:0}
 .dsg-title button{padding:8px 22px;font-size:15px;animation:blink 1.4s infinite}
 @keyframes ttl{50%{transform:translateY(-3px)}}
+@media(max-width:480px){#ctrl{gap:5px}.cbtn{padding:0 9px;gap:4px;font-size:14px;white-space:nowrap}}

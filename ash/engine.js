@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, SKIP.on ? Math.min(ms, 12) : ms));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const won = n => (n < 0 ? '-' : '') + '₩' + Math.abs(Math.round(n)).toLocaleString();
 
@@ -166,11 +166,17 @@ function portrait(who, still) {
 
 let tapRes = null, skip = false, skipOn = false, curKey = '';
 // 한 번 본 대사 기록(회차를 넘어 유지) — 스킵은 본 대사만 넘기고 처음 보는 대사에서 멈춘다
-let SEEN = new Set(); try { SEEN = new Set(JSON.parse(localStorage.getItem('ash_seen') || '[]')); } catch (e) {}
-let seenDirty = false; const markSeen = k => { if (k && !SEEN.has(k)) { SEEN.add(k); seenDirty = true; } };
-setInterval(() => { if (seenDirty) { seenDirty = false; try { localStorage.setItem('ash_seen', JSON.stringify([...SEEN])); } catch (e) {} } }, 1500);
-function setSkip(v) { skipOn = v; const b = $('#skipb'); if (b) { b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; } if (v && tapRes) advanceDlg(); }
-const tap = () => new Promise(r => { tapRes = r; });
+// 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js). 지도에서는 갈 곳을 고를 때까지 기다렸다가 이어서 넘긴다
+let asking = null, pend = null;
+function setSkip(v) { skipOn = SKIP.on = v; if (v) SKIP.begin(); const b = $('#skipb'); if (b) { b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; }
+  if (!v) return; if (typing) skip = true; if (tapRes) advanceDlg(); if (pend) pend(); if (asking) { const i = skipAsk(asking); if (i >= 0) $(`button[data-i="${i}"]`, sheet)?.click(); } else if ($('.map', stageEl)) autoGo(); }
+let scanned = false;
+function skipAsk(x) {
+  if (x.menu) return -1; // 장소에서 할 일은 직접 고른다
+  if (!scanned) { scanned = true; SKIP.scan('ash', Object.keys(SC), id => [...scene(id).map(x => x.t === 'choice' ? { ask: x, opts: x.opts.map(o => ({ to: o.target || '.', c: o.cond, fx: o.fx })) } : x.t !== 'cmd' ? null : x.cmd === 'ending' ? { end: x.arg } : x.cmd === 'side' ? { end: 'side' + x.arg } : x.cmd === 'map' || x.cmd === 'sleep' ? { end: 'map' } : x.cmd === 'goto' ? { to: x.arg } : x.cmd === 'if' ? { to: x.arg.split(' > ')[1].trim(), c: x.arg.split(' > ')[0] } : null).filter(Boolean), { end: 'map' }]); }
+  const i = SKIP.stop(x) ? -1 : SKIP.pick(curKey, x.opts.map(o => test(o.cond))); if (i < 0) setSkip(false); return i;
+}
+const tap = () => skipOn ? wait(0) : new Promise(r => { tapRes = r; });
 const advanceDlg = () => { if (typing) { skip = true; return; } if (tapRes) { const r = tapRes; tapRes = null; r(); } };
 // 대사창뿐 아니라 화면 어디를 눌러도 대사가 넘어간다 (버튼·메뉴·선택지·패널은 제외)
 root.addEventListener('click', e => { if (!box.classList.contains('on') || box.classList.contains('ask')) return;
@@ -183,9 +189,7 @@ async function type(p, text) {
   typing = false;
 }
 async function say(kind, who, text) {
-  if (skipOn && !SEEN.has(curKey)) setSkip(false);
   if (skipOn) { logLine(kind, who, text); await wait(0); return; }
-  const myKey = curKey;
   box.className = 'on ' + kind; const w = $('.who', box);
   const col = CAST[who] ? CAST[who].col : NPC[who] || '#9a9a9a';
   w.innerHTML = who ? `<b style="color:${who === '윤호' ? '#e8e4dc' : col}">${esc(who)}</b>${CAST[who] && !G.met[who] ? '' : CAST[who] ? `<small>${CAST[who].sin}</small>` : ''}` : '';
@@ -194,18 +198,17 @@ async function say(kind, who, text) {
   logLine(kind, who, text);
   if (skipOn) { await wait(0); return; }
   await type($('.txt', box), text);
-  markSeen(myKey);
   await tap();
 }
 function logLine(kind, who, text) { G.log.push([kind, who, text]); if (G.log.length > 80) G.log.shift(); }
 
 async function choose(step) {
-  setSkip(false);
-  return new Promise(res => {
+  if (skipOn) { const i = skipAsk(step); if (i >= 0) { logLine('pick', '윤호', step.opts[i].label); return step.opts[i]; } }
+  return new Promise(res => { asking = step; const key = curKey;
     box.className = 'on ask'; $('.who', box).innerHTML = ''; $('.txt', box).textContent = step.q;
     sheet.innerHTML = `<div class="ch">${step.opts.map((o, i) => { const ok = test(o.cond); return `<button data-i="${i}" ${ok ? '' : 'disabled'}><span>${esc(o.label)}</span>${!ok ? `<small>${esc(condLabel(o.cond))}</small>` : ''}</button>`; }).join('')}</div>`;
     sheet.className = 'on';
-    sheet.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b || b.disabled) return; sheet.className = ''; sheet.onclick = null; logLine('pick', '윤호', step.opts[+b.dataset.i].label); res(step.opts[+b.dataset.i]); };
+    sheet.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b || b.disabled) return; asking = null; if (!step.menu) SKIP.note(key, +b.dataset.i); sheet.className = ''; sheet.onclick = null; logLine('pick', '윤호', step.opts[+b.dataset.i].label); res(step.opts[+b.dataset.i]); };
   });
 }
 
@@ -238,7 +241,7 @@ async function play(id, pos = 0) {
       if (cmd === 'card') { const [t, b] = arg.split('|'); await card(t.trim(), (b || '').trim()); continue; }
       if (cmd === 'fade') { await fade(); continue; }
       if (cmd === 'shake') { shake(); continue; }
-      if (cmd === 'game') { setSkip(false); const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
+      if (cmd === 'game') { if (skipOn) { apply({ serve: 'money+21000', spar: 'money+4000 민기+3' }[arg.split(' ')[0]] || ''); G.ok = true; continue; } const r = await GAMES[arg.split(' ')[0]](arg.split(' ').slice(1).join(' ')); G.ok = !!r; continue; }
       if (cmd === 'done') { G.done[arg] = 1; continue; }
       if (cmd === 'side') return sideEnd(arg);
     }
@@ -246,11 +249,11 @@ async function play(id, pos = 0) {
   G.done[id] = 1; openMap();
 }
 function place(name) { const p = $('#place'); p.textContent = name; p.classList.remove('on'); void p.offsetWidth; p.classList.add('on'); }
-async function big(text) { setSkip(false); const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => b.onclick = r); b.classList.add('out'); await wait(400); b.remove(); }
+async function big(text) { if (skipOn) return logLine('narr', '', text); const b = el('div', 'big', esc(text)); root.appendChild(b); box.className = ''; stageEl.innerHTML = ''; await wait(400); await new Promise(r => { if (skipOn) r(); b.onclick = pend = r; }); pend = null; b.classList.add('out'); await wait(400); b.remove(); }
 async function fade() { const f = el('div', 'fade'); root.appendChild(f); await wait(900); f.classList.add('out'); await wait(700); f.remove(); }
-async function card(t, b) { setSkip(false);
+async function card(t, b) { if (skipOn) return;
   const c = el('div', 'card', `<div class="cd"><small>${esc(t)}</small><p>${esc(b).replace(/ ; /g, '<br>')}</p><button>확인</button></div>`);
-  root.appendChild(c); await new Promise(r => $('button', c).onclick = r); c.remove();
+  root.appendChild(c); await new Promise(r => { if (skipOn) r(); $('button', c).onclick = pend = r; }); pend = null; c.remove();
 }
 
 /* ───────── 지도 ───────── */
@@ -279,7 +282,9 @@ function sleep() { G.slot = 0; G.day++; G.hp = Math.min(100, G.hp + 25); hud(); 
 function nextEvent(loc) {
   return (window.ASH_EVENTS || []).filter(e => e.loc === loc && !G.done[e.id] && test(e.cond)).sort((a, b) => (b.p || 0) - (a.p || 0))[0];
 }
-function openMap() { setSkip(false);
+// 꼭 봐야 할 사건이 한 곳에만 있으면 스킵이 알아서 간다
+function autoGo() { const L = LOCS.filter(l => l.open() && (nextEvent(l.k) || {}).p >= 5); if (L.length === 1) go(L[0].k); }
+function openMap() { asking = null;
   runTok++; save(); box.className = ''; stageEl.innerHTML = ''; setBg('night'); hud();
   // 마지막 날: 잿빛의 밤
   if (G.day >= 14 && !G.done.climax) return play('climax');
@@ -293,6 +298,7 @@ function openMap() { setSkip(false);
   sheet.innerHTML = ''; sheet.className = '';
   stageEl.innerHTML = ''; stageEl.appendChild(m);
   m.onclick = e => { const b = e.target.closest('.loc'); if (!b || b.disabled) return; go(b.dataset.k); };
+  if (skipOn) setTimeout(() => skipOn && m.isConnected && autoGo(), 0);
 }
 async function go(k) {
   stageEl.innerHTML = '';
@@ -308,7 +314,7 @@ async function go(k) {
   const avail = acts.filter(a => test(a.cond));
   setBg(k); place(LOCS.find(l => l.k === k).n);
   if (!avail.length) { await say('narr', '', '별일 없었다.'); advance(); return openMap(); }
-  const o = await choose({ q: `${LOCS.find(l => l.k === k).n}에서 뭘 할까`, opts: [...avail.map(a => ({ label: a.label, cond: '', target: a.id })), { label: '돌아간다', cond: '', target: '__back' }] });
+  const o = await choose({ menu: 1, q: `${LOCS.find(l => l.k === k).n}에서 뭘 할까`, opts: [...avail.map(a => ({ label: a.label, cond: '', target: a.id })), { label: '돌아간다', cond: '', target: '__back' }] });
   if (o.target === '__back') return openMap();
   if (k === 'room' && o.target === 'act_sleep') return play('act_sleep');
   advanceAfter = true; play(o.target);
@@ -438,7 +444,7 @@ async function ending(k) { setSkip(false);
 
 /* ───────── 저장 · 타이틀 ───────── */
 function save() { if (G.side) return; store.set(SAVE, { ...G, log: G.log.slice(-40) }); }
-function title() {
+function title() { asking = pend = null; setSkip(false);
   runTok++; box.className = ''; stageEl.innerHTML = ''; sheet.className = ''; setBg('ash');
   const sv = store.get(SAVE, null), E = store.get(ENDS, {});
   const t = el('div', 'title', `<small>미완의 도시에서 쓰는 이야기</small><h1>잿빛도시</h1><p>바이러스가 지나간 지 3년.<br>살아남은 열 명 중 한 명이 된 정윤호는, 서울로 간다.</p>
@@ -461,7 +467,7 @@ function sideStart(k) {
   G = fresh(); G.side = k; G.day = 200; G.money = 50000; G.hp = 100; G.hum = 80;
   G.met[x.who] = 1; G.rel[x.who] = 80; hud(); play('side_' + k);
 }
-async function sideEnd(k) {
+async function sideEnd(k) { setSkip(false);
   runTok++;
   const x = SIDES.find(s => s.k === k) || SIDES[0];
   const W = store.get('ash.sides.v1', {}); W[k] = 1; store.set('ash.sides.v1', W);

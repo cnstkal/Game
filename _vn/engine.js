@@ -5,7 +5,7 @@ const G = window.GAME, KEY = 'vn.' + G.id;
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const wait = ms => new Promise(r => setTimeout(r, window.__vn && window.__vn.S.fast ? Math.min(ms, 15) : ms));
+const wait = ms => new Promise(r => setTimeout(r, SKIP.on || window.__vn && window.__vn.S.fast ? Math.min(ms, 15) : ms));
 const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} } };
 
 /* ── 아이콘 (벡터) ── */
@@ -201,7 +201,7 @@ function cardNode(x) {
 }
 
 /* 알림 배너 */
-function banner(app, text) {
+function banner(app, text) { if (SKIP.on) return;
   const n = el('div', 'banner', `<span class="bi">${ico(app === '전화' ? 'phone' : app === '메시지' ? 'talk' : 'bell', 16)}</span><span><b>${esc(app)}</b><small>${esc(text)}</small></span>`);
   screen.appendChild(n); requestAnimationFrame(() => n.classList.add('show'));
   setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 400); }, 2600);
@@ -218,6 +218,7 @@ function callScreen(who) {
 /* 탭 대기 */
 let tapRes = null, autoTimer = null;
 function waitTap(len = 30) {
+  if (SKIP.on) return wait(12);
   return new Promise(r => {
     tapRes = r;
     if (S.auto) { clearTimeout(autoTimer); const fire = () => { if (tapRes !== r) return; if (S.mode !== 'play') { autoTimer = setTimeout(fire, 800); return; } tapRes = null; r(); }; autoTimer = setTimeout(fire, 900 + len * 38); }
@@ -229,16 +230,26 @@ screen.addEventListener('click', e => {
   if (tapRes) { const r = tapRes; tapRes = null; clearTimeout(autoTimer); r(); }
 });
 
+/* 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js) */
+let asking = null, scanned = false;
+function setSkip(v) { SKIP.on = v; if (v) SKIP.begin(); $('#ctl [data-c=skip]').classList.toggle('on', v); if (!v) return; if (tapRes) { const r = tapRes; tapRes = null; clearTimeout(autoTimer); r(); } if (asking) { const i = skipAsk(asking); if (i >= 0) $(`.opt[data-i="${i}"]`, screen)?.click(); } }
+const vnKey = x => 'c' + DATA.steps.indexOf(x);
+function skipAsk(x) {
+  if (!scanned) { scanned = true; const at = { '@start': 0, ...DATA.labels }; SKIP.scan(G.id, Object.keys(at), k => DATA.steps.slice(at[k]).map(x => x.t === 'choice' ? { ask: x, opts: x.opts.map(o => ({ to: o.to || '.', fx: o.fx.map(f => f.k).join(' ') })) } : x.t === 'ending' ? { end: x.id } : x.t === 'go' ? { to: x.to } : x.t === 'if' ? { to: x.to, c: x.cond } : null).filter(Boolean)); }
+  const i = SKIP.stop(x) ? -1 : SKIP.pick(vnKey(x), x.opts.map(() => true)); if (i < 0) setSkip(false); return i;
+}
+
 /* 선택지 */
 function choose(x) {
-  return new Promise(res => {
+  if (SKIP.on) { const i = skipAsk(x); if (i >= 0) return Promise.resolve(x.opts[i]); }
+  return new Promise(res => { asking = x;
     const sh = el('div', 'sheet');
     sh.innerHTML = `<div class="sq">${esc(x.q)}</div>${x.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.label)}</button>`).join('')}`;
     screen.appendChild(sh); requestAnimationFrame(() => sh.classList.add('show'));
     sh.addEventListener('click', e => {
       const b = e.target.closest('.opt'); if (!b) return;
       sh.classList.remove('show'); setTimeout(() => sh.remove(), 300);
-      res(x.opts[+b.dataset.i]);
+      asking = null; SKIP.note(vnKey(x), +b.dataset.i); res(x.opts[+b.dataset.i]);
     });
   });
 }
@@ -318,7 +329,7 @@ async function ending(x, run) {
   const E = window.ENDINGS[x.id] || { steps: [] };
   S.date = S.date;
   for (const s of E.steps) { await show(s, run); if (run !== S.run) return; }
-  const got = ls.get('.endings', {}); got[x.id] = { title: x.title, line: x.line, at: Date.now() }; ls.set('.endings', got);
+  setSkip(false); const got = ls.get('.endings', {}); got[x.id] = { title: x.title, line: x.line, at: Date.now() }; ls.set('.endings', got);
   ls.set('.save', null);
   const n = el('div', 'endc'); n.dataset.sb = 'light';
   const total = Object.keys(window.ENDINGS).length, have = Object.keys(got).length;
@@ -329,7 +340,7 @@ async function ending(x, run) {
 
 /* ── 타이틀 / 장 선택 / 엔딩 앨범 ── */
 function start(fromSave, at) {
-  S.run++; clearTimeout(autoTimer); tapRes = null; $('.sheet', screen)?.remove();
+  asking = null; setSkip(false); S.run++; clearTimeout(autoTimer); tapRes = null; $('.sheet', screen)?.remove();
   Object.assign(S, fromSave ? (ls.get('.save', null) || blank()) : blank());
   if (at != null) { S.i = at; const fl = ls.get('.chflags', {}); S.flags = { ...(fl[at] || {}) }; }
   S.mode = 'play'; setRain(false); setClock(S.date);
@@ -339,7 +350,7 @@ function start(fromSave, at) {
   play(run);
 }
 function title() {
-  S.run++; S.mode = 'title'; tapRes = null; setRain(false); setClock(null); $('#ctl').hidden = true;
+  asking = null; setSkip(false); S.run++; S.mode = 'title'; tapRes = null; setRain(false); setClock(null); $('#ctl').hidden = true;
   const sv = ls.get('.save', null), got = ls.get('.endings', {});
   const n = el('div', 'title'); n.dataset.sb = 'light';
   n.innerHTML = `<div class="tt-bg">${art(G.titleBg || 'night', G.titleMotif)}</div><div class="tt-in"><small>${esc(G.owner)}</small><h1>${esc(G.title)}</h1><p>${esc(G.tagline)}</p>
@@ -433,7 +444,8 @@ $('#ctl').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.c === 'title') title();
   else if (b.dataset.c === 'auto') { S.auto = !S.auto; b.classList.toggle('on', S.auto); if (S.auto && tapRes) { const r = tapRes; tapRes = null; r(); } }
-  else if (b.dataset.c === 'phone') { if (S.mode === 'play' && !$('.sheet', screen)) phoneHome(); else if (S.mode !== 'play') phoneHome(); }
+  else if (b.dataset.c === 'skip') { if (S.mode === 'play') setSkip(!SKIP.on); }
+  else if (b.dataset.c === 'phone') { setSkip(false); if (S.mode === 'play' && !$('.sheet', screen)) phoneHome(); else if (S.mode !== 'play') phoneHome(); }
 });
 // 화면 크기 맞추기
 function fit() { const k = Math.min(1, (innerHeight - 70) / 900, (innerWidth - 16) / 430); document.documentElement.style.setProperty('--k', k.toFixed(4)); }

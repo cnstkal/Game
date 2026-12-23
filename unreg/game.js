@@ -4,7 +4,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const wait = ms => new Promise(r => setTimeout(r, ms));
+const wait = ms => new Promise(r => setTimeout(r, SKIP.on ? Math.min(ms, 12) : ms));
 const root = $('#app');
 
 /* ───────── 사람들 (도트 초상화 설정) ───────── */
@@ -201,7 +201,7 @@ function apply(fx) {
       else if (m[1] in G.rel) { G.rel[m[1]] = Math.max(0, Math.min(100, G.rel[m[1]] + d)); G.met[m[1]] = 1; pop(`${m[1]} ${d > 0 ? '♥' : '♡'}`, CAST[m[1]].col); } } }
   hud();
 }
-function pop(t, c) { const n = el('div', '', t); n.style.cssText = `position:absolute;top:70px;right:16px;z-index:28;padding:4px 10px;border-radius:12px;background:#000a;color:${c};font-size:14px;font-weight:700;transition:all 1.4s;pointer-events:none`; root.appendChild(n); requestAnimationFrame(() => { n.style.transform = 'translateY(-18px)'; n.style.opacity = '0'; }); setTimeout(() => n.remove(), 1500); }
+function pop(t, c) { if (skipOn) return; const n = el('div', '', t); n.style.cssText = `position:absolute;top:70px;right:16px;z-index:28;padding:4px 10px;border-radius:12px;background:#000a;color:${c};font-size:14px;font-weight:700;transition:all 1.4s;pointer-events:none`; root.appendChild(n); requestAnimationFrame(() => { n.style.transform = 'translateY(-18px)'; n.style.opacity = '0'; }); setTimeout(() => n.remove(), 1500); }
 
 /* ───────── 화면 ───────── */
 const box = $('#box'), stageEl = $('#stage'), sheet = $('#sheet');
@@ -215,22 +215,32 @@ function showChar(who) {
   const my = ++anim; let f = 0;
   (function tick() { if (my !== anim || !c.isConnected) return; f++; drawBust(c, who, f % 34 < 2, (f % 24) < 12 ? 0 : 1); setTimeout(tick, 110); })();
 }
+/* 스킵: 엔딩이 갈리는 선택지에서만 멈춘다 (../skip.js) */
+let skipOn = false, asking = null, scanned = false;
+function setSkip(v) { skipOn = SKIP.on = v; if (v) SKIP.begin(); const b = $('#bSkip'); b.classList.toggle('on', v); b.textContent = v ? '■ 정지' : '▶▶ 스킵'; if (!v) return; const r = tapR; if (r) { r(); if (tapR === r) r(); } root.querySelector('.card')?.click(); if (asking) { const o = skipAsk(...asking); if (o) asking[2](o); } }
+$('#bSkip').onclick = () => setSkip(!skipOn);
+function skipAsk(x, key) {
+  if (!scanned) { scanned = true; SKIP.scan('unreg', Object.keys(SC), id => scene(id).map(x => x.t === 'choice' ? { ask: x, opts: x.opts.map(o => ({ to: o.target, c: o.cond, fx: o.fx })) } : x.t !== 'cmd' ? null : x.cmd === 'ending' ? { end: x.arg } : x.cmd === 'goto' ? { to: x.arg } : x.cmd === 'if' ? { to: x.arg.split(' > ')[1].trim(), c: x.arg.split(' > ')[0] } : null).filter(Boolean)); }
+  const i = SKIP.stop(x) ? -1 : SKIP.pick(key, x.opts.map(o => test(o.cond))); if (i < 0) { setSkip(false); return null; } return x.opts[i];
+}
 let tapR = null; box.onclick = () => tapR && tapR();
 root.addEventListener('click', e => { if (tapR && !e.target.closest('#sheet,#hud,.panel,.card,.title,.endcard') && !e.target.closest('#box')) tapR(); });
 async function say(kind, who, text) {
   box.className = 'on ' + kind; const w = $('.who', box), tx = $('.txt', box);
   w.textContent = who || ''; w.style.color = who ? (CAST[who] ? CAST[who].col : NPC[who] || '#bbb') : '';
   G.log.push([kind, who || '', text]); if (G.log.length > 60) G.log.shift();
+  if (skipOn) { tx.textContent = text; return wait(12); }
   let done = false, i = 0; tx.textContent = '';
   await new Promise(res => { tapR = () => { if (!done) { done = true; tx.textContent = text; } else { tapR = null; res(); } };
     (async () => { while (!done && i < text.length) { tx.textContent = text.slice(0, ++i); await wait(22); } done = true; })(); });
 }
 function choose(c) {
-  return new Promise(res => { $('.q', sheet).textContent = c.q; const ch = $('.ch', sheet); ch.innerHTML = '';
+  const key = G.scene + ':' + G.pos; if (skipOn) { const o = skipAsk(c, key); if (o) { sheet.className = ''; return Promise.resolve(o); } }
+  return new Promise(done => { const res = o => { asking = null; sheet.className = ''; SKIP.note(key, c.opts.indexOf(o)); done(o); }; asking = [c, key, res]; $('.q', sheet).textContent = c.q; const ch = $('.ch', sheet); ch.innerHTML = '';
     c.opts.filter(o => test(o.cond)).forEach(o => { const b = el('button', '', esc(o.label)); b.onclick = () => { sheet.className = ''; res(o); }; ch.appendChild(b); });
     sheet.className = 'on'; });
 }
-function card(t, b) { return new Promise(res => { const n = el('div', 'card', `<small>${esc(b || '')}</small><h2>${esc(t)}</h2>`); root.appendChild(n); box.className = ''; showChar(null); setTimeout(() => { n.onclick = () => { n.remove(); res(); }; }, 600); setTimeout(() => { if (n.isConnected) { n.remove(); res(); } }, 2600); }); }
+function card(t, b) { if (skipOn) return Promise.resolve(); return new Promise(res => { const n = el('div', 'card', `<small>${esc(b || '')}</small><h2>${esc(t)}</h2>`); root.appendChild(n); box.className = ''; showChar(null); n.onclick = () => { n.remove(); res(); }; setTimeout(() => { if (n.isConnected) { n.remove(); res(); } }, 2600); }); }
 
 /* ───────── 실행 ───────── */
 let runTok = 0;
@@ -267,7 +277,7 @@ $('#bRel').onclick = () => { const p = panel('관계', ['우영', ...ROUTE, '산
 const ENDINGS = window.UN_ENDINGS || [];
 const endList = E => `<div class="ends">${ENDINGS.map(e => `<div class="en${E[e.k] ? ' got' : ''}" style="--c:${e.col}"><b>${E[e.k] ? esc(e.t) : '???'}</b>${esc(E[e.k] ? e.sub : e.hint)}</div>`).join('')}</div>`;
 $('#bMenu').onclick = () => { const E = store.get(ENDS, {}); panel('메뉴', `<div class="menu"><button data-x="title">타이틀로</button><button data-x="new">처음부터</button></div><h4>엔딩 ${Object.keys(E).length} / ${ENDINGS.length}</h4>${endList(E)}<h4>지난 대화</h4><div class="lg">${G.log.slice(-30).map(l => `<p>${l[1] ? `<b>${esc(l[1])}</b> ` : ''}${esc(l[2])}</p>`).join('')}</div>`); };
-function ending(k) {
+function ending(k) { setSkip(false);
   runTok++; const e = ENDINGS.find(x => x.k === k) || ENDINGS[0];
   const E = store.get(ENDS, {}), first = !E[k]; E[k] = 1; store.set(ENDS, E); store.set(SAVE, null);
   box.className = ''; sheet.className = ''; showChar(null);
@@ -275,7 +285,7 @@ function ending(k) {
   root.appendChild(n); n.onclick = ev => { const b = ev.target.closest('[data-x]'); if (!b) return; n.remove(); if (b.dataset.x === 'again') { G = fresh(); start(); } else title_(); };
 }
 function save() { store.set(SAVE, { ...G, log: G.log.slice(-40) }); }
-function title_() {
+function title_() { asking = tapR = null; setSkip(false);
   runTok++; box.className = ''; sheet.className = ''; showChar(null); setBg('street');
   const sv = store.get(SAVE, null), E = store.get(ENDS, {});
   const t = el('div', 'title', `<small>UNREGISTERED</small><h1>미등록 이능인</h1><p>어느 날 손바닥에서 불이 났다.<br>스파이더맨은 못 됐지만, 쫓기는 신세는 됐다.<br><br>정부에 등록되지 않은 다섯 명과 정우영의 이야기.</p>

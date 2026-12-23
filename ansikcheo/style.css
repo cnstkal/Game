@@ -860,3 +860,4 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .chat-talk .bb.cont .bt{border-radius:13px}
 .chat-talk .at small,.chat-imsg .at small{display:none}
 .chat-imsg .bb.cont{margin-top:-6px}
+@media(max-width:480px){#ctrl{gap:5px}.cbtn{padding:0 9px;gap:4px;font-size:14px;white-space:nowrap}}
