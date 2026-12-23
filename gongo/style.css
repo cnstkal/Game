@@ -11,7 +11,7 @@ body.gongo{--ink:#16181d;--sub:#5d626e;--paper:#fffdf5;--main:#ffc800;--deep:#d9
 .gongo #box.nar{background:#24423a;border-color:#a9794a}.gongo #box.nar,.gongo #box.ask,.gongo #box.think{padding:20px 20px 24px}
 .gongo #box.nar #txt{color:#f2f6ec}.gongo #box.nar #nx{color:#ffc800}
 .gongo #box.think{background:#ffe680;border-color:#16181d}.gongo #box.think #txt{color:#3c3208}
-.gongo #box.ask{background:#16181d;border-color:#16181d;border-top:6px solid #ffc800;min-height:96px}.gongo #box.ask #txt{color:#ffd95a}
+.gongo #box.ask{background:#16181d;border-color:#16181d;border-top:6px solid #ffc800;min-height:148px}.gongo #box.ask #txt{color:#ffd95a}
 .gongo #nx{color:#d9302b}
 .gongo #sheet{gap:8px}
 .gongo .opt{background:#fffdf5;color:#16181d;border:3px solid #16181d;border-left:12px solid #ffc800;border-radius:0;box-shadow:none;min-height:54px;font-size:15.5px;line-height:1.4}
@@ -38,3 +38,7 @@ body.gongo{--ink:#16181d;--sub:#5d626e;--paper:#fffdf5;--main:#ffc800;--deep:#d9
 .gq{font-size:14px;text-decoration:underline;min-height:44px}
 @media(max-height:720px){.gongo .ta{height:32vh}.gongo #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){gap:4px;max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 284px)}.gongo #sheet:has(.opt:nth-of-type(4)) .opt{min-height:46px;padding-block:4px}}
 @media(max-height:620px){.gongo #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){max-height:calc(100% - 232px)}}
+/* 인물 조금 크게 */
+.gongo #por{width:min(100%,520px,49vh)}
+@media(max-height:620px){.gongo #por{width:53vh}}
+@media(max-height:620px){.gongo #box.ask{min-height:132px}}
