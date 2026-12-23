@@ -42,3 +42,8 @@ body.seventh{--ink:#35231d;--sub:#7a6456;--paper:#fff6e6;--main:#2f6b57;--deep:#
 .gq{margin-top:10px;font-size:14px;text-decoration:underline;min-height:40px}
 @media(max-height:720px){.seventh #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){gap:4px;max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 284px)}.seventh #sheet:has(.opt:nth-of-type(4)) .opt{min-height:46px;padding-block:0 3px}}
 @media(max-height:620px){.seventh #sheet:has(.opt:nth-of-type(4)):not(:has(.pk)){max-height:calc(100% - 232px)}}
+/* 끝: 마지막 배경 위에 어두운 막 */
+.seventh #cover.endv{background:rgba(24,13,12,.74)}
+.seventh .end :is(small,p){color:#ffe9cf}.seventh .end b{color:#ffc94d;background:none}
+.seventh .eb button{border:12px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%232b1a16%22 fill-opacity=%221%22 d=%22M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z%22/%3E%3Cpath fill=%22%23fff6e6%22 fill-opacity=%221%22 d=%22M2 1h12v1h1v12h-1v1H2v-1H1V2h1z%22/%3E%3Cpath fill=%22%23ffffff%22 d=%22M2 1h12v1H2z%22/%3E%3Cpath fill=%22%23dcbf98%22 d=%22M1 13h14v1h-1v1H2v-1H1z%22/%3E%3C/svg%3E") 4 fill/12px stretch;border-radius:0;min-height:52px;padding:0 8px;color:#35231d;background:none}
+.seventh:has(#cover.endv) #por{opacity:0}.seventh .end b{text-decoration:none}

@@ -204,12 +204,15 @@ function draw(now) {
 window.RS_PIXBG = {
   // 게임별 배경 추가: add({이름: [정지 그림, 움직임]}, [바깥 배경 이름]) · 도우미는 kit
   add(o, out = []) { Object.assign(SC, o); OUT.push(...out); },
+  // 칸마다 색이 정해진 배경: d = { pal: [색], px: [줄] }
+  dots(d, anim) { const C = Array.from({ length: 94 }, (_, i) => String.fromCharCode(33 + i)).filter(c => !'.,"\\<'.includes(c)).join(''), o = [P => d.px.forEach((r, y) => { for (let x = 0; x < r.length; x++) { P.x.fillStyle = '#' + d.pal[C.indexOf(r[x])]; P.x.fillRect(x, y, 1, 1); } }), anim]; o.size = [d.px[0].length, d.px.length]; return o; },
   kit: { W, H, HZ, night, bulbs, roomBase, crowd, rnd, ri, seed: n => { seed = n; } },
   has: k => !!SC[k], outdoor: k => OUT.includes(k), brush,
   set(el, k) {
     if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'pix'; el.insertBefore(cv, el.querySelector('.fog')); }
     if (cur === k) return; cur = k;
-    base = document.createElement('canvas'); base.width = W; base.height = H; seed = 1;
+    const [w, h] = SC[k] && SC[k].size || [W, H]; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    base = document.createElement('canvas'); base.width = w; base.height = h; seed = 1;
     const P = brush(base.getContext('2d')); (SC[k] || SC.black)[0](P);
     if (!raf) raf = requestAnimationFrame(draw);
   },

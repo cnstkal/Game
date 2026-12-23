@@ -1,91 +1,22 @@
-// 일곱번째 새엄마 — 픽셀 배경. 꽃벽지, 노란 장판, 달동네 불빛
+// 일곱번째 새엄마 — 도트 배경(bgpx.js)에 얹는 움직임: 불빛, 눈, 김, 불꽃
 (() => {
-const { W, H, HZ, ri, seed } = RS_PIXBG.kit, INK = '#35271f';
-const box = (P, x, y, w, h, c, k = 1) => { P.r(x - k, y - k, w + k * 2, h + k * 2, INK); P.r(x, y, w, h, c); };
-const paper = (P, a, b, f) => { P.r(0, 0, W, HZ, a); for (let x = 0; x < W; x += 12) P.r(x, 0, 1, HZ, b); for (let y = 8; y < HZ; y += 20) for (let x = 6 + (y / 20 | 0) % 2 * 12; x < W; x += 24) { P.r(x - 1, y, 3, 1, f); P.r(x, y - 1, 1, 3, f); P.p(x, y, '#fff4c0'); P.p(x + 2, y + 3, '#8ab08a'); } P.r(0, HZ - 5, W, 5, '#a87a4e'); P.r(0, HZ - 6, W, 1, INK); };
-const vinyl = P => { P.grad(HZ, H, ['#e8bc62', '#c8944a']); for (let y = HZ; y < H; y += 16) for (let x = (y / 16 | 0) % 2 * 12; x < W; x += 24) { P.r(x, y, 12, 1, '#d4a452'); P.r(x + 5, y + 6, 2, 2, '#f6d488'); } };
-const sq = (P, x, y, w, h, sky) => { box(P, x, y, w, h, '#fff6e4', 2); P.grad(y, y + h, sky, x, x + w); P.r(x + (w >> 1), y, 2, h, '#fff6e4'); P.r(x, y + (h >> 1), w, 2, '#fff6e4'); };
-const NIGHT = ['#18204a', '#2c3470', '#6a5a92', '#c07a80'];
-const house = (P, x, y, w, h, c, lit) => { box(P, x, y, w, h, c); P.r(x - 3, y - 4, w + 6, 4, INK); P.r(x - 2, y - 3, w + 4, 2, '#8a5a4a'); for (let i = 0; i * 13 + 11 < w; i++) { P.r(x + 4 + i * 13, y + 6, 7, 7, INK); P.r(x + 5 + i * 13, y + 7, 5, 5, (i + x) % 3 ? lit : '#4a4460'); } };
-const town = (P, y0, lit, cs) => { for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) house(P, -8 + i * 33 + (r % 2) * 14, y0 + r * 19 + (i * 7 + r * 5) % 9, 25, 24, cs[(i + r * 2) % cs.length], lit); };
-const tank = (P, x, y) => { P.r(x + 2, y + 20, 2, 14, INK); P.r(x + 20, y + 20, 2, 14, INK); box(P, x, y, 24, 20, '#3a8ac0'); P.r(x, y + 5, 24, 1, '#2a6a9a'); P.r(x, y + 13, 24, 1, '#2a6a9a'); P.r(x + 3, y + 1, 3, 18, '#6ab8e4'); P.r(x + 6, y - 4, 12, 3, INK); };
-const line = (P, t, y) => { P.r(0, y, W, 1, INK); [['#fffaf0', 12], ['#3a80c8', 34], ['#e88a9a', 58], ['#ffcf5a', 80]].forEach(([c, x], i) => { const q = Math.sin(t / 500 + i) * 1.5; box(P, x + q, y + 1, 15, 17, c); P.r(x - 3 + q, y + 2, 3, 6, c); P.r(x + 15 + q, y + 2, 3, 6, c); }); };
-const okroom = (P, night) => {
-  P.r(0, 0, W, HZ, night ? '#d8c49a' : '#f0e0b8'); for (let y = 0; y < HZ; y += 14) for (let x = (y / 14 % 2) * 9; x < W; x += 18) { P.p(x + 4, y + 5, '#b89a68'); P.p(x + 5, y + 4, '#b89a68'); P.p(x + 5, y + 6, '#b89a68'); P.p(x + 6, y + 5, '#b89a68'); } P.r(0, HZ - 5, W, 5, '#8a6040');
-  sq(P, 12, 34, 44, 40, NIGHT); P.clip(12, 34, 44, 40, () => { seed(3); P.skyline(74, '#241e44', '#ffd88a', 8, 22, .5); }); P.r(33, 34, 2, 40, '#fff6e4'); P.r(12, 53, 44, 2, '#fff6e4');
-  box(P, 98, 58, 34, 96, '#e4f0ea', 2); P.r(98, 88, 34, 2, INK); P.r(126, 68, 2, 12, INK); P.r(126, 96, 2, 18, INK); P.r(100, 60, 4, 92, '#ffffff'); P.r(106, 66, 8, 9, '#ffcf5a'); P.r(110, 98, 9, 11, '#fffaf0'); P.r(111, 100, 7, 1, '#b23a5e'); P.r(111, 103, 5, 1, INK); box(P, 101, 44, 26, 11, '#c0504a'); P.r(103, 46, 22, 2, '#ffe0a0'); // 냉장고와 만화책
-  box(P, 64, 28, 24, 30, '#fffaf0'); P.r(64, 28, 24, 7, '#b23a5e'); for (let i = 0; i < 12; i++) P.r(67 + (i % 4) * 5, 39 + (i / 4 | 0) * 6, 3, 3, i === 6 ? '#e0463c' : '#c8b898');
-  vinyl(P); box(P, 8, 118, 40, 30, '#4a4044', 2); P.r(11, 121, 28, 24, '#7a98a8'); P.r(13, 123, 10, 2, '#c8e0e8'); P.r(42, 123, 4, 4, '#d0c0a8'); P.r(42, 130, 4, 4, '#d0c0a8'); P.r(20, 104, 1, 14, INK); P.r(30, 106, 1, 12, INK);
-  box(P, 6, 190, 62, 38, '#e88a9a'); P.r(6, 190, 62, 9, '#fffaf0'); for (let i = 0; i < 8; i++) P.r(11 + (i % 4) * 15, 205 + (i / 4 | 0) * 11, 4, 4, '#ffd8dc'); box(P, 76, 190, 62, 38, '#5a8ac0'); P.r(76, 190, 62, 9, '#fffaf0'); for (let i = 0; i < 8; i++) P.r(81 + (i % 4) * 15, 205 + (i / 4 | 0) * 11, 4, 4, '#a8c8e8');
+const fl = (t, n, a, b = .03) => a + Math.sin(t / n) * b;
+const smoke = (P, t, x, y, n, up, a = .22) => { for (let i = 0; i < n; i++) { const k = (t / 60 + i * up / n) % up; P.a(x + Math.round(Math.sin(t / 700 + i * 2) * 2 + (i % 3) - 1), Math.round(y - k), 2, 3, '#fff4e6', a * (1 - k / up)); } };
+const dust = (P, t, x, y, w, h, n) => { for (let i = 0; i < n; i++) P.a(Math.round(x + (i * 37 + t / 260) % w), Math.round(y + (i * 53 + Math.sin(t / 1500 + i) * 5 + h) % h), 1, 1, '#fff6d0', .35 + Math.sin(t / 500 + i * 2) * .3); };
+const M = {
+  table(P, t) { P.glow(75, 17, 26, '#ffe0a0', fl(t, 1300, .1, .02)); P.a(59, 113 + (t / 70 | 0) % 20, 22, 1, '#c8e8f0', .12); smoke(P, t, 113, 184, 3, 14); },
+  room(P, t) { P.glow(37, 100, 24, '#ffe2a0', fl(t, 1500, .14, .02)); for (const [x, y] of [[69, 76], [96, 80], [104, 74]]) if ((t / 900 + x | 0) % 4 === 0) P.a(x, y, 1, 1, '#fff', .7); },
+  hill(P, t) { P.glow(87, 54, 24, '#ffdf90', fl(t, 1100, .15)); const x = (t / 90) % 170 - 20; for (const [a, b] of [[0, 0], [7, 3], [13, -1]]) { const f = (t / 220 + a | 0) % 2; P.r(Math.round(x + a), 34 + b, 1, 1, '#5a3446'); P.r(Math.round(x + a) - 1, 34 + b - f, 1, 1, '#5a3446'); P.r(Math.round(x + a) + 1, 34 + b - f, 1, 1, '#5a3446'); } },
+  roof(P, t) { dust(P, t, 0, 60, 120, 120, 5); },
+  roofn(P, t) { P.glow(96, 86, 28, '#ffd888', fl(t, 1200, .16)); for (let i = 0; i < 34; i++) { const s = i % 3 ? 1 : 2; P.a(Math.round((i * 41 + Math.sin(t / 1100 + i) * 5 + 120) % 120), Math.round((t / (s === 2 ? 45 : 70) + i * 61) % 246), s, s, '#ffffff', .85); } },
+  okt(P, t) { P.glow(67, 26, 34, '#f4fbff', (t / 90 | 0) % 71 === 0 ? .02 : .13); },
+  school(P, t) { dust(P, t, 10, 60, 90, 120, 12); },
+  street(P, t) { P.glow(22, 122, 26, '#fff0b8', fl(t, 1700, .1, .015)); P.glow(114, 113, 14, '#ffd888', fl(t, 500, .18)); P.glow(48, 108, 10, '#ffd888', fl(t, 640, .14)); },
+  home(P, t) { dust(P, t, 40, 60, 78, 110, 10); },
+  grill(P, t) { for (const [x, y] of [[55, 48], [103, 35], [4, 68], [41, 68]]) P.glow(x, y, 14, '#ffc870', fl(t + x * 90, 800, .16)); P.glow(42, 147, 14, '#ff8a3a', fl(t, 170, .16, .05)); smoke(P, t, 42, 143, 8, 46, .3); smoke(P, t, 109, 120, 4, 26); },
+  sauna(P, t) { P.glow(43, 110, 26, '#ff8a30', fl(t, 210, .17, .05)); for (let i = 0; i < 6; i++) { const k = (t / 40 + i * 9) % 24; P.a(36 + (i * 5 + (t / 300 | 0)) % 15, Math.round(116 - k), 1, 2, i % 2 ? '#ffe48a' : '#ffb040', 1 - k / 24); } P.glow(51, 17, 20, '#ffe0a0', .1); },
+  yard(P, t) { for (let i = 0; i < 2; i++) { const x = Math.round(60 + Math.sin(t / 2300 + i * 3) * 46), y = Math.round(150 + Math.sin(t / 900 + i * 2) * 16), f = (t / 130 | 0) % 2, c = i ? '#ffffff' : '#ffe070'; P.r(x, y, 1, 2, '#4a3428'); P.r(x - 1 - f, y - 1, 1 + f, 2, c); P.r(x + 1, y - 1, 1 + f, 2, c); } dust(P, t, 0, 80, 120, 130, 6); },
 };
-RS_PIXBG.add({
-  cover: [P => {
-    P.grad(0, 150, ['#1a2250', '#3a3a7c', '#8a5a8e', '#f09a78']); seed(8); P.stars(34, 70, '#ffffff'); P.disc(112, 24, 10, '#fff4c0'); P.disc(108, 21, 8, '#2a2e64'); town(P, 84, '#ffd870', ['#5a4a78', '#6a5a80', '#4a4470']);
-    box(P, 16, 58, 62, 74, '#f0d8a0', 2); P.r(12, 52, 70, 7, INK); P.r(13, 53, 68, 5, '#2f6b57'); box(P, 24, 78, 20, 54, '#3a8a70'); P.r(40, 104, 2, 4, '#ffcf5a'); sq(P, 52, 76, 20, 20, ['#ffe9a0', '#ffcf5a']); tank(P, 96, 62); P.r(0, 132, W, H - 132, '#8a9a80'); for (let y = 132; y < H; y += 12) P.r(0, y, W, 1, '#74846c'); P.r(0, 131, W, 2, INK); P.r(48, 126, 8, 5, INK); P.r(59, 126, 8, 5, INK);
-    box(P, 60, 142, 80, 9, '#d09a5a', 2); P.r(60, 146, 80, 1, '#a87440'); P.r(64, 152, 4, 14, INK); P.r(132, 152, 4, 14, INK);
-    const back = (x, y, c, h, b) => { P.r(x - b - 1, y - 24, b * 2 + 2, 24, INK); P.r(x - b, y - 23, b * 2, 22, c); P.disc(x, y - 32, b + 1, INK); P.disc(x, y - 32, b, h); P.r(x - 4, y - 24, 8, 3, '#ffdcc4'); P.r(x - 5, y - 40, 5, 2, '#ffffff33'); }; back(84, 143, '#2f8a6a', '#241c20', 9); back(112, 143, '#3a80c8', '#7a4a34', 12); box(P, 95, 137, 6, 5, '#fffaf0');
-  }, (P, t) => { P.glow(62, 86, 26, '#ffe090', .3 + Math.sin(t / 900) * .04); for (let i = 0; i < 6; i++) if (Math.floor(t / 700 + i * 3) % 5 === 0) P.p(14 + i * 23, 12 + (i * 17) % 40, '#ffffff'); }],
-
-  table: [P => {
-    paper(P, '#f8e4c4', '#f0d6b0', '#e88a9a'); sq(P, 10, 30, 40, 44, ['#ffb870', '#ffe0a8']); P.r(4, 24, 8, 58, '#8ab08a'); P.r(49, 24, 8, 58, '#8ab08a'); P.r(4, 22, 53, 3, INK);
-    box(P, 92, 26, 44, 128, '#2c1c20', 2); P.r(114, 26, 1, 128, '#5a3a3a'); for (const [x, y] of [[97, 36], [119, 36], [97, 96], [119, 96]]) { P.r(x, y, 13, 44, '#3c262a'); for (let i = 0; i < 7; i++) { P.r(x + 2 + (i * 5) % 9, y + 4 + i * 5, 3, 2, ['#8ae0d0', '#ffb8d8', '#fff0c0'][i % 3]); P.p(x + 6, y + 6 + i * 5, '#c0f0e8'); } } P.r(111, 86, 2, 6, '#ffcf5a'); P.r(116, 86, 2, 6, '#ffcf5a'); // 자개장
-    box(P, 64, 34, 18, 22, '#fffaf0'); P.disc(73, 45, 7, '#d8c8a8'); P.r(73, 40, 1, 6, INK); P.r(73, 45, 4, 1, INK); vinyl(P); box(P, 8, 112, 46, 34, '#4a4044', 2); P.r(12, 116, 30, 26, '#6ab0b8'); P.r(14, 118, 12, 2, '#d8f4f4'); P.r(46, 118, 4, 4, '#d0c0a8'); box(P, 4, 147, 54, 10, '#a87a4e');
-    box(P, 26, 186, 92, 9, '#b87848', 2); P.r(26, 186, 92, 3, '#d89a62'); P.r(32, 196, 5, 20, INK); P.r(107, 196, 5, 20, INK); for (const [x, c] of [[42, '#4a9a5a'], [62, '#fffaf0'], [82, '#e0563c'], [100, '#fffaf0']]) { P.r(x - 7, 180, 14, 6, INK); P.r(x - 6, 181, 12, 4, '#e8e0d0'); P.r(x - 5, 178, 10, 3, c); }
-  }, (P, t) => { P.r(14 + (t / 60) % 24, 122, 5, 12, '#a8dce0'); for (const x of [62, 100]) P.a(x + Math.sin(t / 300) * 2, 172 - (t / 70 + x) % 14, 2, 5, '#ffffff', .6); }],
-
-  room: [P => {
-    paper(P, '#c8d8d8', '#b8caca', '#8ab0c0'); sq(P, 84, 26, 48, 50, NIGHT); P.r(76, 20, 9, 66, '#5a7a9a'); P.r(131, 20, 9, 66, '#5a7a9a'); vinyl(P); box(P, 6, 60, 58, 6, '#a87a4e'); for (let i = 0; i < 9; i++) P.r(9 + i * 6, 44 + (i % 3) * 2, 5, 16 - (i % 3) * 2, ['#c0504a', '#fffaf0', '#2f6b57', '#ffcf5a'][i % 4]);
-    box(P, 4, 116, 74, 8, '#c89058'); P.r(8, 125, 4, 36, INK); P.r(70, 125, 4, 36, INK); P.r(26, 111, 28, 5, '#fffaf0'); P.r(40, 111, 1, 5, '#b0a890'); box(P, 86, 132, 56, 34, '#5a8ac0'); P.r(86, 132, 56, 9, '#fffaf0');
-  }, (P, t) => { P.r(62, 98, 2, 18, INK); P.r(54, 91, 14, 8, '#ffcf5a'); P.glow(58, 106, 32, '#ffe6a8', .28 + Math.sin(t / 1200) * .02); }],
-
-  hill: [P => {
-    P.grad(0, 110, ['#3a4a8a', '#a06a90', '#f0a070', '#ffd898']); P.disc(28, 40, 12, '#fff0b0'); town(P, 62, '#ffe08a', ['#d88a6a', '#8ab0a0', '#e0c080', '#a08ab0', '#c0a088']);
-    for (let y = 118; y < H; y++) { const k = (y - 118) / 138, w = 26 + k * 74, x = 80 - w / 2 - k * 8; P.r(0, y, W, 1, k < .5 ? '#7a6a60' : '#6a5a54'); P.r(x, y, w, 1, '#b8a894'); } for (let i = 0; i < 13; i++) { const y = 120 + i * i * .8, k = (y - 118) / 138, w = 26 + k * 74; P.r(80 - w / 2 - k * 8, y, w, 1 + i * .2, '#ddd0bc'); P.r(80 - w / 2 - k * 8, y + 2 + i * .2, w, 1, '#8a7a68'); }
-    box(P, -4, 150, 34, 76, '#c87a5a'); for (let y = 156; y < 226; y += 8) P.r(-4, y, 34, 1, '#a05a40'); box(P, 6, 172, 18, 54, '#4a8a78'); P.r(20, 198, 2, 4, '#ffcf5a'); P.r(134, 60, 3, 190, INK); P.r(122, 70, 22, 3, INK); for (let i = 0; i < 3; i++) for (let x = 0; x < 134; x += 2) P.p(x, 70 + i * 4 + Math.sin(x / 134 * 3.14) * 12, INK);
-  }, (P, t) => { P.r(120, 88, 12, 3, INK); P.r(120, 91, 7, 4, '#fff0b0'); P.glow(123, 100, 26, '#ffe090', .3); P.r(56 + Math.sin(t / 2600) * 30, 116, 4, 2, INK); }],
-
-  roof: [P => {
-    P.grad(0, 130, ['#5ab0e8', '#a8dcf4', '#f4f8e8']); for (const [x, y] of [[20, 26], [96, 40]]) for (let i = 0; i < 3; i++) P.disc(x + i * 9, y - (i % 2) * 4, 7, '#ffffff'); town(P, 88, '#fff4c8', ['#d88a6a', '#8ab0a0', '#e0c080', '#a08ab0']); P.r(0, 130, W, H, '#7aa07a'); for (let y = 130; y < H; y += 13) P.r(0, y, W, 1, '#668a68'); box(P, 0, 122, W, 9, '#c8c0b0'); tank(P, 108, 94); box(P, 14, 176, 78, 9, '#d09a5a', 2); P.r(14, 180, 78, 1, '#a87440'); P.r(20, 186, 4, 16, INK); P.r(82, 186, 4, 16, INK);
-    for (let i = 0; i < 4; i++) { const x = 8 + i * 17; box(P, x, 144, 11, 8, '#b8604a'); P.r(x + 1, 138, 3, 6, '#3a8a4a'); P.r(x + 5, 135, 3, 9, '#4aa05a'); P.r(x + 8, 139, 2, 5, '#3a8a4a'); if (i % 2) P.r(x + 5, 136, 3, 3, '#e0463c'); }
-  }, (P, t) => line(P, t, 60)],
-
-  roofn: [P => {
-    P.grad(0, 130, NIGHT); seed(6); P.stars(40, 80, '#ffffff'); town(P, 84, '#ffd870', ['#4a4470', '#5a4a78', '#3a3a64']); P.r(0, 132, W, H, '#4e5a6a'); for (let y = 132; y < H; y += 13) P.r(0, y, W, 1, '#3e4858'); box(P, 0, 124, W, 9, '#8088a0'); box(P, 58, 52, 80, 116, '#d8bc88', 2); P.r(52, 44, 92, 9, INK); P.r(53, 45, 90, 6, '#2f6b57'); box(P, 68, 88, 28, 80, '#3a8a70'); P.r(90, 126, 3, 5, '#ffcf5a'); sq(P, 106, 84, 24, 28, ['#ffe9a0', '#ffcf5a']); P.r(70, 169, 10, 5, INK); P.r(84, 169, 10, 5, INK); P.r(71, 169, 8, 2, '#5a443c'); P.r(85, 169, 8, 2, '#5a443c'); tank(P, 10, 98);
-  }, (P, t) => { P.glow(118, 98, 36, '#ffe090', .3 + Math.sin(t / 900) * .03); for (let i = 0; i < 22; i++) P.a((i * 29 + Math.sin(t / 900 + i) * 6 + W) % W, (t / 40 + i * 37) % 250, 2, 2, '#ffffff', .8); }],
-
-  okt: [P => okroom(P), (P, t) => { P.r(58, 0, 1, 12, INK); P.r(46, 12, 40, 5, INK); P.r(47, 13, 38, 3, '#ffffff'); P.glow(66, 20, 60, '#fffbe0', .22); P.r(12 + (t / 70) % 22, 124, 4, 16, '#a8c8d4'); }],
-
-  school: [P => {
-    P.grad(0, HZ, ['#fbf4e2', '#efe2c6']); box(P, 8, 26, 88, 50, '#2f6a52', 2); for (let i = 0; i < 5; i++) { P.r(16 + i * 12, 36, 7, 1, '#dff0e4'); P.r(16 + i * 12, 40, 5, 1, '#dff0e4'); P.r(19 + i * 12, 36, 1, 8, '#dff0e4'); } P.r(16, 52, 48, 1, '#ffcf5a'); P.r(16, 58, 34, 1, '#ffb0c0'); P.r(8, 77, 88, 3, '#c09060'); sq(P, 108, 26, 30, 50, ['#7cc4f4', '#d4eefa']); P.floor(HZ - 20, '#d8a870', '#a06a44'); P.r(48, 96, 30, 4, INK); box(P, 49, 100, 28, 34, '#a87a4e');
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const s = 1 + r * .22, x = 6 + i * 48 - r * 3, y = 146 + r * 32; box(P, x, y, 32 * s, 6, '#e8c08c'); P.r(x + 3, y + 7, 2, 16, INK); P.r(x + 32 * s - 5, y + 7, 2, 16, INK); if ((i + r) % 3) { P.disc(x + 16 * s, y - 14, 8, INK); P.disc(x + 16 * s, y - 14, 7, ['#3a2a28', '#5a3a2a', '#241c20'][i]); P.r(x + 7 * s, y - 7, 18 * s, 7, '#3a4a6a'); } }
-  }, (P, t) => { P.x.fillStyle = 'rgba(255,246,206,.16)'; for (let y = 76; y < 230; y++) P.x.fillRect(108 - (y - 76) * .5 | 0, y, 32, 1); }],
-
-  street: [P => {
-    P.grad(0, 160, ['#8a70b0', '#f0987a', '#ffd898']); for (const [s, c] of [[0, '#c8785a'], [1, '#8aa090']]) for (let i = 0; i < 48; i++) { const x = s ? W - 1 - i : i, h = 150 - i * 1.7; P.r(x, 168 - h * .75 + i * .2, 1, h, i % 9 === 0 ? '#00000022' : c); } for (let i = 0; i < 3; i++) { box(P, 4 + i * 14, 88 + i * 8, 9, 20 - i * 3, '#ffe08a'); box(P, 128 - i * 14, 88 + i * 8, 9, 20 - i * 3, '#ffe08a'); }
-    P.grad(158, H, ['#9a8878', '#6a5a54']); for (let i = 0; i < 6; i++) P.r(66 - i * 3, 164 + i * i * 3, 12 + i * 6, 2 + i * .5, '#e8dcc0'); box(P, 104, 116, 38, 8, '#2f8a6a'); P.r(104, 116, 38, 3, '#8ae0b0'); box(P, 106, 125, 36, 50, '#d8f0ec'); P.r(123, 125, 2, 50, INK); for (let i = 0; i < 3; i++) P.r(109 + (i % 2) * 16, 134 + i * 12, 10, 6, ['#e0463c', '#ffcf5a', '#3a80c8'][i]); P.r(26, 60, 3, 122, INK); P.r(14, 72, 26, 2, INK);
-  }, (P, t) => { P.glow(124, 146, 36, '#e0fff0', .22); P.r(28, 66, 10, 3, INK); P.glow(36, 76, 22, '#ffe090', .35); }],
-
-  home: [P => {
-    P.grad(0, HZ, ['#f4ead4', '#ead8b8']); P.r(0, HZ - 5, W, 5, '#fffaf0'); sq(P, 78, 24, 56, 62, ['#7cc4f4', '#d4eefa', '#fff4d8']); P.r(72, 18, 9, 78, '#ffcf5a'); P.r(131, 18, 9, 78, '#ffcf5a'); P.r(70, 16, 72, 3, INK); box(P, 10, 30, 22, 26, '#fffaf0'); P.disc(17, 44, 4, '#7a4a34'); P.disc(25, 43, 4, '#241c20'); P.r(13, 48, 8, 5, '#3a80c8'); P.r(21, 48, 8, 5, '#2f8a6a'); box(P, 40, 38, 24, 16, '#ffcf5a'); P.r(44, 42, 14, 2, INK); P.r(44, 47, 10, 2, INK);
-    P.floor(HZ, '#d0a070', '#94643e'); box(P, 10, 118, 84, 26, '#4a9a80'); box(P, 6, 132, 92, 24, '#5aae92'); P.r(52, 133, 1, 14, '#3a7a66'); box(P, 16, 122, 16, 14, '#ffcf5a'); box(P, 72, 122, 16, 14, '#e88a9a'); box(P, 110, 116, 12, 40, '#a87a4e'); P.r(106, 96, 4, 20, '#3a8a4a'); P.r(112, 88, 4, 28, '#4aa05a'); P.r(118, 98, 4, 18, '#3a8a4a'); box(P, 24, 194, 90, 10, '#c08850', 2); P.r(30, 205, 5, 18, INK); P.r(103, 205, 5, 18, INK); P.disc(54, 190, 8, INK); P.disc(54, 189, 7, '#fffaf0'); for (const x of [50, 55, 58]) P.disc(x, 186, 3, '#ff9a3a'); box(P, 78, 186, 18, 7, '#2f6b57');
-  }, (P, t) => { P.x.fillStyle = 'rgba(255,246,206,.18)'; for (let y = 88; y < 236; y++) P.x.fillRect(80 - (y - 88) * .4 | 0, y, 54, 1); P.a(82 + Math.sin(t / 900) * 2, 20, 4, 70, '#ffffff', .4); }],
-
-  grill: [P => {
-    P.grad(0, HZ, ['#6a3a2a', '#8a4e34']); for (let y = 0; y < HZ; y += 10) for (let x = (y / 10 % 2) * 10; x < W; x += 20) P.r(x, y, 19, 9, (x + y) % 3 ? '#8e4e36' : '#7e4430'); box(P, 8, 22, 128, 24, '#b8392a', 2); for (let i = 0; i < 5; i++) { const x = 18 + i * 23; P.r(x, 28, 14, 3, '#fff0c0'); P.r(x + 6, 28, 3, 12, '#fff0c0'); P.r(x, 37, 14, 2, '#fff0c0'); } for (let i = 0; i < 4; i++) { box(P, 12 + i * 32, 56, 22, 28, '#fff0c8'); P.r(16 + i * 32, 60, 14, 4, '#b8392a'); P.r(16 + i * 32, 68, 10, 2, INK); P.r(16 + i * 32, 74, 14, 2, INK); }
-    P.floor(HZ - 14, '#8a7a6c', '#4a3e3a'); for (const [x, y, w] of [[-6, 136, 52], [98, 136, 52], [28, 182, 88]]) { box(P, x, y, w, 9, '#d8dcdc', 2); P.r(x, y, w, 3, '#ffffff'); P.r(x + w / 2 - 4, y + 10, 8, 22, INK); P.disc(x + w / 2, y + 1, 11, INK); P.disc(x + w / 2, y, 10, '#4a4240'); P.r(x + w / 2 - 6, y - 3, 6, 4, '#e8808a'); P.r(x + w / 2 + 1, y - 1, 6, 4, '#c07a38'); } P.r(90, 170, 6, 12, '#3a8a4a'); P.r(91, 166, 4, 4, '#3a8a4a'); P.r(100, 174, 6, 8, '#fff'); for (const x of [16, 130]) { box(P, x - 6, 186, 13, 5, '#b8392a'); P.r(x - 1, 191, 3, 16, INK); }
-  }, (P, t) => { for (const x of [20, 72, 124]) { P.r(x - 1, 84, 3, 28, INK); P.r(x - 8, 110, 17, 5, '#c0b8a8'); P.glow(x, x === 72 ? 180 : 134, 22, '#ff8a3a', .3 + Math.sin(t / 160 + x) * .05); for (let k = 0; k < 3; k++) P.a(x - 4 + k * 4 + Math.sin(t / 300 + k) * 2, (x === 72 ? 168 : 126) - (t / 50 + k * 13) % 40, 3, 5, '#ffffff', .3); } }],
-
-  sauna: [P => {
-    P.grad(0, HZ, ['#f0c088', '#e0a468']); for (let y = 0; y < HZ; y += 9) P.r(0, y, W, 1, '#c88a50'); for (let x = 0; x < W; x += 24) P.r(x, 0, 1, HZ, '#c88a50'); box(P, 14, 56, 46, 92, '#8a5a3a', 2); P.disc(37, 100, 23, INK); P.r(14, 100, 46, 48, INK); P.disc(37, 100, 21, '#3a2018'); P.r(16, 100, 42, 48, '#3a2018'); P.glow(37, 124, 24, '#ff8a3a', .6); box(P, 22, 38, 30, 11, '#ffcf5a'); P.r(26, 42, 22, 3, INK);
-    box(P, 80, 30, 50, 54, '#fffaf0', 2); P.r(82, 32, 46, 30, '#6ac8e8'); P.r(82, 50, 46, 6, '#3a90c0'); P.r(82, 56, 46, 6, '#f0dca0'); for (let i = 0; i < 6; i++) { const x = 86 + i * 7; P.r(x, 49, 5, 9, ['#e0463c', '#ffcf5a', '#e88a9a', '#8a6ab0', '#2f8a6a', '#fffaf0'][i]); P.r(x + 1, 44, 3, 4, '#ffdcc4'); P.r(x, 42, 5, 3, INK); P.r(x + 4, 41, 1, 5, '#ffdcc4'); } for (let i = 0; i < 14; i++) P.r(85 + (i % 7) * 6, 67 + (i / 7 | 0) * 7, 3, 3, '#a89878'); // 달력
-    P.floor(HZ, '#e8bc78', '#b07c44'); box(P, 72, 116, 70, 38, '#a86a3e', 2); P.r(72, 116, 70, 5, '#d09a5a'); for (let i = 0; i < 4; i++) { P.r(78 + i * 9, 106, 6, 10, INK); P.r(79 + i * 9, 107, 4, 8, '#f0c860'); } P.disc(126, 110, 8, INK); P.disc(126, 110, 7, '#fff4e0'); for (const [x, y] of [[122, 107], [128, 106], [125, 111]]) P.disc(x, y, 3, '#c89060');
-    box(P, 8, 196, 56, 14, '#ffb8c0'); box(P, 80, 200, 56, 14, '#a8d0c0'); box(P, 10, 190, 14, 7, '#c08850'); box(P, 82, 194, 14, 7, '#c08850');
-  }, (P, t) => { for (let k = 0; k < 6; k++) P.a(18 + k * 8 + Math.sin(t / 500 + k) * 3, 140 - (t / 60 + k * 17) % 90, 5, 4, '#ffffff', .16); P.glow(37, 122, 28, '#ff7a2a', .15 + Math.sin(t / 240) * .05); }],
-
-  yard: [P => {
-    P.grad(0, 120, ['#5ab0e8', '#a8dcf4', '#fff4d8']); for (const [x, y] of [[14, 24], [100, 34]]) for (let i = 0; i < 3; i++) P.disc(x + i * 9, y - (i % 2) * 4, 7, '#ffffff'); box(P, 18, 66, 108, 86, '#fff0d0', 2); for (let i = 0; i < 9; i++) P.r(24 - i * 2.4, 48 + i * 2, 96 + i * 4.8, 3, i % 2 ? '#b8604a' : '#a04a38'); P.r(3, 66, 138, 3, INK); box(P, 56, 90, 28, 62, '#3a8a70'); P.r(78, 122, 3, 5, '#ffcf5a'); sq(P, 26, 88, 22, 26, ['#ffe9a0', '#ffd878']); sq(P, 94, 88, 22, 26, ['#ffe9a0', '#ffd878']); box(P, 88, 120, 10, 16, '#d09a5a'); P.r(90, 123, 6, 1, INK); P.r(90, 127, 6, 1, INK); P.r(91, 131, 4, 1, INK);
-    P.grad(154, H, ['#8ab868', '#5a8a4a']); seed(9); for (let i = 0; i < 40; i++) P.r(ri(0, W), ri(158, 250), 1, 3, '#a8d080'); for (let i = 0; i < 5; i++) P.r(58 - i * 3, 158 + i * 9, 24 + i * 6, 5, '#d8d0c0'); box(P, 8, 188, 74, 9, '#d09a5a', 2); P.r(8, 192, 74, 1, '#a87440'); P.r(14, 198, 4, 14, INK); P.r(72, 198, 4, 14, INK); P.r(128, 96, 5, 74, '#7a5038'); for (const [x, y, r] of [[130, 84, 17], [118, 96, 11], [142, 98, 11]]) { P.disc(x, y, r + 1, INK); } for (const [x, y, r] of [[130, 84, 17], [118, 96, 11], [142, 98, 11]]) P.disc(x, y, r, '#4a9a4a'); for (const [x, y] of [[122, 82], [134, 90], [128, 74], [116, 98], [138, 100]]) P.disc(x, y, 3, '#ff8a3a');
-    P.r(24, 178, 12, 10, '#e88a9a'); P.disc(52, 183, 6, '#fffaf0'); P.disc(52, 181, 4, '#ffcf5a');
-  }, (P, t) => { for (let i = 0; i < 4; i++) { const x = (t / 50 + i * 41) % W; P.r(x, 150 + Math.sin(t / 300 + i * 2) * 22, 3, 2, i % 2 ? '#ffffff' : '#ffcf5a'); } }],
-}, ['hill', 'roof', 'roofn', 'street', 'yard', 'cover']);
+const o = {}; for (const k in SV_BG) o[k] = RS_PIXBG.dots(SV_BG[k], M[k]);
+RS_PIXBG.add(o, ['hill', 'roof', 'roofn', 'street', 'yard']);
 })();

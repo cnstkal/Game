@@ -13,7 +13,7 @@ window.RS_CFG = {
   bookBtn: '가계부', bookName: '형의 가계부',
   columns: { y: { name: '정윤호에 대하여', toast: '윤호에 대해 알게 됐다', col: '#2f6fb0' }, m: { name: '아줌마들의 행방', toast: '행방의 실마리', col: '#b23a5e', count: 'mc' }, d: { name: '두식이라는 사람', toast: '두식에 대해 알게 됐다', col: '#6a7a10' }, n: { name: '형의 메모', toast: '가계부에 적었다', col: '#2f6b57' } },
   pickFrom: 'y', pickFx: '', pickLine: r => r + '.',
-  places: { table: '성화네 집', room: '성화의 방', hill: '달동네 비탈', roof: '옥탑 마당', roofn: '옥탑 마당', okt: '옥탑방', school: '교실', street: '골목', home: '새 집', grill: '고깃집', sauna: '찜질방', yard: '마당 있는 집', cover: '' },
+  places: { table: '성화네 집', room: '성화의 방', hill: '달동네 비탈', roof: '옥탑 마당', roofn: '옥탑 마당', okt: '옥탑방', school: '교실', street: '골목', home: '새 집', grill: '고깃집', sauna: '찜질방', yard: '마당 있는 집' },
   sprite: (w, V, bg) => w === '윤호' && !V.adult && !['home', 'grill', 'yard'].includes(bg) && V.act !== undefined ? '어린윤호' : w,
   // 결말은 하나. 고른 길에 따라 이야기와 마지막 풍경이 달라진다
   routes: [
@@ -21,7 +21,7 @@ window.RS_CFG = {
     ['rt_alone', '두고 간 것', '조용한 집과 운동화 한 켤레'], ['rt_tail', '구찌와 GUCCY', '골목에서 벗겨진 것'], ['rt_ask', '윤호 몫 봉투', '마감 시간의 고깃집'], ['rt_talk', '귤 네 개', '사 년 만에 처음 듣는 이야기'], ['rt_lock', '서랍 열쇠', '불 켜진 빈 옥탑'],
     ['rt_min', '원목 테이블', '구워 줘요'], ['rt_mom', '이백칠십', '못 준 신발 상자'], ['rt_hana', '하나의 첫마디', '천재'], ['rt_solo', '네 정거장', '석 달짜리 원룸'], ['rt_trip', '여행 간 여자들', '사라진 여섯 사람 (행방의 실마리가 네 개 이상 필요하다)'],
   ],
-  titleBg: 'cover',
+  titleBg: 'hill',
   title: '<div class="ti"><h1><i>일곱번째</i><br>새엄마</h1><p class="tag">일주일짜리일 줄 알았던 새엄마가 눌러붙었다. 옥탑방에는 그 여자의 아들이 한 달째 혼자 살고 있었다.</p>',
   titleArt() {},
 };
